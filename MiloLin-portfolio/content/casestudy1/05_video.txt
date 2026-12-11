@@ -1,2 +1,0 @@
-# Paste a YouTube or Vimeo link on the line below and the player appears here.
-# Or drop a file named 05_demo.mp4 into this folder instead.

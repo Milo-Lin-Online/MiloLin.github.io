@@ -1,7 +1,0 @@
-Pain point: needing to use multiple sites, sheets and documents to do goal planning, tracking and resource management.
-
-Feature: the site is a collaboration for all three, which links data in multiple visual styles customizable by user groups.
-
-Pain point: productivity stopping from lack of motivation.
-
-Feature: collaborative sites where you can see and interact with your friends, knowing when they are getting things done, and having a buddy to check in with or share resources for likeminded goals.

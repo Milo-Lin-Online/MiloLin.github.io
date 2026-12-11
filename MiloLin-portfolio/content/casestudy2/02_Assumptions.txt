@@ -1,5 +1,0 @@
-The product monetization team workflow for bundle offers involves both manual data entry and strategic planning. This task often gets put towards co-ops or put aside as it becomes tedious, and is a blocker from creating complex or new opportunities to monetize.
-
-The monetization team also needs to find correct values to inflate purchases so sales can improve with time. This includes manually finding each old sale in 17 possible sheets, and comparing values based on "vibe" or rough math. This tends to be tedious and has allowed for errors in the past to inflate our bundle values to over the top levels.
-
-This tool aims to make the processes 60% more efficient by giving PMs the power to easily sort through data and input data with a single click. The tool also catches any unusual data, and acts as a checker before making rash or incorrect decisions.
