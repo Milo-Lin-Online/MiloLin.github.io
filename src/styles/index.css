@@ -5144,3 +5144,1003 @@ body {
     transform: rotate(-3deg);
   }
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   v6.1 — case studies as clean articles
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* One measured column for the whole piece, wide enough to hold a picture
+   beside the text without the reading line getting long. */
+.case-shell {
+  max-width: 1120px;
+}
+
+.case-page {
+  padding-top: 112px;
+}
+
+/* ── Masthead ───────────────────────────────────────────────────────────── */
+
+/* A ch cap here measures in the body font, so it squeezed the standfirst into
+   a narrow stack while the title had room to spare. Each line gets its own
+   cap in px instead. */
+.case-head {
+  max-width: none;
+  padding: var(--s4) 0 var(--s4);
+}
+
+.case-kicker {
+  margin: 0 0 var(--s2);
+  font-size: var(--reg);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ocean);
+}
+
+/* Sentence case and a tight measure, as on an article rather than a poster. */
+.case-title {
+  max-width: 740px;
+  font-size: clamp(34px, 4.4vw, 60px);
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: 0;
+  text-transform: none;
+  margin: 0;
+  color: var(--driftwood);
+  overflow-wrap: normal;
+}
+
+.case-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  margin: var(--s3) 0 0;
+  font-size: var(--reg);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--driftwood-45);
+}
+
+/* Trailing separators, not leading ones: with ::before a wrapped line
+   starts with a stray middot. */
+.case-meta span:not(:last-child)::after {
+  content: "·";
+  margin-left: var(--s2);
+}
+
+.case-meta span + span::before {
+  content: none;
+}
+
+.case-standfirst {
+  max-width: 620px;
+  margin: var(--s3) 0 0;
+  font-size: var(--med);
+  line-height: 1.45;
+  color: var(--driftwood-70);
+}
+
+.case-cover {
+  margin: var(--s3) 0 var(--s5);
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--shell);
+}
+
+.case-cover img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* ── Sections: text left, pictures right ───────────────────────────────── */
+
+.case-section {
+  display: grid;
+  gap: var(--s4);
+  padding: var(--s5) 0;
+  align-items: start;
+  border-top: 1px solid var(--driftwood-15);
+  /* The old case-study block left a margin here; the border + padding above
+     is the whole rhythm now, so cancel it or every section carries a gap. */
+  margin-bottom: 0;
+}
+
+/* With art, two columns. Without, one readable measure — a lone paragraph
+   stretched across 1120px is unreadable. */
+.case-section.has-art {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.92fr);
+}
+
+/* Every section starts on the same left edge, art or no art. The old block
+   centred this column, so sections without a picture sat indented. */
+.case-copy {
+  max-width: 62ch;
+  margin-inline: 0;
+}
+
+.case-heading {
+  font-size: var(--med);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  margin: 0 0 var(--s3);
+  padding: 0;
+  border: none;
+  color: var(--driftwood);
+}
+
+.case-copy p {
+  font-size: var(--reg);
+  line-height: 1.62;
+  color: var(--driftwood-70);
+  margin: 0;
+}
+
+.case-copy p + p {
+  margin-top: var(--s3);
+}
+
+/* Pictures stack in their column and stay level with the text they belong to. */
+.case-art {
+  display: grid;
+  gap: var(--s3);
+  position: sticky;
+  top: 104px;
+}
+
+.case-art figure {
+  margin: 0;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--shell);
+  box-shadow: 0 10px 26px -16px rgba(16, 71, 79, 0.4);
+}
+
+.case-art img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.case-video {
+  width: 100%;
+  margin: 0;
+}
+
+.case-foot {
+  padding: var(--s5) 0 var(--s6);
+  border-top: 1px solid var(--driftwood-15);
+  margin-top: var(--s4);
+}
+
+
+/* ── Stars sit behind the page, never on top of it ─────────────────────── */
+
+/* The starfield is fixed while the page scrolls, so a star parked in a
+   "safe" margin still drifts across the reading column and the nav as you
+   move. Measured hits: the wordmark, a nav link and a body paragraph.
+   Putting the whole layer under the content fixes every case at once —
+   the stars still show in the white margins, they just never cover text. */
+.starfield {
+  z-index: 1;
+}
+
+.page {
+  position: relative;
+  z-index: 2;
+}
+
+@media (max-width: 860px) {
+  .case-section.has-art {
+    grid-template-columns: 1fr;
+  }
+  /* Sticky in a stacked column would pin a picture over the next section. */
+  .case-art {
+    position: static;
+  }
+  .case-head {
+    max-width: none;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   v6.1 — footage back under the hero, current layout kept
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* Only the LIT hero goes full-bleed. The white version stays an ordinary
+   block, so the two states share one grid and differ only in what is behind
+   them and what colour the type is. */
+.hero.is-lit {
+  position: relative;
+  min-height: min(76vh, 760px);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  /* Runs up behind the fixed bar, so the footage starts at the very top. */
+  padding: calc(72px + var(--s5)) 0 var(--s5);
+}
+
+.page:has(.hero.is-lit) {
+  padding-top: 0;
+}
+
+@supports not selector(:has(*)) {
+  .hero.is-lit {
+    margin-top: -112px;
+  }
+}
+
+.hero.is-lit .hero-inner {
+  position: relative;
+  z-index: 1;
+}
+
+/* The same 50% screen as before, so white type reads over any footage. */
+.hero-media {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.hero-media img,
+.hero-media video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.hero-screen {
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 30, 34, 0.5);
+}
+
+/* The photo keeps its shape but gains a rim, so it separates from the
+   footage behind it rather than floating in it. */
+.hero.is-lit .hero-blob {
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.85), 0 18px 40px -16px rgba(0, 0, 0, 0.6);
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   v6.2 — whiteboard, uniform square notes, fish magnets
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── The surface is a whiteboard now, not cork ──────────────────────────── */
+
+.board {
+  /* Not flat #fff: a real board has a faint cool sheen and picks up light
+     from above, so a very slight vertical gradient plus one soft highlight
+     keeps it from reading as a plain white rectangle. */
+  background-color: #f4f8f9;
+  background-image:
+    radial-gradient(ellipse 70% 50% at 26% 12%, rgba(255, 255, 255, 0.95), transparent 70%),
+    linear-gradient(174deg, #ffffff 0%, #f2f7f8 54%, #e8f0f1 100%);
+  background-size: auto, auto;
+  background-blend-mode: normal, normal;
+
+  /* Aluminium tray frame rather than stained wood. */
+  border: 14px solid #cfd8dc;
+  border-radius: 8px;
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 255, 255, 0.9),
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    inset 0 -18px 30px -24px rgba(16, 71, 79, 0.28),
+    0 1px 0 rgba(255, 255, 255, 0.8),
+    0 22px 44px -18px rgba(16, 71, 79, 0.3);
+}
+
+/* The curled corner shows the surface behind the note, so it has to change
+   with the board or every post-it keeps a brown triangle from the cork. */
+.sticky::after {
+  background: linear-gradient(
+    135deg,
+    rgba(16, 71, 79, 0.001) 0%,
+    rgba(16, 71, 79, 0.18) 46%,
+    #e9f0f1 50%
+  );
+}
+
+/* Shadows on a white board read as grey, not brown. */
+.sticky,
+.sticky:hover,
+.sticky:focus-visible {
+  --note-shadow-tint: rgba(16, 71, 79, 0.3);
+}
+
+/* Fish labels had a dark plate for legibility against cork. On white that
+   reads as a heavy black lozenge, so the plate flips: dark text on a soft
+   white pill. */
+.board-fish-label {
+  color: var(--driftwood);
+  background: rgba(255, 255, 255, 0.86);
+  box-shadow: 0 1px 3px rgba(16, 71, 79, 0.18);
+  text-shadow: none;
+}
+
+/* ── Every post-it is the same square ──────────────────────────────────── */
+
+/* aspect-ratio alone is only a suggestion: a flex column whose content is
+   taller than the box pushes the box taller, which is why the Videography
+   note came out 233px against its neighbours' 168px. Pinning the height and
+   letting fitStickyText() shrink the type is what actually makes them match. */
+.board .sticky {
+  width: 168px;
+  height: 168px;
+  aspect-ratio: auto;
+  flex: 0 0 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.board .sticky-title {
+  /* The JS fit steps down from here; this is the ceiling, not a fixed size. */
+  font-size: 17px;
+  line-height: 1.22;
+  overflow-wrap: break-word;
+}
+
+/* ── Pins are fish magnets ─────────────────────────────────────────────── */
+
+/* A mask rather than an inline SVG, so one shape takes each note's colour
+   from the gradient painted behind it. drop-shadow follows the alpha, which
+   box-shadow would not — it would draw a rectangle. */
+.sticky::before,
+.feature-pin,
+.takeone-pin {
+  border-radius: 0;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 54 30'%3E%3Cpath d='M37,15 C41,10 46,6 51,4 C52,3.6 53,4.5 52.6,5.6 C50.8,10.8 50.8,19.2 52.6,24.4 C53,25.5 52,26.4 51,26 C46,24 41,20 37,15 Z' fill='%23000'/%3E%3Cpath d='M39,15 C39,21.6 30.4,26.4 20.6,26.4 C10.8,26.4 1.6,21.6 1.6,15 C1.6,8.4 10.8,3.6 20.6,3.6 C30.4,3.6 39,8.4 39,15 Z' fill='%23000'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 54 30'%3E%3Cpath d='M37,15 C41,10 46,6 51,4 C52,3.6 53,4.5 52.6,5.6 C50.8,10.8 50.8,19.2 52.6,24.4 C53,25.5 52,26.4 51,26 C46,24 41,20 37,15 Z' fill='%23000'/%3E%3Cpath d='M39,15 C39,21.6 30.4,26.4 20.6,26.4 C10.8,26.4 1.6,21.6 1.6,15 C1.6,8.4 10.8,3.6 20.6,3.6 C30.4,3.6 39,8.4 39,15 Z' fill='%23000'/%3E%3C/svg%3E");
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  box-shadow: none;
+  filter: drop-shadow(0 2px 2px rgba(16, 71, 79, 0.38));
+}
+
+/* 54:30 is the fish's own ratio; a square box would squash it. */
+.sticky::before {
+  top: 4px;
+  width: 38px;
+  height: 21px;
+  margin-left: -19px;
+  background:
+    radial-gradient(circle at 20% 40%, var(--driftwood) 0 1.2px, transparent 1.3px),
+    radial-gradient(circle at 20% 40%, #ffffff 0 2.8px, transparent 2.9px),
+    linear-gradient(150deg, #ff9a7c 0%, var(--coral) 52%, #9c0f26 100%);
+}
+
+.sticky:nth-child(2)::before {
+  background:
+    radial-gradient(circle at 20% 40%, var(--driftwood) 0 1.2px, transparent 1.3px),
+    radial-gradient(circle at 20% 40%, #ffffff 0 2.8px, transparent 2.9px),
+    linear-gradient(150deg, #8fe8f8 0%, var(--ocean) 52%, #014655 100%);
+}
+.sticky:nth-child(3)::before {
+  background:
+    radial-gradient(circle at 20% 40%, var(--driftwood) 0 1.2px, transparent 1.3px),
+    radial-gradient(circle at 20% 40%, #ffffff 0 2.8px, transparent 2.9px),
+    linear-gradient(150deg, #ffcf9c 0%, var(--mango) 52%, #8c3200 100%);
+}
+.sticky:nth-child(4)::before {
+  background:
+    radial-gradient(circle at 20% 40%, var(--driftwood) 0 1.2px, transparent 1.3px),
+    radial-gradient(circle at 20% 40%, #ffffff 0 2.8px, transparent 2.9px),
+    linear-gradient(150deg, #c6f3ff 0%, var(--lagoon) 52%, #02616d 100%);
+}
+.sticky:nth-child(5)::before {
+  background:
+    radial-gradient(circle at 20% 40%, var(--driftwood) 0 1.2px, transparent 1.3px),
+    radial-gradient(circle at 20% 40%, #ffffff 0 2.8px, transparent 2.9px),
+    linear-gradient(150deg, #ffeeab 0%, var(--sunshine) 52%, #a07c00 100%);
+}
+
+.feature-pin {
+  top: -9px;
+  width: 42px;
+  height: 23px;
+  margin-left: -21px;
+  background:
+    radial-gradient(circle at 20% 40%, var(--driftwood) 0 1.2px, transparent 1.3px),
+    radial-gradient(circle at 20% 40%, #ffffff 0 2.8px, transparent 2.9px),
+    linear-gradient(150deg, #c6f3ff 0%, var(--lagoon) 52%, #02616d 100%);
+}
+
+.takeone-pin {
+  top: -8px;
+  width: 36px;
+  height: 20px;
+  margin-left: -18px;
+  background:
+    radial-gradient(circle at 20% 40%, var(--driftwood) 0 1.2px, transparent 1.3px),
+    radial-gradient(circle at 20% 40%, #ffffff 0 2.8px, transparent 2.9px),
+    linear-gradient(150deg, #ff9a7c 0%, var(--coral) 52%, #9c0f26 100%);
+}
+
+/* Each magnet faces a slightly different way, as a handful of them on a real
+   board would. */
+.sticky:nth-child(2)::before { transform: rotate(-7deg); }
+.sticky:nth-child(3)::before { transform: rotate(5deg) scaleX(-1); }
+.sticky:nth-child(4)::before { transform: rotate(-4deg); }
+.sticky:nth-child(5)::before { transform: rotate(6deg) scaleX(-1); }
+.takeone-pin { transform: rotate(-5deg); }
+
+/* ── Re-stating the mobile overrides ───────────────────────────────────────
+   The fixed square above is unqualified and appended last, so it beats both
+   the 860px and 720px blocks it was written after. This is the append-only
+   trap that has broken mobile three times; the overrides have to be repeated
+   here or the notes stay 168px wide on a phone. */
+
+@media (max-width: 860px) {
+  .board .sticky {
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+  }
+}
+
+@media (max-width: 720px) {
+  .board .sticky,
+  .sticky {
+    width: 100%;
+    max-width: 420px;
+    /* On touch there is no hover and so no cursor tip: the blurb goes back
+       inline, which means the note cannot stay a fixed square. */
+    height: auto;
+    min-height: 200px;
+    aspect-ratio: auto;
+    overflow: visible;
+  }
+
+  /* The fit pass is for the square layout only. At this width the note grows
+     to its text, so the title goes back to its natural size. */
+  .board .sticky-title {
+    font-size: var(--reg);
+  }
+}
+
+/* The callout used to sit above a bare note corner. Now that each note wears
+   a magnet at its top centre, it was covering the first one, so it shifts
+   left and up to clear it. The arrow follows. */
+.board-callout {
+  top: 22px;
+  left: 14px;
+}
+
+.board-arrow {
+  top: 64px;
+  left: 2px;
+}
+
+/* The "Click me" arrow points at the first note, so that note's magnet sits
+   off to the right rather than dead centre — which is how a magnet lands on a
+   real board anyway. */
+.sticky:first-child::before {
+  margin-left: 6px;
+}
+
+/* ── Logo chips ──────────────────────────────────────────────────────────── */
+
+/* The avatar is a teal blob with a cream monogram, which is right for a row
+   with no logo. A real logo needs its own colours to read, and most brand
+   marks are dark blue or black — on teal they turn to mud. A row that has an
+   image gets a white chip instead, with a hairline so it still reads as a
+   shape against the white page. */
+.avatar:has(img) {
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1px var(--driftwood-15);
+}
+
+/* No :has() in older Safari — the padding below keeps the mark off the edge
+   either way, so the fallback is just the teal chip, which still works. */
+.avatar img {
+  padding: 7px;
+}
+
+/* ── The hero blurb is a mailto link ─────────────────────────────────────── */
+
+/* It was a <p>; now it is an <a> to her address. Anchors come with a default
+   colour and underline, so it has to be told to keep the handwritten look,
+   and it needs a visible hover since it is now clickable. */
+.hero-blurb {
+  /* It was pointer-events: none back when it was decorative text that must
+     not sit in front of the hero. As a mailto link it has to be hittable,
+     and inline-block makes the hit area hug the words instead of spanning
+     the whole grid cell. */
+  pointer-events: auto;
+  display: inline-block;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.25s var(--ease), transform 0.25s var(--ease);
+}
+
+.hero-blurb:hover,
+.hero-blurb:focus-visible {
+  color: var(--coral);
+}
+
+/* Lit hero: the type is white over footage, so coral would muddy. Sunshine
+   reads against the 50% screen. */
+.hero.is-lit .hero-blurb:hover,
+.hero.is-lit .hero-blurb:focus-visible {
+  color: var(--sunshine);
+}
+
+.hero-blurb:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+  border-radius: 3px;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   v6.3 — the notes are magnets, and hover draws a marker border
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── Magnet, not paper ─────────────────────────────────────────────────── */
+
+/* A post-it is paper: torn edge, curled corner, a shadow that says it is
+   lifting away from the surface. A magnet is a moulded tile sitting flush
+   against the board, so the corner curl goes, the corners round off, and the
+   shadow tightens to the thin contact line a 3mm tile actually casts. */
+.board .sticky {
+  border-radius: 10px;
+  background-image:
+    linear-gradient(177deg, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0) 38%),
+    linear-gradient(to top, rgba(16, 71, 79, 0.1) 0%, rgba(16, 71, 79, 0) 24%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.75),
+    inset 0 -1px 0 rgba(16, 71, 79, 0.16),
+    0 1px 1px rgba(16, 71, 79, 0.16),
+    0 4px 9px -3px rgba(16, 71, 79, 0.34);
+}
+
+/* The curled corner was the paper tell. */
+.board .sticky::after {
+  content: none;
+}
+
+/* ── Hover draws the border on ─────────────────────────────────────────── */
+
+/* She asked for the explainer-video effect instead of the note moving, so the
+   lift, scale and rotate all come off and the only thing that happens is a
+   marker line drawing itself around the tile. pathLength="100" normalises the
+   path so the dash maths is 100 regardless of the actual geometry. */
+.board .sticky:hover,
+.board .sticky:focus-visible {
+  transform: translate3d(var(--dx, 0px), var(--dy, 0px), 0) rotate(var(--tilt, 0deg));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.75),
+    inset 0 -1px 0 rgba(16, 71, 79, 0.16),
+    0 1px 1px rgba(16, 71, 79, 0.16),
+    0 4px 9px -3px rgba(16, 71, 79, 0.34);
+  z-index: 20;
+}
+
+.sticky-draw {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.sticky-draw path {
+  fill: none;
+  stroke: var(--driftwood);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  opacity: 0.85;
+}
+
+.board .sticky:hover .sticky-draw path,
+.board .sticky:focus-visible .sticky-draw path {
+  stroke-dashoffset: 0;
+  /* Drawn, not faded: a linear sweep is what reads as a hand moving. */
+  transition: stroke-dashoffset 0.62s linear;
+}
+
+/* Rubbing out is quicker than drawing, and runs backwards from the same end. */
+.sticky-draw path {
+  transition: stroke-dashoffset 0.28s ease-in;
+}
+
+/* Someone who asked for less motion gets the line without the sweep. */
+@media (prefers-reduced-motion: reduce) {
+  .board .sticky:hover .sticky-draw path,
+  .board .sticky:focus-visible .sticky-draw path {
+    transition: none;
+  }
+}
+
+/* Five identical pale-yellow squares still read as a pad of sticky notes
+   however they are shaded, so each tile takes the colour of its own fish.
+   These are tints, not the full saturated hue: the title is dark teal and has
+   to stay legible on them. */
+.board .sticky:nth-child(1) { background-color: #ffd9cd; }
+.board .sticky:nth-child(2) { background-color: #c7ecf2; }
+.board .sticky:nth-child(3) { background-color: #ffe3c2; }
+.board .sticky:nth-child(4) { background-color: #d3f1f7; }
+.board .sticky:nth-child(5) { background-color: #ffeeb8; }
+
+/* ── The "currently" block is marker on the board, not paper ────────────── */
+
+/* It was a torn sheet of ruled paper taped on. On a whiteboard the same
+   information is just written straight onto the surface, so the sheet, the
+   rules, the red margin, the tape and the torn edge all go, and each role sits
+   in a hand-drawn box the way people actually box things in a brainstorm. */
+.board .scrap {
+  background: none;
+  background-image: none;
+  border: 0;
+  box-shadow: none;
+  filter: none;
+  padding: var(--s2) var(--s3) var(--s3);
+}
+
+.board .scrap::before,
+.board .scrap::after,
+.board .scrap-tape {
+  content: none;
+  display: none;
+}
+
+.board .scrap-head {
+  position: relative;
+  display: inline-block;
+  margin: 0 0 var(--s3);
+  padding: 0 2px 6px;
+  color: var(--coral);
+  font-family: var(--hand);
+  font-size: var(--med);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  background: none;
+}
+
+.scrap-underline {
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 100%;
+  height: 10px;
+  overflow: visible;
+}
+
+.scrap-underline path {
+  fill: none;
+  stroke: var(--coral);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+.board .scrap-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.board .scrap-list li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  /* Room for the drawn box to sit around the words rather than through them. */
+  padding: 12px 16px 13px;
+  background: none;
+  border: 0;
+}
+
+.scrap-box {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.scrap-box path {
+  fill: none;
+  stroke: var(--driftwood);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.72;
+  /* preserveAspectRatio="none" stretches the stroke with the box, so a tall
+     entry would otherwise show fat sides and thin top and bottom. */
+  vector-effect: non-scaling-stroke;
+}
+
+/* Marker weights: the role is what the pen pressed hardest on. */
+.board .scrap-role {
+  font-family: var(--hand);
+  font-size: var(--reg);
+  font-weight: 700;
+  line-height: 1.16;
+  /* --ocean read 3.87:1 against the whiteboard. It passed on the old cream
+     paper; the white surface is what broke it. This is the same marker blue,
+     two steps darker, at 5.26:1. */
+  color: #02718a;
+}
+
+.board .scrap-org,
+.board .scrap-when {
+  font-family: var(--hand);
+  font-size: var(--sm);
+  line-height: 1.3;
+  color: var(--driftwood-70);
+}
+
+.board .scrap-credits {
+  margin: var(--s3) 0 0;
+  padding: 0 2px;
+  font-family: var(--hand);
+  font-size: var(--sm);
+  line-height: 1.35;
+  color: var(--driftwood-70);
+  border: 0;
+  background: none;
+}
+
+/* ── The hanging rope ────────────────────────────────────────────────────── */
+
+/* It used to span the whole viewport while the board sits inside
+   .board-wide, so its ends landed exactly on the board's outer corners.
+   Matching the board's own box puts the viewBox edges on the board edges,
+   and the path then attaches at 7.4% / 92.6% — just inside the 14px frame,
+   at every width. */
+.hanger {
+  width: min(1580px, calc(100% - 2 * var(--gutter)));
+  margin-inline: auto;
+}
+
+/* A rope under tension sags; two straight lines to a point read as wire.
+   non-scaling-stroke matters because preserveAspectRatio="none" stretches
+   the geometry horizontally, which would otherwise thin the stroke out
+   across the middle and thicken it at the ends. */
+.hanger-rope {
+  stroke-width: 2.6;
+  vector-effect: non-scaling-stroke;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   v6.4 — word magnets, and nothing on the board lifts
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── The three buttons are loose letter magnets ─────────────────────────── */
+
+/* The tile is gone: the letters themselves are the magnets, sitting straight
+   on the whiteboard. So the note loses its background, its fixed square and
+   its shadow, and becomes a transparent hit area around the word. */
+.board .sticky {
+  width: auto;
+  height: auto;
+  max-width: 260px;
+  min-height: 0;
+  padding: var(--s2);
+  background: none;
+  background-color: transparent;
+  background-image: none;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: visible;
+}
+
+.board .sticky:nth-child(1),
+.board .sticky:nth-child(2),
+.board .sticky:nth-child(3),
+.board .sticky:nth-child(4),
+.board .sticky:nth-child(5) {
+  background-color: transparent;
+}
+
+.board .sticky-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: flex-start;
+  gap: 1px;
+  font-size: inherit;
+}
+
+/* One plastic letter. The inner highlight along the top and the darker lip at
+   the bottom are what make it read as moulded plastic rather than a coloured
+   box; the shadow is tight because a magnet sits flush to the board. */
+.mag {
+  display: inline-grid;
+  place-items: center;
+  min-width: 25px;
+  height: 30px;
+  padding: 0 3px;
+  font-family: var(--hand);
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1;
+  color: #ffffff;
+  border-radius: 6px 7px 6px 7px;
+  transform: rotate(var(--mt, 0deg)) translateY(var(--ml, 0px));
+  text-shadow: 0 1px 1px rgba(16, 71, 79, 0.4);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.18),
+    0 1px 1px rgba(16, 71, 79, 0.2),
+    0 3px 5px -2px rgba(16, 71, 79, 0.3);
+}
+
+/* Each gradient runs from a tone that already clears 4.5:1 against white down
+   to a darker one, so the white letter passes everywhere on the tile and not
+   just at the bottom. The first pass used the bright palette straight and the
+   letters measured 1.67–3.57:1 — unreadable, if cheerful. */
+.mag-coral    { background: linear-gradient(168deg, #de2e46, #ae1c30); }
+.mag-ocean    { background: linear-gradient(168deg, #02718a, #013b49); }
+.mag-mango    { background: linear-gradient(168deg, #be5712, #823b0c); }
+.mag-lagoon   { background: linear-gradient(168deg, #0a8296, #064c58); }
+.mag-seafoam  { background: linear-gradient(168deg, #16856c, #0d4c3e); }
+
+/* Yellow cannot carry white text at any usable darkness, so this one tile
+   keeps the bright plastic and takes dark letters instead. */
+.mag-sunshine {
+  background: linear-gradient(168deg, #ffd964, #e0a300);
+  color: var(--driftwood);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+/* The gap between words, which is also where the line is allowed to break. */
+.mag-space {
+  flex-basis: 100%;
+  height: 4px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ── Nothing on the board lifts; it gets boxed in instead ───────────────── */
+
+/* Every draggable piece used to rise, scale and straighten under the cursor.
+   She asked twice for that to stop, so each transform below is pinned back to
+   the piece's resting position and the only thing that happens on hover is
+   the marker line drawing itself on. The shadows stay flat too: a growing
+   shadow is the same lift by another name. */
+.board .sticky:hover,
+.board .sticky:focus-visible,
+.board .feature:hover,
+.board .feature:focus-visible,
+.board .scrap:hover,
+.board .scrap:focus-visible {
+  transform: translate3d(var(--dx, 0px), var(--dy, 0px), 0) rotate(var(--tilt, 0deg));
+}
+
+/* The flyer rests at -1deg from a rule of its own rather than from --tilt, so
+   the var fallback of 0deg was quietly straightening it on hover. */
+.board-bottom .takeone:hover,
+.board-bottom .takeone:focus-within {
+  transform: rotate(-1deg);
+}
+
+.board .feature:hover,
+.board .feature:focus-visible {
+  box-shadow:
+    0 2px 3px rgba(16, 71, 79, 0.26),
+    0 18px 28px -14px rgba(16, 71, 79, 0.42);
+}
+
+.board .scrap:hover,
+.board .scrap:focus-visible,
+.board-bottom .takeone:hover {
+  box-shadow: none;
+}
+
+.board .sticky:hover,
+.board .sticky:focus-visible {
+  box-shadow: none;
+}
+
+/* The outline layer. Negative inset is the margin she asked for: the line is
+   drawn clear of the artwork rather than along its edge. */
+.draw-outline {
+  position: absolute;
+  inset: -14px;
+  width: calc(100% + 28px);
+  height: calc(100% + 28px);
+  pointer-events: none;
+  overflow: visible;
+  z-index: 3;
+}
+
+.draw-outline path {
+  fill: none;
+  stroke: var(--driftwood);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  opacity: 0.8;
+  /* No non-scaling-stroke here. It makes the browser measure the dash pattern
+     in screen units instead of the normalised pathLength, so dasharray 100 no
+     longer equals the path and a piece of the box stayed drawn at rest. The
+     stroke stretches slightly with the box instead, which is invisible. */
+  transition: stroke-dashoffset 0.26s ease-in;
+}
+
+.board .sticky:hover .draw-outline path,
+.board .sticky:focus-visible .draw-outline path,
+.board .feature:hover .draw-outline path,
+.board .feature:focus-visible .draw-outline path,
+.board .scrap:hover .draw-outline path,
+.board .scrap:focus-visible .draw-outline path,
+.board-bottom .takeone:hover .draw-outline path,
+.board-bottom .takeone:focus-within .draw-outline path {
+  stroke-dashoffset: 0;
+  /* Linear, because a hand moves at a steady speed. */
+  transition: stroke-dashoffset 0.6s linear;
+}
+
+/* The take-one hangs off the board's bottom edge, so its outline needs more
+   room below or the line crosses the tear tabs. */
+.board-bottom .takeone .draw-outline {
+  inset: -14px -14px -10px;
+  height: calc(100% + 24px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .draw-outline path {
+    transition: none;
+  }
+}
+
+
+/* Words wrap as words. Letters inside one never split across lines. */
+.board .sticky-title {
+  display: block;
+}
+
+.mag-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 5px 3px;
+}
+
+.mag-word {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  gap: 1px;
+}
+
+/* Sized so the longest word on the board, "Marketing", fits the column. */
+.mag {
+  min-width: 19px;
+  height: 26px;
+  padding: 0 2px;
+  font-size: 17px;
+}
+
+/* A round cap still paints a dot where the dash begins, so at rest each box
+   left four specks on the board. Butt caps end cleanly at zero length. */
+.draw-outline path {
+  stroke-linecap: butt;
+}

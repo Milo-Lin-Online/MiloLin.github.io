@@ -17,11 +17,20 @@ can edit directly over solutions that add code she'd have to maintain.
 ## Commands
 
 ```bash
-npm install          # npm install, NOT npm ci — see "Gotchas"
-npm run dev          # local dev server
-npm run build        # production build → dist/
-python3 tools/build_preview.py   # regenerate the standalone preview file
+python3 build.py     # the only command. Reads src/, content/ and
+                     # replaceables/ and writes one index.html.
 ```
+
+There is no npm, no package.json, no node_modules, no dev server and no dist/.
+`index.html` is ~1.2 MB with every image, style and script inlined; it opens by
+double-click from `file://` and is the same file GitHub Pages serves. If you
+find yourself reaching for a bundler, stop — she is not a developer and the
+whole point is that she never runs a toolchain.
+
+Fonts are the one external request: Montserrat and Caveat come from Google
+Fonts over the network, so offline the page falls back to system fonts. To make
+it fully self-contained, drop the font files into `replaceables/Brand/Header/`
+and `Body/` — that system already inlines them.
 
 ## Architecture
 
@@ -56,8 +65,10 @@ the data file and picks the constructor.
 
 ## Content system — the important part
 
-`content/` drives the site. Milo drops folders in and the site rebuilds around
-them via `import.meta.glob` (build-time, so changes need a rebuild).
+`content/` drives the site. Milo drops folders in and `scan_content()` in
+`build.py` walks them on each build. (It used to be Vite's `import.meta.glob`,
+which is a bundler invention with no browser equivalent — one of the three
+reasons the old file needed a dev server.)
 
 ```
 content/
@@ -287,14 +298,21 @@ Sections she removed and does not want back: "What I do", "How I work",
 
 ## Gotchas
 
-**`npm ci` fails.** The committed `package-lock.json` predates a dependency
-cleanup and still lists `tailwindcss`, `lucide-react`, and `eslint`. The CI
-workflow uses `npm install` deliberately. Either keep it that way or regenerate
-the lockfile.
+**Leftovers from the React era** should be deleted from the repo if still
+present: `package.json`, `package-lock.json`, `vite.config.js`,
+`tailwind.config.js`, `eslint.config.js`, `src/*.jsx`, `node_modules/` and the
+`.github/workflows` build job. Nothing in the current build reads any of them.
 
-**Two files should be deleted from the repo** if still present:
-`tailwind.config.js` and `eslint.config.js`. Both are orphaned — neither
-dependency exists any more.
+**New CSS rules must not be appended blindly.** The stylesheet is append-only
+by habit, and an unqualified rule added after a `@media` block beats it at
+every width. This broke mobile three separate times. Put new desktop rules
+*before* the mobile block, or re-state the mobile override after them.
+
+**A later block that doesn't reset a property inherits it.** The v6.1 case
+study block set `max-width` on `.case-copy` but not `margin-inline`, so the
+old block's `margin-inline: auto` survived and every section without a picture
+sat indented. Same for `.case-section`'s old `margin-bottom`. When replacing a
+component's styling, reset every property the old block set.
 
 **`index.html` can't be opened directly.** It's a Vite build source. It ships
 with a fallback notice inside `#root` explaining this, which React overwrites on
@@ -364,6 +382,243 @@ stylesheet, injected after `index.css` in `App.jsx` so it wins.
   giving it its own row means the two cannot collide at any width.
 - **The photo sits in the `.blob` border-radius**, the same lopsided shape the
   section headings use, so they read as one language.
+
+## v6.1 — case studies read from their folders
+
+**The bug this fixed:** the case studies had been baked into `build.py` as a
+hard-coded `const caseStudies = [...]` blob. Editing `content/casestudy1/` did
+nothing at all, which defeats the entire premise of the project. They are now
+read by `scan_case_studies()` and injected via the `{CASE_STUDIES_JSON}`
+placeholder, the same build-time text swap the `${BRAND_*}` tokens use.
+
+If a case study ever stops updating, check that first: look for a literal array
+in `build.py` rather than the placeholder.
+
+### The folder format
+
+```
+content/casestudy1/
+  info.txt                    title, client, role, year, summary, tags, link
+  cover.png                   optional, spans the top under the title
+  01_Audience.txt             section 1, heading "Audience"
+  02_What and why.txt         section 2
+  02_screenshot.png           picture beside section 2
+  05_video.txt                a YouTube/Vimeo link for section 5
+  05_demo.mp4                 or a video file, which wins over the link
+  HOW-TO-EDIT-THIS.txt        ignored — see below
+```
+
+Rules worth knowing:
+
+- **Only numbered files become sections.** `parse_name()` returns `None` for an
+  unnumbered file and the scanner skips it. This exists because
+  `HOW-TO-EDIT-THIS.txt` otherwise became a 302-word section at the bottom of
+  every case study page. Don't "fix" `parse_name` to accept unnumbered files.
+- The number sets order; the words after it become the heading. A `.txt` and an
+  image sharing a number land in the same section, and the `.txt` wins the
+  heading regardless of sort order.
+- Blank lines split a `.txt` into paragraphs.
+- `info.txt` is `key: value` per line. The first tag becomes the kicker label.
+- Lines starting with `#` in a video `.txt` are comments, so the shipped
+  template renders no player until a real link is pasted in.
+- Images inline at 1200px wide; the cover at 1400px.
+
+### The layout
+
+`.case-section` is a grid. `.has-art` (added when a section has any picture or
+video) makes it two columns — `.case-copy` left at a 62ch measure, `.case-art`
+right and `position: sticky`. Sections with no art stay one column at the same
+left edge, which is what "make it look neater" meant. Below 860px it collapses
+to one column and the art un-stickies, because sticky inside a stacked column
+pins a picture over the next section.
+
+Measures live on `.case-title` (740px) and `.case-standfirst` (620px), not on
+`.case-head`. A `ch` cap there measures in the *body* font and squeezed the
+standfirst into a narrow stack while the title had room to spare.
+
+## v6.1 — the starfield sits behind the page
+
+`.starfield` is `position: fixed` while content scrolls, so a star parked in a
+"safe" margin still drifts across the reading column and the nav bar as the
+page moves. Measured hits included the wordmark, a nav link and a body
+paragraph. Fixed by stacking rather than by moving stars around:
+
+```css
+.starfield { z-index: 1; }   /* was 9995 — above everything, including nav */
+.page      { position: relative; z-index: 2; }
+```
+
+The nav stays at `z-index: 100`. The three top-edge stars were also moved from
+`top: 3%` down to `top: ~13%`, because the nav bar is 72px tall and is only 90%
+opaque — anything behind it showed through as a smudge.
+
+## v6.2 — whiteboard, uniform notes, fish magnets
+
+### The board is a whiteboard
+
+`.board` lost the cork: SVG noise over warm brown and the stained-wood border
+are replaced by a cool near-white gradient and an aluminium frame. Two things
+depended on the brown and had to move with it:
+
+- `.sticky::after`, the curled corner, paints the surface *behind* the note.
+  It was `#b07a44`, so every post-it kept a brown triangle.
+- `.board-fish-label` had cream text on a dark plate "so it stays readable
+  against the cork". On white that is a heavy black lozenge, so it is now dark
+  text on a soft white pill.
+
+If the surface is ever changed again, grep the board block for brown values
+before assuming it is one rule.
+
+### All post-its are the same square
+
+`aspect-ratio: 1` was already set and was **not** enough. It is only a
+suggestion: a flex column whose content is taller than the box pushes the box
+taller, which is why the Videography note rendered 233px against its
+neighbours' 168px. The fix is a hard `width`/`height` plus `overflow: hidden`,
+and `fitStickyText()` in `build.py`, which steps the title's font size down
+until `scrollHeight` fits `clientHeight`. It runs at the end of `render()` and
+on resize, so notes Milo adds later fit too. The floor is 56% of the base size.
+
+**This is unqualified CSS appended at the end of the stylesheet**, so it beats
+the 860px and 720px blocks that come before it. Both are re-stated after it.
+Below 720px the notes stop being square on purpose: there is no hover on touch,
+so the blurb goes inline and the note has to grow to its text.
+
+### Pins are fish magnets
+
+`.sticky::before`, `.feature-pin` and `.takeone-pin` were round domes. They now
+use `mask-image` with the fish silhouette (the same two paths as `fishShape()`
+in `build.py`), so one shape takes each note's colour from the gradient painted
+behind it. Notes:
+
+- `filter: drop-shadow()` not `box-shadow` — box-shadow draws the element's
+  rectangle, ignoring the mask.
+- The eye is two stacked radial-gradients in the same `background`; the mask
+  clips them to the body. Without it the magnets read as coloured blobs.
+- The box is 38×21, matching the fish's own 54:30 ratio. A square squashes it.
+- `.sticky:first-child::before` is offset right, because the "Click me"
+  callout sits over that note's top centre.
+
+## v6.3 — logos, resume order, marker board
+
+### Logos were never wired up
+
+`asset('logos/x.png')` resolved through the `images` map in `build.py`, and no
+logo was ever in it, so every call returned `''` and all 20 rows fell through
+to the lettered monogram no matter what sat in `public/logos/`. `scan_logos()`
+now walks that folder, so a correctly named file just appears.
+
+It also flood-fills page-white to transparent from the **edges inward**
+(`strip_white_bg`). A global white-to-alpha pass would punch holes in white
+letterforms inside a mark, such as the WB shield's lettering.
+
+A row that has an image gets a white chip instead of the teal blob
+(`.avatar:has(img)`), because most brand marks are dark blue or black and turn
+to mud on teal.
+
+### Role order is authored, not sorted
+
+`ExperienceGroup.get items()` ran `.sort(Experience.compare)`, which silently
+threw away the order in `portfolio.data.js`. Milo arranges her roles the way
+her resume reads — Warner Bros, Reinvent, DraftKings, contract, Schell,
+Goodwin, then the Northeastern roles — which is **not** reverse-chronological.
+The sort is gone and the heading changed from "Most recent first" to "In
+resume order". To change the page order, reorder the data file.
+
+Two groups now: `professional` and `independent` (Generate, Sandbox, Scout,
+Deeplight, Lyko, Knack, NUVR, Animation Club, SIGGRAPH).
+
+### The board is a whiteboard, properly
+
+- **Notes are magnets, not post-its.** Rounded tile, no corner curl, tight
+  contact shadow, and each one tinted to its own fish colour — five identical
+  pale-yellow squares read as a sticky pad however they are shaded.
+- **Hover draws a marker border on** instead of moving the note. The lift,
+  scale and rotate are all cancelled; an inline SVG with `pathLength="100"`
+  animates `stroke-dashoffset` 100 → 0, so the dash maths needs no knowledge
+  of the real geometry. Erase is quicker than draw, by design.
+- **The "currently" block is marker on the board**, not taped paper: no sheet,
+  rules, red margin, tape or torn edge, and each role sits in a hand-drawn box.
+  `vector-effect: non-scaling-stroke` matters on those boxes because
+  `preserveAspectRatio="none"` would otherwise fatten the sides.
+- **The rope** was two straight lines spanning the full viewport, so its ends
+  landed exactly on the board's outer corners. `.hanger` now matches
+  `.board-wide`'s box at every width, and the path sags and tucks its ends
+  behind the top frame.
+- **Contrast moved with the surface.** `.scrap-role` in `--ocean` was fine on
+  cream and reads 3.87:1 on white; it is two steps darker now. Re-run the board
+  contrast audit after any surface change.
+
+### v6.4 — a URL for every page, and word magnets
+
+### Routing without a server
+
+GitHub Pages serves files, not routes, so `/product` has to resolve to
+something on disk. The build writes two kinds of thing:
+
+- `404.html`, a copy of the page. Pages serves it for any path it has no file
+  for, and the router reads the path and shows the right view. This is what
+  makes all 45 routes work, jobs and projects included.
+- `<slug>/index.html` for the five pages worth sharing (3 lanes, 2 case
+  studies). These return 200 and, more importantly, carry baked `<title>` and
+  `og:` tags. **A link crawler does not run the JS**, so without these every
+  shared link would preview as the home page. They are ~1.3 MB each, which is
+  why only five exist rather than all 45.
+
+**The base path is worked out at runtime**, not configured. `readLocation()`
+takes the path, and if the last segment is a slug it recognises, everything in
+front of it is the base. One build therefore serves correctly from
+`/MiloLin.github.io/` and from the custom domain at `/`. Opened from
+`file://`, `routingLive` is false, nothing touches the URL and navigation
+behaves as it always did.
+
+Slugs: lanes use `LANE_SLUGS` (`motion` → `motiongraphics`), case studies use
+their title, jobs and projects use their ids, and the table is first-come so a
+lane always wins a name over a job.
+
+A job or project is a route too — `work:<id>` and `project:<id>` — so opening
+an accordion row or a project modal pushes a URL that can be shared back.
+
+### The board's three word magnets
+
+`stickyNotes` is down to three: Product Case Studies, Marketing Media, CGI and
+Game Art. Each title renders through `letterMagnets()` as one plastic tile per
+character.
+
+- Letters are grouped into `.mag-word` spans with `flex-wrap: nowrap`.
+  Without that, free-wrapping letters split "Product" into "Produc / t".
+- Colours and angles come from a counter seeded by the note index, so they are
+  stable across re-renders rather than jumping about.
+- **The bright palette failed contrast badly** — white letters measured
+  1.67–3.57:1. Each gradient now starts from a tone that already clears 4.5:1
+  against white. Yellow cannot carry white text at any usable darkness, so
+  that one tile takes dark letters instead.
+
+### Nothing on the board lifts
+
+Every draggable piece is pinned to its resting transform on hover, and the
+shadows are frozen too — a growing shadow is the same lift by another name.
+The only hover feedback is `drawOutline()`, a marker box that draws itself on.
+
+Two traps found doing it:
+
+- **`vector-effect: non-scaling-stroke` breaks `pathLength`.** The browser then
+  measures the dash pattern in screen units rather than the normalised length,
+  so `stroke-dasharray: 100` no longer matched and part of the box stayed drawn
+  at rest. It is fine on `.scrap-box`, which has no dash animation.
+- **A round `stroke-linecap` paints a dot at zero dash length**, leaving specks
+  on the board at rest. Butt caps end cleanly.
+- The take-one rests at `-1deg` from a rule of its own, not from `--tilt`, so
+  a shared `rotate(var(--tilt, 0deg))` quietly straightened it.
+
+The outline sits at `inset: -14px` — drawn clear of the artwork, not along its
+edge.
+
+## The hero blurb is a mailto link
+
+It had `pointer-events: none` from its decorative days, so it was not clickable
+at all. It is an `<a>` to her address now, `inline-block` so the hit area hugs
+the words, coral on hover and sunshine when the hero is lit.
 
 ## The hero
 
@@ -459,20 +714,50 @@ the same sentence.
 
 ## Outstanding
 
-1. **Pages source setting** — must be switched to "GitHub Actions" or nothing
-   deploys. Highest priority; the live site is currently a stale build.
+1. **Pages source setting** — should now be "Deploy from a branch", not
+   "GitHub Actions". The build is a plain static `index.html` with no CI step,
+   so the old Actions workflow is dead weight. Verify before assuming the live
+   site is current.
 2. **Four roles need dates** (search `NEEDS DATES` in `portfolio.data.js`).
 3. **Company logos** — 15 files, none supplied yet.
 4. **Reels** — no video files exist yet; every reel section is hidden.
 5. **Project images** — most project cards render a typographic plate.
-6. **`milo-portfolio-preview.html` and `OPEN-THIS-preview.html`** are generated
-   duplicates committed to the repo. Consider gitignoring them once local dev is
-   working, since they're only there so the site can be viewed without a build.
+6. **Case study placeholders** — `content/casestudy1/` ships two labelled
+   `*_PLACEHOLDER-replace-me.png` files so the two-column layout is visible and
+   self-explaining. They go when she drops in real screenshots.
+7. **The lowercase `o` in the drawn wordmark is a reconstruction**, not her
+   hand — her source screenshot had a photo pasted over it. A clean export of
+   the drawing would let the real `o` be swapped in.
+8. **Hero footage** — `replaceables/Hero/` holds a labelled placeholder GIF.
+   The real clip goes there, any name, and the 50% screen is applied for her.
 
 ## Verification
 
 There are no automated tests. Before claiming something works, actually run it:
-`npm run dev` and check the page, or `npm run build` and confirm it compiles.
+run `python3 build.py`, then open `index.html` in a real browser and look at it.
+
+Playwright is installed globally and is the only real test mechanism:
+
+```bash
+node /tmp/reg.mjs    # cross-width regression, 1600/1360/1024/860/390
+```
+
+The checks worth keeping: no horizontal scroll, no tap target under 44px,
+nothing wider than the viewport, nothing escaping the bulletin board (the
+take-one's tear tabs hanging ~28px below the frame is intentional), body
+background pure white, no console errors, and geometric overlap tests for the
+starfield against nav links and body text.
+
+Two traps in verification itself:
+
+- **Full-page screenshots smear fixed layers.** The starfield is
+  `position: fixed`; in a `fullPage` capture its stars appear scattered down
+  the whole page. Measure overlaps in a real viewport, not from the image.
+- **Caveat does not load in a sandbox** (fonts.gstatic.com is usually
+  blocked), so the handwritten bits render in a fallback that is wider than
+  the real thing. Montserrat is normally present, so body and heading layout
+  measurements are trustworthy; handwriting widths are not.
+
 Past sessions could only lint and statically analyse, which let real rendering
 bugs through — the bolded-stat grid bug and the clipped fish glyph both survived
 type-checking and were only caught by looking at a rendered page.

@@ -71,7 +71,12 @@ export class ExperienceGroup {
   }
 
   get items() {
-    return [...this._items].sort(Experience.compare);
+    /* Authored order, not date order. Milo arranges these the way her resume
+       reads (Warner Bros, Reinvent, DraftKings, contract, Schell, Goodwin,
+       then the Northeastern roles), which is not strictly reverse-chronological.
+       A sort here silently threw that arrangement away. To change the order on
+       the page, reorder the entries in portfolio.data.js. */
+    return [...this._items];
   }
 
   get count() {

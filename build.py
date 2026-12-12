@@ -15,6 +15,7 @@ Run this after changing anything in content/, replaceables/, src/data/ or
 src/styles/. That is the only command this project has.
 """
 
+import json
 import base64
 import io
 import pathlib
@@ -71,6 +72,76 @@ def data_uri(path, width, alpha=False, quality=78):
     return "data:image/webp;base64," + base64.b64encode(buf.getvalue()).decode()
 
 
+
+def strip_white_bg(im, tol=14):
+    """Makes the page-white around a logo transparent, by flooding in from the
+    edges only. A global 'white -> alpha' pass would also punch holes in white
+    letterforms inside the mark (the WB shield's lettering, for one), so the
+    fill has to start from the border and stop at the artwork."""
+    from collections import deque
+    from PIL import Image
+    im = im.convert("RGBA")
+    w, h = im.size
+    px = im.load()
+
+    def near_white(c):
+        return c[0] >= 255 - tol and c[1] >= 255 - tol and c[2] >= 255 - tol
+
+    seen = bytearray(w * h)
+    q = deque()
+    for x in range(w):
+        for y in (0, h - 1):
+            if near_white(px[x, y]) and not seen[y * w + x]:
+                seen[y * w + x] = 1; q.append((x, y))
+    for y in range(h):
+        for x in (0, w - 1):
+            if near_white(px[x, y]) and not seen[y * w + x]:
+                seen[y * w + x] = 1; q.append((x, y))
+
+    while q:
+        x, y = q.popleft()
+        px[x, y] = (255, 255, 255, 0)
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            nx, ny = x + dx, y + dy
+            if 0 <= nx < w and 0 <= ny < h and not seen[ny * w + nx] and near_white(px[nx, ny]):
+                seen[ny * w + nx] = 1
+                q.append((nx, ny))
+    return im
+
+
+def scan_logos():
+    """Every image in public/logos/ becomes an inlined asset keyed the way
+    portfolio.data.js asks for it: logos/<filename>.
+
+    Logos used to be missing from the `images` map entirely, so asset() handed
+    back '' and all 20 rows fell through to the lettered monogram no matter
+    what was on disk. Walking the folder means Milo drops a correctly named
+    file in and it appears — no code edit, which is the whole point.
+    """
+    from PIL import Image
+    out = {}
+    folder = ROOT / "public" / "logos"
+    if not folder.is_dir():
+        return out
+    for f in sorted(folder.iterdir()):
+        if f.suffix.lower() not in {".png", ".jpg", ".jpeg", ".webp", ".svg"}:
+            continue
+        key = "logos/" + f.name
+        if f.suffix.lower() == ".svg":
+            out[key] = ("data:image/svg+xml;base64,"
+                        + base64.b64encode(f.read_bytes()).decode())
+            continue
+        im = Image.open(f)
+        im = strip_white_bg(im)
+        im.thumbnail((128, 128), Image.LANCZOS)
+        buf = io.BytesIO()
+        im.save(buf, "WEBP", quality=92, method=6)
+        out[key] = "data:image/webp;base64," + base64.b64encode(buf.getvalue()).decode()
+    if out:
+        print(f"  logos: {len(out)}")
+    return out
+
+
 images = {
     "media/profile.webp": data_uri("media/profile.webp", 460),
     "media/profile@2x.webp": data_uri("media/profile.webp", 460),
@@ -88,6 +159,8 @@ images = {
     "media/boardfun-blockout.webp": data_uri("media/boardfun-blockout.webp", 900),
     "media/boardfun-sculpt.webp": data_uri("media/boardfun-sculpt.webp", 330),
 }
+
+images.update(scan_logos())
 
 # ── 4. Content file, with asset() pointed at the inlined images ──────────────
 data = read("data/portfolio.data.js")
@@ -310,6 +383,127 @@ def scan_content():
 
 content_js = "const CONTENT = " + __import__("json").dumps(scan_content()) + ";\n"
 
+
+# ── 5c. content/casestudyN/ folders ─────────────────────────────────────────
+def scan_case_studies():
+    """Reads content/casestudy*/ into the shape casePage() renders.
+
+    An earlier build baked the studies in as a hard-coded JSON blob, which
+    meant editing the folders changed nothing. This walks them properly:
+
+      info.txt          title, client, role, year, summary, tags, link
+      cover.*           the picture on the index card
+      NN_Heading.txt    a section; the name after the number is its heading
+      NN_anything.jpg   images for that section
+      NN_video.txt      a YouTube/Vimeo link for that section
+      NN_clip.mp4       or a video file, which wins over a link
+    """
+    IMG = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".avif"}
+    VID = {".mp4", ".webm", ".mov", ".m4v"}
+    base = ROOT / "content"
+    if not base.is_dir():
+        return []
+
+    def parse_name(filename):
+        """Returns (order, heading) for a numbered file, or None for anything
+        else. Unnumbered files are notes to herself — a HOW-TO-EDIT-THIS.txt
+        must not turn into a section at the end of the page."""
+        stem = re.sub(r"\.[^.]+$", "", filename)
+        m = re.match(r"^(\d+)[_\-.\s]+(.*)$", stem)
+        if not m:
+            return None
+        return (int(m.group(1)), re.sub(r"[_-]+", " ", m.group(2)).strip())
+
+    def paragraphs(raw):
+        return [
+            re.sub(r"\s*\r?\n\s*", " ", block).strip()
+            for block in re.split(r"\r?\n\s*\r?\n", raw)
+            if block.strip()
+        ]
+
+    studies = []
+    folders = sorted(
+        [d for d in base.iterdir() if d.is_dir() and d.name.lower().startswith("casestudy")],
+        key=lambda d: d.name,
+    )
+
+    for folder in folders:
+        info, sections, cover = {}, {}, None
+
+        for f in sorted(folder.iterdir()):
+            if not f.is_file():
+                continue
+            ext = f.suffix.lower()
+
+            if f.name.lower() == "info.txt":
+                for line in f.read_text().splitlines():
+                    m = re.match(r"^\s*([A-Za-z][\w -]*)\s*:\s*(.*)$", line)
+                    if m:
+                        info[m.group(1).strip().lower()] = m.group(2).strip()
+                continue
+
+            if ext in IMG and f.stem.lower() == "cover":
+                cover = {"src": data_uri_abs(f, 1400), "alt": ""}
+                continue
+
+            parsed = parse_name(f.name)
+            if parsed is None:
+                continue
+            order, name = parsed
+            sec = sections.setdefault(
+                order, {"order": order, "heading": name, "body": [], "images": [], "video": None}
+            )
+
+            if ext == ".txt":
+                # NN_video.txt holds a link, not prose. `#` lines are comments,
+                # so the shipped template produces no player until a real link
+                # is pasted in.
+                if re.fullmatch(r"video", name, re.I):
+                    link = next(
+                        (ln.strip() for ln in f.read_text().splitlines()
+                         if ln.strip() and not ln.strip().startswith("#")),
+                        None,
+                    )
+                    if link:
+                        sec["video"] = {"kind": "link", "src": link}
+                    continue
+                sec["heading"] = name or sec["heading"]
+                sec["body"] = paragraphs(f.read_text())
+            elif ext in IMG:
+                sec["images"].append({"src": data_uri_abs(f, 1200), "alt": name})
+            elif ext in VID:
+                sec["video"] = {
+                    "kind": "file",
+                    "src": "data:video/mp4;base64," + base64.b64encode(f.read_bytes()).decode(),
+                }
+
+        ordered = [
+            sec for sec in sorted(sections.values(), key=lambda x: x["order"])
+            if sec["body"] or sec["images"] or sec["video"]
+        ]
+        if not ordered:
+            continue
+
+        studies.append({
+            "id": folder.name,
+            "title": info.get("title", folder.name),
+            "client": info.get("client", ""),
+            "role": info.get("role", ""),
+            "year": info.get("year", ""),
+            "summary": info.get("summary", ""),
+            "link": info.get("link", ""),
+            "tags": [t.strip() for t in info.get("tags", "").split(",") if t.strip()],
+            "cover": cover,
+            "sections": ordered,
+        })
+
+    total_art = sum(len(sec["images"]) for st in studies for sec in st["sections"])
+    print(f"  case studies: {len(studies)}  images: {total_art}")
+    return studies
+
+
+case_studies = scan_case_studies()
+
 # ── 5. The vanilla render layer ─────────────────────────────────────────────
 renderer = r"""
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) =>
@@ -378,7 +572,7 @@ function flattenSkills(groups) {
   return { skills, colors };
 }
 
-const caseStudies = [{"id": "casestudy1", "title": "Way of Boats", "client": "Personal project", "role": "Design, build and game economy", "year": "2025", "summary": "A productivity site built for four friends trying to get their lives together, with streaks, shared goals and a fish economy.", "link": "https://milo-lin-online.github.io/Productivity_WayOfBoats/", "tags": ["Supabase", "Web build", "Game design", "Habit tracking"], "cover": null, "sections": [{"order": 1, "heading": "Audience", "body": ["Users and groups collaborating on productive good habit building, task tracking, and long-term projects."], "images": [], "video": null}, {"order": 2, "heading": "What and why", "body": ["One summer, I decided I wanted to get my life together, and I forced 3 of my good friends to join a weekly call to list out our tasks for the week and our progress on summer goals. After realizing that Notion, Jira, Trello, shared-emails-to-one-Notion-page, Sheets, Docs, would work for us, I decided to custom-make something fun.", "Then this site was born, a site that linked task tracking, calendar planning, streak goals and habits, and my own personal 3-2-1 style of individual updates: 3 things that went well or are looking forward to, 2 high-priority tasks, and 1 easy task to get started."], "images": [], "video": null}, {"order": 3, "heading": "Assumptions", "body": ["Study groups may work for one 2-hour session, but long-term goal planning takes precise task tracking and consistent encouragement, rather than impending deadlines as motivation.", "People work better in groups, where productivity and progress become competitive or have an individual reward or prize."], "images": [], "video": null}, {"order": 4, "heading": "Pain points and features", "body": ["Pain point: needing to use multiple sites, sheets and documents to do goal planning, tracking and resource management.", "Feature: the site is a collaboration for all three, which links data in multiple visual styles customizable by user groups.", "Pain point: productivity stopping from lack of motivation.", "Feature: collaborative sites where you can see and interact with your friends, knowing when they are getting things done, and having a buddy to check in with or share resources for likeminded goals."], "images": [], "video": null}, {"order": 5, "heading": "Demo", "body": ["A walkthrough of the site in use — task tracking, streaks and the shared room."], "images": [], "video": null}, {"order": 6, "heading": "Monetization", "body": ["Opportunities for monetization: cosmetics, boat icons, background photos, fish art, profile stickers, and limited edition items.", "Free-to-play aspect: items can be earned, and packs are limited on a cycle to encourage hard work to earn them.", "Streak resets give players the ability to patch up missed streak days, one day per reset, which can be used ahead of time like sick days. Fish food allows the ability to steal fish from others, bought in groups for retaliation. Data can be transferred to another group or room."], "images": [], "video": null}]}, {"id": "casestudy2", "title": "Packs Studio Tool", "client": "WB Games Boston — Warner Bros. Discovery", "role": "Product Management Co-op", "year": "2026", "summary": "An internal hub that pulls live game data so the monetization team can build bundles from evidence instead of rough maths.", "link": "", "tags": ["Product tooling", "Airtable", "Monetization", "Live ops"], "cover": null, "sections": [{"order": 1, "heading": "Purpose", "body": ["Efficiency and supporting strategic thinking with an informational hub tailored to our product."], "images": [], "video": null}, {"order": 2, "heading": "Assumptions", "body": ["The product monetization team workflow for bundle offers involves both manual data entry and strategic planning. This task often gets put towards co-ops or put aside as it becomes tedious, and is a blocker from creating complex or new opportunities to monetize.", "The monetization team also needs to find correct values to inflate purchases so sales can improve with time. This includes manually finding each old sale in 17 possible sheets, and comparing values based on \"vibe\" or rough math. This tends to be tedious and has allowed for errors in the past to inflate our bundle values to over the top levels.", "This tool aims to make the processes 60% more efficient by giving PMs the power to easily sort through data and input data with a single click. The tool also catches any unusual data, and acts as a checker before making rash or incorrect decisions."], "images": [], "video": null}, {"order": 3, "heading": "Solution", "body": ["The Packs Studio Tool draws straight from our game data, allowing us to work faster and with data-backed decisions, drawing from our Airtable and real game historical data to make monetization decisions.", "Onboarding features include a tutorial for new hires or co-ops to use the tool. An analytics section helps PMs who specialize with monetization to clearly see our revenue results from pack data."], "images": [], "video": null}, {"order": 4, "heading": "Result", "body": ["Packs and bundles were shipped faster and on time, fewer mistakes were made, and a large amount of tickets were created to inflate or regulate our values based on the analytics analysis the tool provided.", "This helped us get on a better playing field for future monetization opportunities."], "images": [], "video": null}]}];
+const caseStudies = {CASE_STUDIES_JSON};
 
 const portfolio = Portfolio.from(portfolioData, content);
 const state = { view: 'home', open: null, modal: null, menu: false };
@@ -609,9 +803,47 @@ const scrollCue = () => `<svg class="scroll-cue" viewBox="0 0 40 54" fill="none"
     stroke-linecap="round" stroke-linejoin="round"/>
 </svg>`;
 
+
+/* Each word is set as loose plastic letters on the board, the way a fridge
+   magnet alphabet goes up: one tile per character, colours cycling, every
+   tile sitting at its own slight angle. Spaces become real gaps between
+   words so the line can wrap between them and not mid-word. */
+const MAGNET_TONES = ['coral', 'ocean', 'mango', 'lagoon', 'sunshine', 'seafoam'];
+
+function letterMagnets(text, seed) {
+  let n = seed * 7;
+  /* Grouped by word, each word a nowrap row. Letting the letters wrap freely
+     split "Product" across two lines as "Produc / t". */
+  const words = String(text).split(/\s+/).filter(Boolean).map((word) => {
+    const tiles = word.split('').map((ch) => {
+      n += 1;
+      const tone = MAGNET_TONES[n % MAGNET_TONES.length];
+      /* Deterministic, so the letters do not jump on every re-render. */
+      const tilt = ((n * 37) % 9) - 4;
+      const lift = ((n * 23) % 5) - 2;
+      return `<span class="mag mag-${tone}" style="--mt:${tilt}deg;--ml:${lift}px">${esc(ch)}</span>`;
+    }).join('');
+    return `<span class="mag-word">${tiles}</span>`;
+  }).join('');
+  return `<span class="mag-line" aria-hidden="true">${words}</span>`
+    + `<span class="sr-only">${esc(text)}</span>`;
+}
+
+
+/* The hover outline: a marker line that draws itself on, the way an explainer
+   video boxes something in. It sits in a layer OUTSIDE the piece — inset by a
+   negative margin — so the line never crosses the artwork it is pointing at.
+   pathLength="100" normalises the path, so the dash maths is the same whatever
+   the real geometry of the box is. */
+const drawOutline = () => `<svg class="draw-outline" viewBox="0 0 100 100"
+  preserveAspectRatio="none" aria-hidden="true" focusable="false">
+  <path pathLength="100" d="M2,4 C28,1 70,2 97,3 C99,30 98,70 97,96
+    C70,99 28,98 3,97 C1,70 2,30 2,4" /></svg>`;
+
 const hanger = () => `<svg class="hanger" viewBox="0 0 1000 60" preserveAspectRatio="none" aria-hidden="true">
-  <path d="M40 58 L498 16 L960 58" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linejoin="round"/>
-  <circle cx="500" cy="13" r="7" fill="currentColor"/>
+  <path class="hanger-rope" d="M74,60 C206,55 334,45 496,18 C658,45 786,55 926,60"
+    stroke="currentColor" fill="none" stroke-linecap="round"/>
+  <circle cx="500" cy="12" r="7" fill="currentColor"/>
 </svg>`;
 
 const skillFolders = (pr) => `<div class="skill-bin">
@@ -633,6 +865,7 @@ const TAB_TIPS = {
 
 const takeOne = (pr) => `<div class="takeone" data-tip="Tear off whichever one you need">
   <span class="takeone-pin" aria-hidden="true"></span>
+  ${drawOutline()}
   <p class="takeone-head">take one</p>
   <div class="takeone-tabs">
     ${(pr.contacts || []).map(c => `<a class="takeone-tab" href="${esc(c.href)}"
@@ -662,17 +895,18 @@ const board = (pr) => {
         return `<button type="button" class="sticky pinned" data-nav="${esc(n.go)}"
           data-drag-id="note-${i}" data-dx="${s.x}" data-dy="${s.y}" data-tip="${esc(n.blurb)} — click to go there, or drag the note anywhere"
           style="--tilt:${s.r}deg;--dx:${s.x}px;--dy:${s.y}px;z-index:${1 + (i % 3)}">
-          <span class="sticky-title">${esc(n.title)}</span>
+          ${drawOutline()}
+          <span class="sticky-title">${letterMagnets(n.title, i)}</span>
           <span class="sticky-blurb">${esc(n.blurb)}</span>
-          <span class="sticky-go" aria-hidden="true">${icon('arrowRight', 16)}</span>
         </button>`; }).join('')}
     </div>
 
     <div class="board-feature">
       <div class="feature pinned" data-drag-id="feature" data-dx="0" data-dy="0"
         data-tip="A piece of my work, picked at random each time the page loads. Drag it anywhere on the board."
-        style="--tilt:-2deg;--dx:0px;--dy:0px">
+        style="--tilt:2deg;--dx:0px;--dy:0px">
         <span class="feature-pin" aria-hidden="true"></span>
+        ${drawOutline()}
         <div class="feature-frame">
           ${pick ? `<img src="${pick.src}" alt="${esc(pick.alt || 'Featured work')}" loading="lazy">`
                  : `<span class="feature-empty">Add work to content/ and it shows up here</span>`}
@@ -685,9 +919,15 @@ const board = (pr) => {
       ${!sc ? '' : `<div class="scrap pinned" data-drag-id="scrap" data-dx="0" data-dy="0"
         data-tip="Where I'm working right now. Drag it anywhere on the board."
         style="--tilt:2.4deg;--dx:0px;--dy:0px">
-        <span class="scrap-tape" aria-hidden="true"></span>
-        <p class="scrap-head">${esc(sc.heading)}</p>
-        <ul class="scrap-list">${sc.roles.map(r => `<li>
+        ${drawOutline()}
+        <p class="scrap-head">${esc(sc.heading)}
+          <svg class="scrap-underline" viewBox="0 0 190 10" aria-hidden="true" focusable="false">
+            <path d="M3,6 C44,2 96,3 142,5 C160,6 174,7 186,5" /></svg></p>
+        <ul class="scrap-list">${sc.roles.map((r, i) => `<li>
+          <svg class="scrap-box" viewBox="0 0 240 92" preserveAspectRatio="none"
+            aria-hidden="true" focusable="false">
+            <path d="M5,8 C70,3 158,5 234,7 C237,32 236,62 235,86
+                     C160,90 72,88 7,85 C3,60 4,32 5,8" /></svg>
           <span class="scrap-role">${esc(r.role)}</span>
           <span class="scrap-org">${esc(r.org)}</span>
           <span class="scrap-when">${esc(r.when)}</span></li>`).join('')}</ul>
@@ -735,34 +975,45 @@ const caseIndex = () => !caseStudies.length ? '' : `
 
 const casePage = (c) => {
   const meta = [c.client, c.role, c.year].filter(Boolean);
+
   return `<main id="main" class="page case-page">
-    <div class="wrap">
+    <div class="wrap case-shell">
       <button type="button" class="lane-back" data-nav="home" data-tip="Back to all case studies">
         ${icon('arrowLeft', 16)} All case studies</button>
+
       <header class="case-head">
-        <h1 class="t-big">${esc(c.title)}</h1>
+        ${c.tags.length ? `<p class="case-kicker">${esc(c.tags[0])}</p>` : ''}
+        <h1 class="case-title">${esc(c.title)}</h1>
         ${meta.length ? `<p class="case-meta">${meta.map(m => `<span>${esc(m)}</span>`).join('')}</p>` : ''}
-        ${c.summary ? `<p class="t-med case-standfirst">${esc(c.summary)}</p>` : ''}
+        ${c.summary ? `<p class="case-standfirst">${esc(c.summary)}</p>` : ''}
         ${c.link ? `<a class="case-visit" href="${esc(c.link)}" target="_blank" rel="noreferrer noopener"
           data-tip="Open the live site in a new tab">Visit the live site ${icon('arrowRight', 16)}</a>` : ''}
-        ${c.tags.length ? `<ul class="case-tags">${c.tags.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
       </header>
-    </div>
-    ${c.sections.map(sec => `<section class="case-section" data-reveal>
-      ${sec.heading || sec.body.length ? `<div class="wrap case-copy">
-        ${sec.heading ? `<h2 class="case-heading">${esc(sec.heading)}</h2>` : ''}
-        ${sec.body.map(b => `<p class="t-reg">${esc(b)}</p>`).join('')}
-      </div>` : ''}
-      ${sec.video && sec.video.src ? `<div class="case-video">${
-        reelBlock(sec.video.kind === 'file' ? { file: sec.video.src } : { link: sec.video.src },
-                  'Play ' + (sec.heading || 'the demo')) || ''}</div>` : ''}
-      ${sec.images.length ? `<div class="case-shots count-${Math.min(sec.images.length,3)}">
-        ${sec.images.map(im => `<figure><img src="${im.src}" alt="${esc(im.alt)}" loading="lazy"></figure>`).join('')}
-      </div>` : ''}
-    </section>`).join('')}
-    <div class="wrap case-foot">
-      <button type="button" class="to-top" data-nav="home" data-tip="Back to all case studies">
-        ${icon('arrowLeft', 18)} All case studies</button>
+
+      ${c.cover && c.cover.src ? `<figure class="case-cover"><img src="${c.cover.src}" alt="" loading="lazy"></figure>` : ''}
+
+      ${c.sections.map(sec => {
+        const hasArt = sec.images.length > 0 || (sec.video && sec.video.src);
+        /* Text on the left, pictures on the right. With nothing to show the
+           section collapses to one readable column on its own. */
+        return `<section class="case-section${hasArt ? ' has-art' : ''}" data-reveal>
+          <div class="case-copy">
+            ${sec.heading ? `<h2 class="case-heading">${esc(sec.heading)}</h2>` : ''}
+            ${sec.body.map(b => `<p>${esc(b)}</p>`).join('')}
+          </div>
+          ${hasArt ? `<div class="case-art">
+            ${sec.video && sec.video.src ? `<div class="case-video">${
+              reelBlock(sec.video.kind === 'file' ? { file: sec.video.src } : { link: sec.video.src },
+                        'Play ' + (sec.heading || 'the demo')) || ''}</div>` : ''}
+            ${sec.images.map(im => `<figure><img src="${im.src}" alt="${esc(im.alt)}" loading="lazy"></figure>`).join('')}
+          </div>` : ''}
+        </section>`;
+      }).join('')}
+
+      <div class="case-foot">
+        <button type="button" class="to-top" data-nav="home" data-tip="Back to all case studies">
+          ${icon('arrowLeft', 18)} All case studies</button>
+      </div>
     </div>
   </main>`;
 };
@@ -803,7 +1054,8 @@ function homePage() {
         </figure>
 
         <!-- Handwritten, pinned to the top right at a slight angle. -->
-        <p class="hero-blurb">${esc(pr.heroBlurb)}</p>
+        <a class="hero-blurb" href="mailto:${esc(pr.email)}"
+          data-tip="Email me — ${esc(pr.email)}">${esc(pr.heroBlurb)}</a>
       </div>
     </header>
 
@@ -829,7 +1081,7 @@ function homePage() {
         <div>
           <div class="section-head" data-reveal>
             <p class="label">Experience</p>
-            <h2 class="t-med">Most recent first</h2>
+            <h2 class="t-med">In resume order</h2>
           </div>
           ${accordion(portfolio.groups, 6)}
         </div>
@@ -926,7 +1178,150 @@ function modalMarkup() {
   </div></div>`;
 }
 
+
+/* ── Real URLs for every page ─────────────────────────────────────────────
+   GitHub Pages has no server-side routing, so the page works out its own
+   base path at runtime: whatever sits in front of a slug it recognises.
+   That way one build serves correctly from /MiloLin.github.io/ AND from the
+   custom domain at /, with nothing to configure in either place.
+
+   Direct hits on a deep URL are handled by 404.html, which is a copy of this
+   page — GitHub Pages serves it for any path it has no file for, and the
+   router below then reads the path and shows the right view.
+
+   Opened from file:// there is no meaningful path, so routing goes quiet and
+   navigation behaves exactly as it did before. */
+
+const LANE_SLUGS = { product: 'product', motion: 'motiongraphics', cgi: 'cgi' };
+
+const ROUTES = (() => {
+  const bySlug = new Map();
+  const byView = new Map();
+  const add = (slug, view) => {
+    if (!slug || bySlug.has(slug) || byView.has(view)) return;
+    bySlug.set(slug, view);
+    byView.set(view, slug);
+  };
+
+  /* Order is precedence: a lane keeps its slug if a job wants the same one. */
+  (portfolio.lanes || []).forEach((l) => add(LANE_SLUGS[l.key] || slugify(l.key), l.key));
+  caseStudies.forEach((c) => add(slugify(c.title) || slugify(c.id), 'case:' + c.id));
+  (portfolio.groups || []).forEach((g) => (g.items || []).forEach((e) => add(slugify(e.id), 'work:' + e.id)));
+  (portfolio.lanes || []).forEach((l) => (l.projects || []).forEach((pr) => add(slugify(pr.id), 'project:' + pr.id)));
+
+  return { bySlug, byView };
+})();
+
+const routingLive = location.protocol === 'http:' || location.protocol === 'https:';
+
+/* The base is the path minus the trailing slug, if the last segment is one we
+   know. Anything else is the site root. */
+function readLocation() {
+  if (!routingLive) return { base: '', view: 'home' };
+  const parts = location.pathname.replace(/\/+$/, '').split('/');
+  const last = parts[parts.length - 1];
+  if (last === 'index.html' || last === '404.html') parts.pop();
+  else if (ROUTES.bySlug.has(last)) {
+    parts.pop();
+    return { base: parts.join('/') + '/', view: ROUTES.bySlug.get(last) };
+  }
+  return { base: parts.join('/') + '/', view: 'home' };
+}
+
+const ROUTE_BASE = readLocation().base;
+
+function urlForView(view) {
+  const slug = ROUTES.byView.get(view);
+  return ROUTE_BASE + (slug || '');
+}
+
+/* state.view holds the page; an open job or project is a view too, so that
+   each one has a URL of its own to share. */
+function applyView(view) {
+  state.open = null;
+  state.modal = null;
+  state.menu = false;
+  if (view.indexOf('work:') === 0) {
+    state.view = 'home';
+    state.open = view.slice(5);
+  } else if (view.indexOf('project:') === 0) {
+    const id = view.slice(8);
+    let found = null;
+    let host = 'home';
+    (portfolio.lanes || []).forEach((l) => {
+      const hit = l.projects && l.find && l.find(id);
+      if (hit && !found) { found = hit; host = l.key; }
+    });
+    state.view = host;
+    state.modal = found;
+  } else {
+    state.view = view;
+  }
+}
+
+function currentRouteView() {
+  if (state.modal && state.modal.id) return 'project:' + state.modal.id;
+  if (state.open) return 'work:' + state.open;
+  return state.view;
+}
+
+function pushRoute(replace) {
+  if (!routingLive) return;
+  const url = urlForView(currentRouteView()) + location.search + location.hash;
+  try {
+    history[replace ? 'replaceState' : 'pushState']({ v: currentRouteView() }, '', url);
+  } catch (e) { /* file:// and sandboxed frames both refuse; not worth caring */ }
+}
+
+/* Per-page title and description, so a shared link previews as that page
+   rather than as the home page every time. */
+function applyMeta() {
+  const view = state.view;
+  const lane = portfolio.lane(view);
+  const study = view.indexOf('case:') === 0
+    ? caseStudies.find((c) => c.id === view.slice(5)) : null;
+  const name = portfolio.profile.name || 'Milo Lin';
+  let title = name + ' \u2014 ' + (portfolio.profile.heroLine || 'Portfolio');
+  let desc = portfolio.profile.summary || '';
+
+  if (state.modal) {
+    title = state.modal.title + ' \u2014 ' + name;
+    desc = state.modal.subtitle || desc;
+  } else if (state.open) {
+    const all = (portfolio.groups || []).flatMap((g) => g.items || []);
+    const job = all.find((e) => e.id === state.open);
+    if (job) {
+      title = job.role + ' at ' + (job.orgShort || job.org) + ' \u2014 ' + name;
+      desc = job.summary || desc;
+    }
+  } else if (study) {
+    title = study.title + ' \u2014 ' + name;
+    desc = study.summary || desc;
+  } else if (lane) {
+    title = lane.label + ' \u2014 ' + name;
+    desc = lane.blurb || lane.note || desc;
+  }
+
+  document.title = title;
+  const set = (sel, attr, val) => {
+    const el = document.head.querySelector(sel);
+    if (el && val) el.setAttribute(attr, val);
+  };
+  set('meta[name="description"]', 'content', desc);
+  set('meta[property="og:title"]', 'content', title);
+  set('meta[property="og:description"]', 'content', desc);
+  if (routingLive) set('link[rel="canonical"]', 'href', location.origin + urlForView(currentRouteView()));
+}
+
+window.addEventListener('popstate', () => {
+  const here = readLocation();
+  applyView(here.view);
+  render();
+  window.scrollTo(0, 0);
+});
+
 function render() {
+  applyMeta();
   const lane = portfolio.lane(state.view);
   const study = state.view.indexOf('case:') === 0
     ? caseStudies.find(c => c.id === state.view.slice(5))
@@ -994,6 +1389,7 @@ function render() {
   renderStars();
   mountParallax();
   mountHeroNav();
+  fitStickyText();
 
   const toggle = document.getElementById('navToggle');
   if (toggle) toggle.onclick = () => { state.menu = !state.menu; render(); };
@@ -1001,7 +1397,7 @@ function render() {
 
 document.addEventListener('click', (ev) => {
   const nav = ev.target.closest('[data-nav]');
-  if (nav) { state.view = nav.dataset.nav; state.open = null; state.modal = null; state.menu = false; render(); window.scrollTo(0, 0); return; }
+  if (nav) { applyView(nav.dataset.nav); pushRoute(); render(); window.scrollTo(0, 0); return; }
 
   const play = ev.target.closest('[data-play]');
   if (play) {
@@ -1038,16 +1434,19 @@ document.addEventListener('click', (ev) => {
   if (fish) { fish.classList.add('is-swimming'); return; }
 
   const acc = ev.target.closest('[data-acc]');
-  if (acc) { state.open = state.open === acc.dataset.acc ? null : acc.dataset.acc; render(); return; }
+  if (acc) {
+    state.open = state.open === acc.dataset.acc ? null : acc.dataset.acc;
+    pushRoute(); render(); return;
+  }
 
   const proj = ev.target.closest('[data-proj]');
   if (proj) {
     const lane = portfolio.lane(state.view);
     state.modal = lane ? lane.find(proj.dataset.proj) : null;
-    render(); return;
+    pushRoute(); render(); return;
   }
   if (ev.target.closest('.modal-close') || ev.target.classList.contains('modal-scrim')) {
-    state.modal = null; render();
+    state.modal = null; pushRoute(); render();
   }
 });
 
@@ -1069,7 +1468,7 @@ document.addEventListener('animationend', (ev) => {
 });
 
 document.addEventListener('keydown', (ev) => {
-  if (ev.key === 'Escape' && state.modal) { state.modal = null; render(); }
+  if (ev.key === 'Escape' && state.modal) { state.modal = null; pushRoute(); render(); }
 });
 
 /* Mirrors src/components/Textures.jsx: publishes profile.textures as CSS
@@ -1093,9 +1492,10 @@ const STARS = [
   { left: '91%', top: '33%', size: 16, tone: 'mango', shape: 2, spin: -11, delay: 0.5, drift: 11 },
   { left: '96%', top: '56%', size: 28, tone: 'coral', shape: 0, spin: -21, delay: 1.2, drift: 10 },
   { left: '90%', top: '78%', size: 19, tone: 'ocean', shape: 1, spin: -34, delay: 2.0, drift: 12 },
-  /* Top and bottom edges, kept well clear of the centre column */
-  { left: '22%', top: '3%', size: 18, tone: 'ocean', shape: 1, spin: -29, delay: 2.5, drift: 10 },
-  { left: '74%', top: '4%', size: 14, tone: 'coral', shape: 2, spin: 12, delay: 4.3, drift: 12 },
+  /* Top and bottom edges. The top row sits below the 72px nav bar, or it
+     shows through the bar as a smudge. */
+  { left: '20%', top: '13%', size: 18, tone: 'ocean', shape: 1, spin: -29, delay: 2.5, drift: 10 },
+  { left: '77%', top: '14%', size: 14, tone: 'coral', shape: 2, spin: 12, delay: 4.3, drift: 12 },
   { left: '26%', top: '93%', size: 20, tone: 'sunshine', shape: 1, spin: 38, delay: 3.7, drift: 15 },
   { left: '71%', top: '94%', size: 22, tone: 'mango', shape: 0, spin: 27, delay: 3.0, drift: 9 },
 ];
@@ -1107,7 +1507,7 @@ const STAR_DOTS = [
   { left: '93%', top: '22%', size: 7, tone: 'ocean', delay: 3.9, drift: 11 },
   { left: '88%', top: '45%', size: 5, tone: 'mango', delay: 1.5, drift: 13 },
   { left: '94%', top: '68%', size: 6, tone: 'coral', delay: 4.6, drift: 10 },
-  { left: '40%', top: '2.5%', size: 5, tone: 'lagoon', delay: 2.2, drift: 12 },
+  { left: '34%', top: '12%', size: 5, tone: 'lagoon', delay: 2.2, drift: 12 },
   { left: '57%', top: '96%', size: 6, tone: 'sunshine', delay: 3.4, drift: 11 },
 ];
 
@@ -1140,6 +1540,35 @@ function parallaxWrite() {
 /* Mirrors the observer in src/components/Hero.jsx: the nav floats
    transparently while the hero is under it, then returns to solid. */
 var heroObserver = null;
+
+/* Every post-it is the same square, so a long title has to shrink to fit
+   rather than stretching its note. Pure CSS can't measure text, so this
+   steps the font size down until the content stops overflowing. Runs after
+   each render and on resize, and it works for notes Milo adds later. */
+function fitStickyText() {
+  var notes = document.querySelectorAll('.board .sticky');
+  for (var i = 0; i < notes.length; i++) {
+    var note = notes[i];
+    var body = note.querySelector('.sticky-title');
+    if (!body) continue;
+    body.style.fontSize = '';
+    var max = parseFloat(getComputedStyle(body).fontSize);
+    var size = max;
+    /* clientHeight is the padding box, which is what the text has to live in. */
+    var room = function () { return note.scrollHeight <= note.clientHeight + 0.5; };
+    while (!room() && size > max * 0.56) {
+      size -= 0.5;
+      body.style.fontSize = size + 'px';
+    }
+  }
+}
+
+var fitFrame = null;
+window.addEventListener('resize', function () {
+  if (fitFrame !== null) cancelAnimationFrame(fitFrame);
+  fitFrame = requestAnimationFrame(function () { fitFrame = null; fitStickyText(); });
+});
+
 function mountHeroNav() {
   var hero = document.querySelector('.hero.is-lit');
   if (heroObserver) { heroObserver.disconnect(); heroObserver = null; }
@@ -1266,6 +1695,8 @@ function mountFish() {
   }
 }
 
+applyView(readLocation().view);
+pushRoute(true);
 render();
 console.log('%cMilo Lin portfolio ' + VERSION_LABEL + ' (standalone preview)', 'color:#22d3ee');
 """
@@ -1276,7 +1707,13 @@ html = rf"""<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Milo Lin — portfolio preview</title>
+<title>Milo Lin — Product · Marketing · CGI</title>
+<meta name="description" content="Portfolio of Milo Lin — product management, marketing media, CGI and game art.">
+<link rel="canonical" href="">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Milo Lin — Product · Marketing · CGI">
+<meta property="og:description" content="Portfolio of Milo Lin — product management, marketing media, CGI and game art.">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1375,6 +1812,7 @@ else:
 
 html = html.replace("${BRAND_LIT ? pr.wordmarkWhite : pr.wordmark}",
                     "${pr.wordmarkWhite}" if hero else "${pr.wordmark}")
+html = html.replace("{CASE_STUDIES_JSON}", json.dumps(case_studies, ensure_ascii=False))
 html = html.replace("${BRAND_LIT}", lit)
 html = html.replace("${BRAND_HERO_MEDIA}", media)
 html = html.replace("${BRAND_HASPHOTO}", " has-photo" if brand["background"] else "")
@@ -1385,7 +1823,75 @@ html = html.replace(
 if brand["css"]:
     html = html.replace("</head>", f"<style id=\"brand-overrides\">{brand['css']}</style>\n</head>")
 
+
+# ── 9. One file per page ────────────────────────────────────────────────────
+# GitHub Pages serves static files only, so a URL like /product has to BE a
+# file. Two mechanisms, and the site needs both:
+#
+#   404.html  — a copy of the page. Pages serves it for any path it has no
+#               file for, and the router then reads the path. This is what
+#               makes all 45 routes work, jobs and projects included.
+#   <slug>/index.html — a real file for the handful of pages worth sharing.
+#               These return 200 instead of 404 and, more to the point, carry
+#               their own baked <title> and og: tags. A link crawler does not
+#               run the JS, so without this every shared link would preview as
+#               the home page.
+#
+# The per-page copies are ~1.3 MB each, which is why only the lanes and case
+# studies get one rather than all 45 routes.
+
+def head_meta(src, title, desc):
+    out = src
+    out = re.sub(r"<title>.*?</title>", "<title>" + html_escape(title) + "</title>", out, count=1, flags=re.S)
+    for attr, key in (("name", "description"), ("property", "og:description")):
+        out = re.sub(r'(<meta ' + attr + r'="' + re.escape(key) + r'" content=")[^"]*(")',
+                     lambda m: m.group(1) + html_escape(desc) + m.group(2), out, count=1)
+    out = re.sub(r'(<meta property="og:title" content=")[^"]*(")',
+                 lambda m: m.group(1) + html_escape(title) + m.group(2), out, count=1)
+    return out
+
+
+def html_escape(v):
+    return (str(v).replace("&", "&amp;").replace("<", "&lt;")
+            .replace(">", "&gt;").replace('"', "&quot;"))
+
+
+def slugify_py(v):
+    return re.sub(r"^-+|-+$", "", re.sub(r"[^a-z0-9]+", "-", str(v).lower()))
+
+
+def write_pages(html):
+    name = "Milo Lin"
+    pages = []
+
+    # lane pages, slugs matching LANE_SLUGS in the router
+    lane_slugs = {"product": "product", "motion": "motiongraphics", "cgi": "cgi"}
+    data_src = read("data/portfolio.data.js")
+    for m in re.finditer(r"key: '(product|motion|cgi)',\s*\n\s*label: '([^']*)'", data_src):
+        key, label = m.group(1), m.group(2).encode().decode("unicode_escape")
+        pages.append((lane_slugs[key], f"{label} \u2014 {name}",
+                      f"{label} work by {name} \u2014 selected projects and roles."))
+
+    for c in case_studies:
+        pages.append((slugify_py(c["title"]) or slugify_py(c["id"]),
+                      f"{c['title']} \u2014 {name}",
+                      c.get("summary") or f"A case study by {name}."))
+
+    written = 0
+    for slug, title, desc in pages:
+        if not slug:
+            continue
+        folder = ROOT / slug
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / "index.html").write_text(head_meta(html, title, desc))
+        written += 1
+
+    (ROOT / "404.html").write_text(html)
+    print(f"  pages: {written} with their own meta, plus 404.html for the other routes")
+
+
 out = ROOT / "index.html"
 out.write_text(html)
 print(f"wrote {out.name}  ({len(html) / 1024:.0f} KB)")
+write_pages(html)
 print("Double-click index.html to open it. No server, no npm.")

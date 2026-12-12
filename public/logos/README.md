@@ -17,7 +17,8 @@ a lettered monogram instead, and nothing breaks.
 | `sandbox_logo.png` | Sandbox | Project Lead |
 | `sentry_logo.png` | SENTRY (DHS research org) | Video Production & Animation Intern |
 | `humonlab_logo.png` | HuM0N Lab | Research Assistant, Mocap Kinetics Lab |
-| `northeastern_logo.png` | Northeastern University | **5 roles** — Reinvent the News, William Stout, Immersive Media Lab, Robotics Lab |
+| `northeastern_logo.png` | Northeastern University | **4 roles** — William Stout, Immersive Media Lab, Robotics Lab, Scout |
+| `reinventnews_logo.png` | Reinventing Local TV News | Animation & Marketing |
 | `knack_logo.png` | Knack | 3D Modeling & Animation Tutor |
 | `generate_logo.png` | Generate Product Development Studio | Art Director |
 | `scout_logo.png` | Scout (Northeastern) | Animator / Videographer |
@@ -31,12 +32,20 @@ three roles, so you only need it once.
 
 ## Format notes
 
-- `.png` with a transparent background works best on the black background.
+- Any background works. The build flood-fills page-white to transparent from
+  the edges in, so a logo copied off a white web page comes out clean. White
+  inside the mark itself is kept.
 - `.svg` also works — if you use SVG, change the extension in
   `src/data/portfolio.data.js` (search for `logos/`).
 - Square-ish crops look best. They render at 38×38 with 4px padding, using
   `object-fit: contain`, so nothing gets cropped.
-- White or light-coloured marks read better than dark ones here.
+- Dark marks are fine: a row with a logo gets a white chip, not the teal blob.
+- Drop the file in and run `python3 build.py`. Nothing else to edit.
+
+## Supplied so far
+
+- `wbgames_logo.png` — WB Games Boston
+- `generate_logo.png` — Generate Product Development Studio
 
 ## Why these aren't already included
 

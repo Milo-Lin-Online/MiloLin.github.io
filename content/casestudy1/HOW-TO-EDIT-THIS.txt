@@ -1,0 +1,66 @@
+HOW THIS CASE STUDY FOLDER WORKS
+================================
+
+Everything on the case study page comes from the files in this folder.
+Edit them in any text editor. No code, no rebuilding anything by hand.
+
+
+THE HEADER
+----------
+info.txt holds the title and the details under it. One per line:
+
+  title:    Way of Boats
+  client:   Personal project
+  role:     Design, build and game economy
+  year:     2025
+  summary:  The paragraph in larger text under the title.
+  tags:     Supabase, Web build, Game design
+  link:     https://example.com
+
+The first tag becomes the little label above the title.
+Leave a line out and that bit simply doesn't appear.
+
+
+THE SECTIONS
+------------
+Each numbered .txt file is one section of the page.
+
+  01_Audience.txt          ->  heading "Audience"
+  02_What and why.txt      ->  heading "What and why"
+
+The number sets the order. The words after it become the heading.
+Blank lines inside the file split it into paragraphs.
+
+To add a section, make a new file. To remove one, delete it.
+To reorder them, change the numbers.
+
+
+THE IMAGES
+----------
+Drop a picture into this folder and start its name with the number
+of the section it belongs beside:
+
+  02_screenshot.png   ->  sits next to the "What and why" text
+  04_flow.jpg         ->  sits next to the "Pain points" text
+
+jpg, png, webp and gif all work. Several images on the same number
+stack down the right-hand column in filename order.
+
+A section with no image just runs full width, which is fine.
+
+A file named cover.png (no number) goes across the top, under the title.
+
+
+VIDEO
+-----
+Two ways, pick either:
+
+  - Paste a YouTube or Vimeo link into 05_video.txt
+  - Or drop a video file in named 05_demo.mp4
+
+Lines starting with # are notes to yourself and are ignored.
+
+
+AFTER YOU CHANGE ANYTHING
+-------------------------
+Run build.py once and the site picks it all up.
