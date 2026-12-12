@@ -4725,3 +4725,422 @@ body.fish-cursor-on textarea {
   width: min(1180px, calc(100% - 2 * var(--gutter)));
   margin: var(--s4) auto 0;
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   v5.0 — hero, brand replaceables, full-page background
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── The hero ───────────────────────────────────────────────────────────── */
+
+.hero {
+  position: relative;
+  display: grid;
+  place-items: center;
+  /* Tall enough to feel like an opening shot, short enough that the board
+     below still signals there's more to scroll to. */
+  min-height: clamp(460px, 76vh, 820px);
+  padding: var(--s6) 0 var(--s5);
+  overflow: hidden;
+}
+
+/* The footage. Absolutely positioned and object-fit cover, so any aspect
+   ratio fills the band without distorting. */
+.hero-media {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.hero-media img,
+.hero-media video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* The 50% screen that keeps white lettering readable over anything. */
+.hero-screen {
+  position: absolute;
+  inset: 0;
+  background: rgba(14, 20, 26, 0.5);
+}
+
+.hero-inner {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+}
+
+.hero-wordmark {
+  display: block;
+  width: min(1100px, 78vw);
+  height: auto;
+  margin: 0 auto;
+}
+
+/* Over footage: a soft black aura rather than a hard drop shadow. Three
+   stacked shadows at increasing blur and decreasing opacity read as a glow
+   that fades out, which is what makes white type sit on a busy image. */
+.hero.is-lit .hero-wordmark {
+  filter:
+    drop-shadow(0 2px 10px rgba(0, 0, 0, 0.55))
+    drop-shadow(0 6px 30px rgba(0, 0, 0, 0.45))
+    drop-shadow(0 10px 70px rgba(0, 0, 0, 0.35));
+}
+
+/* No footage: the dark wordmark on cream, with a light paper shadow. */
+.hero:not(.is-lit) .hero-wordmark {
+  filter: drop-shadow(0 10px 14px rgba(61, 43, 31, 0.16));
+}
+
+.hero-role {
+  margin: var(--s3) 0 0;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--deep);
+}
+
+.hero.is-lit .hero-role {
+  color: var(--cream);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.7), 0 1px 3px rgba(0, 0, 0, 0.6);
+}
+
+/* ── The headshot in the top bar ────────────────────────────────────────── */
+
+.nav-avatar {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border-radius: 50%;
+  object-fit: cover;
+  /* A thin ring in the brand blue, which is also this photo's own backdrop,
+     so the circle reads as deliberate rather than cropped. */
+  box-shadow: 0 0 0 2px var(--bg-blue), 0 2px 6px rgba(61, 43, 31, 0.25);
+}
+
+/* ── Background: a dropped image covers the painted SVG ─────────────────── */
+
+.backdrop-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+
+/* With a photo in place the painted shapes step aside entirely. */
+.backdrop.has-photo svg {
+  display: none;
+}
+
+@media (max-width: 860px) {
+  .hero {
+    min-height: clamp(380px, 62vh, 560px);
+  }
+  .hero-wordmark {
+    width: 92vw;
+  }
+  .nav-avatar {
+    width: 32px;
+    height: 32px;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   v5.1 — full-bleed hero, as on the reference site
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* The page's top padding exists to clear the fixed nav. A full-bleed hero has
+   to start at y=0 instead, so the hero itself carries the clearance in its
+   own padding and the page drops it. */
+.page:has(.hero.is-lit) {
+  padding-top: 0;
+}
+
+.hero.is-lit {
+  /* Nearly the full viewport, like the reference — tall enough to be an
+     opening shot, short enough that the board below peeks in and signals
+     there's more. */
+  min-height: min(88vh, 860px);
+  /* Clears the fixed nav, which now floats transparently on top. */
+  padding: calc(72px + var(--s5)) 0 var(--s6);
+}
+
+/* ── The nav floats over the hero, then returns to solid ────────────────── */
+
+body.hero-at-top .nav {
+  background: transparent;
+  backdrop-filter: none;
+  border-bottom-color: transparent;
+}
+
+/* Everything in the bar goes white while it's over the footage, with a soft
+   shadow so it stays readable whatever is moving underneath. */
+body.hero-at-top .nav-mark,
+body.hero-at-top .nav-link,
+body.hero-at-top .nav-icon {
+  color: var(--cream);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.55);
+}
+
+body.hero-at-top .nav-icon svg {
+  filter: drop-shadow(0 1px 6px rgba(0, 0, 0, 0.6));
+}
+
+body.hero-at-top .nav-link.is-active {
+  background: rgba(255, 253, 248, 0.22);
+}
+
+body.hero-at-top .nav-avatar {
+  box-shadow: 0 0 0 2px rgba(255, 253, 248, 0.9), 0 2px 10px rgba(0, 0, 0, 0.45);
+}
+
+/* The bar fades between the two states rather than snapping. */
+.nav,
+.nav-mark,
+.nav-link,
+.nav-icon {
+  transition: background-color 0.35s var(--ease), color 0.35s var(--ease),
+    border-color 0.35s var(--ease);
+}
+
+/* ── The scroll cue ─────────────────────────────────────────────────────── */
+
+.hero-cue {
+  position: absolute;
+  bottom: var(--s4);
+  left: 50%;
+  width: 30px;
+  margin-left: -15px;
+  z-index: 1;
+  color: var(--cream);
+  opacity: 0.75;
+  animation: nudge 2.1s ease-in-out infinite;
+  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.6));
+}
+
+/* Without footage the cue sits on cream, so it goes dark. */
+.hero:not(.is-lit) .hero-cue {
+  color: var(--driftwood);
+  opacity: 0.45;
+  filter: none;
+}
+
+@media (max-width: 860px) {
+  .hero.is-lit {
+    min-height: min(76vh, 620px);
+    padding: calc(72px + var(--s4)) 0 var(--s5);
+  }
+}
+
+/* `:has()` is unsupported on a few older browsers, where the page would keep
+   its 96px top padding and leave a cream strip above the hero. This is the
+   belt-and-braces version: the hero pulls itself up by the same amount. */
+@supports not selector(:has(*)) {
+  .hero.is-lit {
+    margin-top: -96px;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   v6.0 — white page, teal type, editorial hero
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── Clean white ────────────────────────────────────────────────────────────
+   The page-length gradient and the paper grain are both gone. One flat white,
+   so the work and the colour accents carry the page instead of the paper. */
+body {
+  background-color: #ffffff;
+  background-image: none;
+}
+
+:root {
+  --sand: #ffffff;
+  --sand-2: #ffffff;
+  --sand-3: #ffffff;
+  --sand-4: #ffffff;
+  --shell: #f4f7f8;   /* the faintest teal-grey, for panels and chips */
+  --cream: #ffffff;
+
+  /* Dark teal is the text colour now, not brown. */
+  --driftwood: #10474f;
+  --driftwood-70: rgba(16, 71, 79, 0.72);
+  --driftwood-45: rgba(16, 71, 79, 0.5);
+  --driftwood-15: rgba(16, 71, 79, 0.16);
+  --driftwood-08: rgba(16, 71, 79, 0.09);
+}
+
+/* No painted shapes behind the page unless an image is dropped in. */
+.backdrop svg {
+  display: none;
+}
+
+/* ── Hero ───────────────────────────────────────────────────────────────── */
+
+.hero,
+.hero.is-lit {
+  min-height: 0;
+  padding: var(--s6) 0 var(--s5);
+  display: block;
+  overflow: visible;
+}
+
+.hero-inner {
+  position: relative;
+  display: grid;
+  /* Name on the left, photo on the right, as on the section headers. */
+  grid-template-columns: minmax(0, 1fr) clamp(190px, 26vw, 330px);
+  align-items: center;
+  gap: clamp(var(--s3), 4vw, var(--s5));
+  text-align: left;
+}
+
+.hero-name {
+  /* The wordmark is live text now, not a picture: it scales to any screen,
+     is selectable, and carries the heading for search engines by itself. */
+  font-size: clamp(56px, 11vw, 150px);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 0.9;
+  margin: 0;
+  color: var(--driftwood);
+  overflow-wrap: normal;
+  word-break: keep-all;
+}
+
+.hero-role {
+  margin: var(--s3) 0 0;
+  font-size: var(--med);
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--ocean);
+}
+
+/* The photo, in the same lopsided shape as the section-heading blobs. */
+.hero-blob {
+  margin: 0;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: var(--bg-blue);
+  /* Matches `.blob` — organic, not a circle. */
+  border-radius: 62% 38% 54% 46% / 48% 57% 43% 52%;
+}
+
+.hero-blob img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* The handwritten note, pinned at an angle at the top right. */
+.hero-blurb {
+  position: absolute;
+  top: -8px;
+  right: 0;
+  max-width: 19ch;
+  margin: 0;
+  font-family: var(--hand);
+  font-size: var(--med);
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+  color: var(--ocean);
+  transform: rotate(-7deg);
+  transform-origin: 100% 0;
+  pointer-events: none;
+}
+
+/* Over footage the hero inverts, as before. */
+.hero.is-lit .hero-name {
+  color: var(--cream);
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.55), 0 1px 4px rgba(0, 0, 0, 0.5);
+}
+
+.hero.is-lit .hero-role,
+.hero.is-lit .hero-blurb {
+  color: var(--cream);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.7);
+}
+
+@media (max-width: 860px) {
+  .hero,
+  .hero.is-lit {
+    padding: var(--s5) 0 var(--s4);
+  }
+
+  /* Stacked: the note moves above the name, where it has room to sit at an
+     angle without landing on anything. */
+  .hero-inner {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+    padding-top: var(--s5);
+  }
+
+  .hero-text {
+    order: 2;
+  }
+
+  .hero-blob {
+    order: 1;
+    width: min(56vw, 240px);
+  }
+
+  .hero-blurb {
+    top: 0;
+    right: auto;
+    left: 50%;
+    transform: translateX(-50%) rotate(-4deg);
+    transform-origin: 50% 0;
+    max-width: 26ch;
+  }
+}
+
+/* The note had been absolutely positioned and was landing on the photo. It
+   gets its own grid row instead, so the two can never collide at any width. */
+.hero-inner {
+  grid-template-areas:
+    "blurb blurb"
+    "name  photo";
+  row-gap: var(--s2);
+}
+
+.hero-text { grid-area: name; }
+.hero-blob { grid-area: photo; }
+
+.hero-blurb {
+  grid-area: blurb;
+  position: static;
+  justify-self: end;
+  max-width: 22ch;
+  margin: 0 var(--s3) var(--s2) 0;
+  text-align: right;
+  transform: rotate(-5deg);
+  transform-origin: 100% 100%;
+}
+
+/* The bar is white now too, not cream. */
+.nav {
+  background: rgba(255, 255, 255, 0.9);
+}
+
+@media (max-width: 860px) {
+  .hero-inner {
+    grid-template-areas:
+      "blurb"
+      "photo"
+      "name";
+    padding-top: 0;
+  }
+  .hero-blurb {
+    justify-self: center;
+    text-align: center;
+    margin-inline: 0;
+    transform: rotate(-3deg);
+  }
+}

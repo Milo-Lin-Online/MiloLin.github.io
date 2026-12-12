@@ -1,0 +1,9 @@
+Drop one image in this folder and it becomes the background of the whole site.
+
+  .jpg  .png  .webp  .avif
+
+Make it tall — 2000px or more — since it stretches down the entire page and
+drifts with the parallax.
+
+Delete this note once you've added yours. An empty folder is fine: the painted
+cream-and-waves background shows instead.

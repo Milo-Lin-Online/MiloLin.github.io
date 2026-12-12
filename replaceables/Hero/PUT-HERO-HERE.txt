@@ -1,0 +1,20 @@
+YOUR GIF GOES IN THIS FOLDER.
+
+There's a placeholder in here right now — PLACEHOLDER-replace-me.gif — so you
+can see exactly where yours lands. Delete it and drop yours in its place.
+
+  .gif         plays automatically, loops forever
+  .mp4 .webm   plays automatically, loops, silent
+  .jpg .png    a still works too
+
+It runs edge to edge across the top of the site and up behind the menu bar,
+with your name centred on it — the way Press Forward does it.
+
+A dark screen sits over it at 50%, your name switches to the white hand-drawn
+version with a soft black aura, and the menu bar goes transparent with white
+text until you scroll past.
+
+Empty folder is fine: the top falls back to the cream page with your name in
+dark brown, photo and all.
+
+Size: 1600x900 or larger. Keep it under about 8MB or the page gets slow.

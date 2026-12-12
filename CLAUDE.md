@@ -322,6 +322,75 @@ for a current role, else `startISO`. A role with several stints sets
 push to `main`. Pages must be set to Source = "GitHub Actions" in repo settings.
 See `DEPLOY.md`.
 
+## replaceables/ — the no-code brand layer
+
+`src/content/loadBrand.js` reads `replaceables/` at build time and emits one
+stylesheet, injected after `index.css` in `App.jsx` so it wins.
+
+| folder | what it does |
+|---|---|
+| `Background/` | one image → the whole-page background, replaces the painted SVG |
+| `Hero/` | one gif/video/image → plays behind the name, with a 50% screen |
+| `Brand/colors.txt` | `name: hex` → CSS custom properties via `COLOUR_VARS` |
+| `Brand/Header/` | font files → every heading |
+| `Brand/Body/` | font files → everything else |
+
+- **Every part is optional.** Empty folder → built-in default. Never add a
+  code path that assumes a file is present.
+- **Font weight is read from the filename** (`-Bold` → 700). The `WEIGHTS`
+  table is matched longest-first so "extrabold" isn't read as "bold".
+- **Montserrat stays behind the dropped font** in the stack, so a file that
+  fails to load falls back to the original look, not to Times.
+- `colors.txt` uses friendly names, never CSS variable names. `COLOUR_VARS` is
+  the map. Add a name there, not in the text file's format.
+- **Mirror any change in `scan_brand()` in `build_preview.py`.** It inlines
+  fonts as base64 and passes GIFs through untouched — re-encoding a GIF
+  through Pillow freezes it on frame one.
+
+## v6.0 — white page, live-text hero
+
+- **The page is plain white.** The page-length gradient and the paper grain are
+  gone; the painted backdrop SVG is hidden (`.backdrop svg { display: none }`)
+  and only paints if an image is dropped into `replaceables/Background/`.
+- **Text is dark teal** `#10474F`, set from `replaceables/Brand/colors.txt` —
+  NOT from `index.css`. The brand sheet is injected after the stylesheet, so
+  `colors.txt` always wins. Change colours there, not in the CSS.
+- **The hero name is live text**, not the wordmark image: `clamp(56px, 11vw,
+  150px)`, so it scales to any screen, stays selectable and carries the `h1`
+  on its own. The drawn wordmark is still built and still used when footage is
+  dropped into `replaceables/Hero/`.
+- **The hero is a 2x2 grid** with named areas (`blurb blurb / name photo`).
+  The handwritten note had been absolutely positioned and landed on the photo;
+  giving it its own row means the two cannot collide at any width.
+- **The photo sits in the `.blob` border-radius**, the same lopsided shape the
+  section headings use, so they read as one language.
+
+## The hero
+
+`src/components/Hero.jsx`. **Full-bleed**: the media starts at y=0 and runs up
+behind the fixed nav, so the opening shot is footage rather than a strip of
+page above it. `.page:has(.hero.is-lit)` drops the page's 112px top padding and
+the hero carries the nav clearance itself; there's an `@supports not
+selector(:has(*))` fallback that pulls the hero up by the same amount.
+
+The nav floats transparently while the hero is under it and fades back to solid
+once you scroll past. The switch is `body.hero-at-top`, set from an
+IntersectionObserver in `Hero.jsx` — not a scroll listener, so scrolling costs
+nothing. The same observer is mirrored as `mountHeroNav()` in the preview.
+
+With footage present it adds `.is-lit`, which
+switches to `wordmark-white.webp` and turns on the aura — three stacked
+drop-shadows at increasing blur and decreasing opacity, which reads as a glow
+that fades out rather than a hard shadow. Without footage it falls back to the
+dark wordmark on cream automatically.
+
+`muted` and `playsInline` on the video are not optional: browsers refuse to
+autoplay without them and it silently sits on frame one.
+
+Build the white wordmark with:
+
+    python3 tools/make_wordmark.py drawing.png --white public/media/wordmark-white
+
 ## Cursor tips are the explanation layer
 
 Anything a visitor can act on carries a `data-tip`, and `CursorTip` shows it

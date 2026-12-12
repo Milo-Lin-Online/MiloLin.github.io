@@ -1,0 +1,22 @@
+# ── Brand colours ──────────────────────────────────────────────────────────
+# Edit a value, save, done. Hex codes, with or without the #.
+# Delete a line (or comment it out with #) to go back to the built-in default.
+
+# ── Text ───────────────────────────────────────────────────────────────────
+text:            10474F      # all body copy and headings — dark teal
+text-on-colour:  FFFFFF      # text on a dark panel, and panel backgrounds
+accent:          0388A6      # links, labels, the main accent
+accent-deep:     025D73      # the darker accent, used on pale backgrounds
+
+# ── Page ───────────────────────────────────────────────────────────────────
+page:            FFFFFF      # the page — plain white
+panel:           F4F7F8      # cards and panels — the faintest teal-grey
+sticky:          F7E6A4      # the post-it notes
+
+# ── Accents ────────────────────────────────────────────────────────────────
+blue:            71B8BA      # the big wave masses
+gold:            F5A623      # the thin gold arcs
+red:             E5372A      # the short red strokes
+coral:           D9042B      # emphasis — buttons, rules, pins
+mango:           F25C05
+sunshine:        F2C94C

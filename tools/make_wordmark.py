@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
-"""Build the masthead graphic: filled hand-drawn name, photo behind the O.
+"""Build the masthead graphic from a flat screenshot of the drawn name.
 
     python3 tools/make_wordmark.py drawing.png portrait.webp public/media/wordmark
+    python3 tools/make_wordmark.py drawing.png --white public/media/wordmark-white
+
+Pass `--white` in place of a portrait for the hero version: white letters, no
+photo, for sitting over a darkened image.
 
 What it does
 ------------
@@ -60,6 +64,8 @@ def main():
         sys.exit(1)
 
     drawing, portrait, stem = sys.argv[1], sys.argv[2], sys.argv[3]
+    white = portrait == "--white"
+    ink_rgb = (255, 253, 248) if white else INK_RGB
     a = np.asarray(Image.open(drawing).convert("RGB"))
     h, w = a.shape[:2]
 
@@ -104,6 +110,25 @@ def main():
 
     letter_alpha = cv2.GaussianBlur(letters * 255, (0, 0), 0.7).astype(np.float32) / 255.0
 
+    if white:
+        # Hero version: the letters alone, in cream, no photo at all.
+        img = Image.fromarray(
+            np.dstack([
+                np.full((*letter_alpha.shape, 3), ink_rgb, np.float32),
+                letter_alpha * 255,
+            ]).astype(np.uint8),
+            "RGBA",
+        )
+        img = img.crop(Image.fromarray((letter_alpha * 255).astype(np.uint8)).getbbox())
+        print(f"  white wordmark, no photo — {img.size[0]}x{img.size[1]}")
+        for suffix, width, quality in (("", 1600, 92), ("@2x", 2600, 88)):
+            o = img.copy()
+            o.thumbnail((width, width), Image.LANCZOS)
+            target = f"{stem}{suffix}.webp"
+            o.save(target, "WEBP", quality=quality, method=6)
+            print(f"  wrote {target}  {o.size[0]}x{o.size[1]}  {os.path.getsize(target) / 1024:.0f} KB")
+        return
+
     # The portrait, scaled to the o and placed IN FRONT of the letters.
     por = Image.open(portrait).convert("RGBA")
     # Head and shoulders only. The full cut-out is mostly the dark sculpture,
@@ -133,7 +158,7 @@ def main():
     top_a = layer[..., 3:4] / 255.0
     top_rgb = layer[..., :3]
     base_a = letter_alpha[..., None]
-    base_rgb = np.full_like(top_rgb, INK_RGB, dtype=np.float32)
+    base_rgb = np.full_like(top_rgb, ink_rgb, dtype=np.float32)
 
     out_alpha = top_a + base_a * (1 - top_a)
     safe = np.where(out_alpha > 0, out_alpha, 1)

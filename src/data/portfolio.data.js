@@ -31,6 +31,11 @@ const asset = (path) => `${import.meta.env.BASE_URL}${path}`;
 export const portfolioData = {
   profile: {
     name: 'Milo Lin',
+    // The line under the name on the home page, and the handwritten note
+    // pinned beside it. Edit either here.
+    heroLine: 'Product \u00b7 Marketing \u00b7 CGI',
+    heroBlurb: 'Hi! Thank you for checking out milolinonline.com!',
+
     tagline: '3D Art · Tech Art · Product + Marketing',
     location: 'Boston, MA',
     email: 'm.jiexi.lin@gmail.com',
@@ -134,6 +139,12 @@ export const portfolioData = {
     // The masthead is one graphic: hand-drawn name with the photo set between
     // the words. Replace these two files to change it.
     wordmark: asset('media/wordmark.webp'),
+    // The hero version: white letters, no photo, for sitting over footage.
+    wordmarkWhite: asset('media/wordmark-white.webp'),
+    wordmarkWhite2x: asset('media/wordmark-white@2x.webp'),
+    // The headshot beside the name in the top bar.
+    avatar: asset('media/avatar.webp'),
+    avatar2x: asset('media/avatar@2x.webp'),
     wordmark2x: asset('media/wordmark@2x.webp'),
 
     photoCutout: asset('media/profile-cutout.webp'),

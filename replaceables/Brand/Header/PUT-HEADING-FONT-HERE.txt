@@ -1,0 +1,12 @@
+Drop a font file here and every heading on the site uses it.
+
+  .woff2  ← best, about half the size of a .ttf
+  .woff .ttf .otf  ← all work
+
+Several weights? Drop them all in and put the weight in the filename:
+
+  MyFont-Regular.woff2
+  MyFont-Bold.woff2
+  MyFont-Black.woff2
+
+Empty folder = Montserrat, as now.
