@@ -1,0 +1,7 @@
+title: Way of Boats
+client: Personal project
+role: Design, build and game economy
+year: 2025
+summary: A productivity site built for four friends trying to get their lives together, with streaks, shared goals and a fish economy.
+tags: Supabase, Web build, Game design, Habit tracking
+link: https://milo-lin-online.github.io/Productivity_WayOfBoats/
