@@ -614,6 +614,431 @@ Two traps found doing it:
 The outline sits at `inset: -14px` — drawn clear of the artwork, not along its
 edge.
 
+## v6.5 — the case studies are findable, and the magnets are letters
+
+### They were there, just unreachable
+
+`caseIndex()` rendered 3,600px down a 5,766px home page, nothing in the nav
+pointed at it, and the "Product Case Studies" magnet went to the Product lane.
+So the answer to "I still don't see the case studies" was: they rendered fine,
+there was simply no route to them.
+
+Now `cases` is a view of its own (`casesPage()`), with a nav entry, a
+`/case-studies` URL and a static page with its own meta. The magnet points
+there. The index still appears on the home page too, as a teaser.
+
+**Adding a view means touching four places**: the render dispatch, `applyMeta`,
+the `ROUTES` table and `write_pages`. Miss the routes table and the page works
+but has no URL; miss `write_pages` and the URL 404s on a hard refresh.
+
+### Magnets are coloured letters, not chips
+
+First attempt was white letters on coloured tiles. She wanted what her
+reference photo actually shows: loose plastic letters, each its own colour,
+straight on the board. So `.mag` lost its background, radius and box-shadow and
+is now chunky coloured type with a small drop shadow.
+
+Colours are her photo's hues, each deepened only as far as it had to be to
+clear 4.5:1 on the whiteboard. **Yellow and tan are not in the set**: the only
+yellow that passes on white is an olive, which is not the colour she pointed
+at. Six is enough for the rotation.
+
+Two gotchas:
+
+- `.mag-line` with `gap: 4px 0` set the row gap only, so words sharing a line
+  butted together as "CGIand". It needs both values.
+- `fitStickyText()` now skips any title containing `.mag-line`. The letters
+  carry their own font-size, so the fit pass walked the title size down to its
+  floor for no effect.
+
+## v6.6 — board reorganised, lane page rebuilt
+
+### The grid trap that broke the board twice
+
+Reorganising `.board` into three columns produced
+`grid-template-columns: 260px 0px 0px 0px 592px` — five tracks where three
+were declared. **A child placed in a named area the template does not declare
+makes the browser invent implicit tracks for it.** Two separate offenders:
+
+- `.board-bottom` still wrapped the contacts and carried `grid-area: bottom`
+  after the template stopped having a "bottom" row.
+- `.board-shoal` is `display: contents` above 860px but claims
+  `grid-area: shoal` below it, and the mobile template had no "shoal" row.
+
+Symptom to recognise: content rendering one character per line, because the
+real columns have collapsed to 0px. If a board template is edited again, grep
+for every `grid-area:` on its children first.
+
+Also: `.board-notes` is a **grid**, not flex. `flex-direction: column` on it
+does nothing; `grid-template-columns: minmax(0, 1fr)` is what stacks the
+magnets one per row. And `justify-items: start` sizes each magnet to its
+content, which is what made them one letter wide — `stretch` fills the column.
+
+### The board now
+
+Three columns — word magnets, polaroid, "currently" — with the five contact
+magnets on a row beneath. The tear-off flyer is gone; `.chip` replaces it, same
+deep tones as the letters, `min-height: 44px` because 34px is under the tap
+target minimum.
+
+The three word magnets have **no `data-drag-id`**, which is what takes them out
+of the drag system. Their scatter offsets are gone too: at 46px letters the
+`--dx/--dy` jitter was what made "Product Case Studies" and "Marketing Media"
+collide.
+
+### The rope's hook is a fish
+
+It cannot live inside the rope's SVG — that one is
+`preserveAspectRatio="none"` so it can stretch to the board's width, which
+would squash a fish by the same factor. `.hanger-fish` sits over the top in
+its own element.
+
+### Lane page leads with the case studies
+
+`laneStudies()` renders, for the product lane: a `.toc-row` of picture boxes
+with a two-line clamped summary each, then every study in full down the page.
+Anchors use `scroll-margin-top: 96px` plus a `[data-anchor]` click handler, so
+a jump does not bury the heading under the fixed nav.
+
+### Other
+
+- Every role shows; the show-more toggle is gone.
+- `.wrap.is-wide` puts the experience list and the reels on the board's
+  container. It is `calc(min(1580px, 95vw) + 2 * var(--gutter))` — matching
+  the board's width alone leaves the content inset by one gutter, because
+  `.wrap` keeps its padding.
+- **The contrast audit script false-positives on gradients.** It walks up for a
+  `background-color`, so anything using `background: linear-gradient(...)` —
+  the letters, the chips — reports the board's colour. Check those by hand
+  against the gradient stops.
+
+## v6.7 — Garden Society, the 24 Hour project, and videos in folders
+
+### Two new pieces of content
+
+`content/casestudy3/` is Garden Society, the MIT Reality Hack VR productivity
+app (Team MTV Cribs). Written from a 17-slide deck; the five title and repeat
+slides live in `casestudy3/extras/`, which the scanner ignores because it only
+reads files directly in the folder.
+
+`content/CGI + Games/02_24 Hour Animation Challenge/` holds her About text
+verbatim plus six images. Her LinkedIn copy is the source of truth here — do
+not rewrite it.
+
+### Project folders can carry videos now
+
+A `reel.txt` inside a project folder takes **one link per line**, with an
+optional `| title` after it, and each becomes a player in order. Previously a
+block could hold only images and a description, so the reel had nowhere to go.
+Video files dropped in the folder are picked up too.
+
+Players are click-to-play facades: nothing loads from YouTube until someone
+clicks, then an iframe is swapped in pointing at youtube-nocookie.
+
+### Case study art is inlined smaller
+
+A 17-slide deck at 1200px/q82 added **1.1 MB of base64 to every page**, and
+every static route page is a full copy. Section art is 1000px/q76 and covers
+1200px/q78 now. `data_uri_abs` takes a `quality` argument for this.
+
+**Page weight is worth watching.** index.html is ~2.1 MB with three case
+studies. If it keeps climbing, the fix is to stop inlining case study art and
+write it as real files beside index.html — the site is already multi-file
+because of the route folders, so that no longer breaks anything.
+
+### Links that could not be resolved
+
+`lnkd.in` is blocked both ways in this environment: the shell proxy refuses it
+and WebFetch gets robots_disallowed. Her original-submission and breakdown
+links are LinkedIn shorteners, so they are left as commented placeholders in
+`reel.txt` for her to paste the real YouTube addresses into. Same class of
+problem as `pin.it` in an earlier round — do not burn time retrying these.
+
+## v6.8 — five pages, and content folders that carry video and numbers
+
+### Five pages, and no more without asking
+
+Home, Product/System Design, Motion + Video, CGI, Other Projects. The Case
+Studies landing page is gone; the studies live on the Product page, which
+already stacks them with a picture index.
+
+**A content folder whose name matches no lane label CREATES A LANE**, and that
+lane appears in the nav as a new page. That is how a sixth page appears by
+accident. So renaming a lane label means renaming its content folder in the
+same commit — `CGI + Games` → `CGI` required `content/CGI + Games/` →
+`content/CGI/`.
+
+`content/HOW-TO-ADD-A-PROJECT.txt` explains this to Milo. Note that only
+`description.txt` is read by the scanner, so a how-to sitting beside it is
+never rendered — which matters, because build instructions written into a
+`description.txt` went out on the live page once.
+
+### Project folders now carry videos and numbers
+
+- `reel.txt` — one link per line, optional `| title`. Shorts, `youtu.be` and
+  watch URLs all parse, `?si=` and all; the parser already handled them.
+- `stats.txt` — `label | value | note` per line, rendered as tiles.
+
+**Stats are tiles, not a chart, on purpose.** A few headline figures have no
+shape to plot. When real monthly numbers exist, that becomes a chart.
+
+**The Schell analytics are not invented.** Only one figure is real — the
+600–1.1K interactions from her resume. The impressions, views and
+watch-time lines she asked for sit commented out in `stats.txt` with the shape
+she needs to fill. Do not populate those from guesses or from company-level
+public numbers; they would be fabricated metrics on a job-seeking portfolio.
+
+### Two parsing traps hit this round
+
+- **`s.replace(old, new, 1)` takes the FIRST match.** `elif f.name.lower() ==
+  "reel.txt":` occurs in both the section loop and the block loop, so the
+  stats parser landed in the section loop referencing a `blk` that does not
+  exist there. No error, because no section has a stats.txt — it simply never
+  ran. Anchor on something unique, or check which match you got.
+- **`s.index('  lanes: [')` found a role's lanes array**, not the top-level
+  one, and a whole lane object was inserted inside `wb-games`'s
+  `lanes: ['product']`. `node --check` passed, because it was valid JS — just
+  wrong. Match on the line, not a substring, when indentation is the only
+  thing distinguishing two arrays.
+
+### Missing
+
+The theme park engineering video URL did not come through with the others —
+`content/Other Projects/01_Candy Rider/reel.txt` has a commented placeholder.
+
+## v6.9 — Hop or Croak, and the views chart
+
+### The Board case study
+
+`content/casestudy4/` is Hop or Croak, built for Board (board.fun) through
+Generate Product Development Studio. Structure is the one she asked for:
+problem, player assumptions, pain points and limitations, solution, then the
+showcase, the team and a behind-the-scenes shot.
+
+Written from her LinkedIn post. **The Canva pitch deck could not be read** —
+canva.link is robots-disallowed and redirects to an /edit URL that needs auth.
+If the pitch content matters, she has to export it as PDF or images.
+
+### The views chart
+
+`views.txt` in a project folder: `title | views | date | mine` per line.
+Rendered as an SVG line chart against the site's own tokens — one series, so
+no legend; hover tooltips because 18 points cannot all carry labels.
+
+**The pulsing band only appears once real dates exist.** Drawn from posting
+order alone it swept in a 27K video that is not hers and silently claimed it.
+Until dates are filled in, the highlight sits on her own points, which are
+known, and the caption says the x-axis is posting order rather than calendar.
+
+Data came from a screenshot of the Shorts tab. **YouTube rate-limits every
+automated read from this environment** — a full research pass could not get
+per-video dates or counts, so there is no way to compute the before/after
+averages here. The honest paths are a YouTube Studio export or the Data API.
+
+### Two scanner bugs
+
+- **`NN_video.txt` named its section "video".** The section is created from
+  the filename before the video branch runs, so a video-only section printed a
+  heading called "video". It is blanked now when the name is literally "video".
+- **`laneStudies()` dropped section videos.** It computed `hasArt` from images
+  *or* video, then rendered only images — so a section whose sole content was a
+  video rendered an empty column. The stacked lane page and the standalone
+  case page are two separate renderers; a change to one needs checking against
+  the other.
+
+## v6.10 — the Generate deck, the EPK, and triptychs
+
+### Hop or Croak has its origin story now
+
+The GENERATE_GAME_IDEAS deck arrived and it is the "how I came up with the
+idea" that was missing: the client argument ("why buy Board?" — a family
+without twenty $50 boxes, and the iPad kid coming back to the table), the four
+constraints she chose to exploit (multiplayer, physical pieces, top-down view,
+and piece lag reframed as anticipation), and Froggy Farce — the Codenames and
+Mysterium hybrid that became Hop or Croak. Sections 01–04 are rewritten from
+it, with 13 slides placed on the sections they argue for.
+
+**`06_The team.txt` is her LinkedIn post verbatim**, minus the Elizabeth
+Cavallo paragraph she asked to drop. Do not paraphrase it back.
+
+### Wuthering Heights EPK
+
+`content/casestudy5/`. The sections are deliberately marked FILLER — she is
+editing them. The artefact is hers: a marketing pitch made at WB Games. Keep
+descriptions to what the panels actually show; do not invent quotes or claims
+about the real people named in the film's cast and crew.
+
+### Triptych images
+
+A case study image whose filename contains `triptych` is a panel of one
+artwork. `artColumn()` pulls those out of the normal figure flow and renders
+them in a gapless grid — `.case-art` puts a gap between figures, which cuts the
+picture into three — and the section drops to one column so the strip gets the
+full measure.
+
+**Both renderers needed the change.** `casePage()` and `laneStudies()` draw
+case studies separately, and the two call sites differ by a single space
+(`im =>` versus `(im) =>`). A patch anchored on a large block broke on the
+second one after the video change; patch each line individually and assert
+that no call site is left.
+
+## v6.11 — one file for roles, numbered case study folders
+
+### roles.txt
+
+`content/roles.txt` holds all 20 roles: the words, the order and the grouping.
+It was generated from `portfolio.data.js` rather than retyped.
+
+**It is a merge, not a replacement.** `applyRolesFile()` overlays it onto the
+data file by id, so brand colour, logo, lane tags and `startISO` survive —
+editing the text file cannot silently drop a logo. The one exception is
+bullets: an empty list in the file means "no bullets", or deleting one would
+do nothing.
+
+`when: Jun 2026 - Present` is split back into `start`/`end`, which is what the
+renderer wants. "Present", "now" and an empty tail all mean end: null.
+
+### Case studies are numbered folders
+
+`content/Case Studies/N_Title/`. Number sets the order, the words after it set
+the title, `info.txt` can override the title.
+
+**The id comes off the title, not the number**, so renumbering to reorder does
+not break a URL someone already has.
+
+`content/Case Studies/` is excluded from the section scan by name, alongside
+the legacy `casestudy*` prefix — without that it would become a page.
+
+### The anchor bug
+
+TOC jumps landed on the wrong study. Two causes, both fixed:
+
+- The handler measured the target once and scrolled to that number. Case study
+  images are lazy-loaded, so they arrived mid-scroll, grew the page underneath,
+  and the scroll finished somewhere else. `scrollIntoView` tracks the element
+  instead.
+- Images had no intrinsic size, so nothing reserved their space.
+  `data_uri_abs` now records the encoded size in `LAST_IMAGE_SIZE` and the
+  markup carries `width`/`height`. All five anchors land at offset 0.
+
+**Careful with that size capture:** `data_uri` and `data_uri_abs` end with
+identical save/return lines, so a `replace(..., 1)` aimed at the second one
+hits the first. That is why it is a module-level dict rather than an attribute
+hung off one function.
+
+### Lane pages
+
+The project card grid is gone, at her request. Related Experience stays.
+
+## v6.12 — the fish cursor, and what the audit found
+
+### The fish cursor was one undefined variable
+
+Everything about it worked: `FishCursor` attached, `fish-cursor-on` was on the
+body, `cursor: none` applied, the layer tracked the pointer. Only a small black
+dot showed.
+
+The three paths of the cursor fish are the **only** things on the site filling
+with `var(--accent)` — and `--accent` was never defined. `colors.txt`'s
+`accent:` maps to `--ocean` in `COLOUR_VARS`, so `--accent` resolved to nothing
+and `fill` computed to `none`. The eye is a hard-coded `#000`, which is why
+exactly one dot was visible.
+
+`COLOUR_VARS` now emits both names. A white keyline and a drop shadow were
+added so the fish reads on the white page and over the dark hero alike.
+
+**Debugging note:** `getBoundingClientRect()` on `.fish-layer` returns 0×0 and
+`elementFromPoint` returns whatever is underneath. Neither is a bug — the fish
+is an absolutely-positioned child and the layer is `pointer-events: none`.
+Screenshot it instead of measuring it.
+
+### 182px of dead page on every lane
+
+`.section` carries `margin-bottom: var(--s7)` — 184px at desktop. That was
+right when the project card grid sat between the header and the content. With
+the grid gone, the header and the blurb line stacked their margins into roughly
+360px of empty page before anything appeared. `.lane-head.section` and
+`.lane-head + .section` now use `--s5`.
+
+### Content descriptions duplicated their own headings
+
+All three section `description.txt` files restated the lane tagline almost word
+for word, so each page opened by saying the same thing twice. Rewritten to add
+information. Worth checking whenever a new section folder is created.
+
+### Why the YouTube dates still are not there
+
+Not a block. **YouTube renders video metadata client-side**, so a plain fetch
+of a Shorts URL returns navigation, footer and generic meta tags with no date
+and no view count. The research pass hit the same wall from a different angle.
+The only ways are a YouTube Studio export or the Data API with a key.
+
+## v6.13 — fish steering, fewer stars
+
+### The cursor fish turns properly now
+
+**The artwork points LEFT at rotation 0** — eye on the left, tail on the
+right. Screen angles run clockwise because y grows downward, so
+`REST_ANGLE = 30` puts the mouth at 10 o'clock.
+
+The old code assumed the art pointed right and mirrored on **Y**, which turns
+a fish belly-up rather than turning it around. The mirror is on X now:
+
+    flip  1  -> art points left,  rotation = dir - 180
+    flip -1  -> art points right, rotation = dir
+
+where `dir = atan2(dy, dx)` in degrees. Heading is chosen by `Math.abs(dir) <
+90` so the fish never rotates past vertical.
+
+At rest it holds for 120ms — so a pause mid-stroke does not twitch — then eases
+back to 30deg at a faster `settleEase`. The rAF loop now exits on **position
+and heading together**; stopping on position alone froze the fish mid-turn.
+
+Verified by driving the pointer in four directions and reading
+`--fish-angle` / `--fish-flip`: right 0/-1, left 0/1, down 87/-1, up -87/-1,
+rest 30/1.
+
+### Starfield thinned
+
+21 marks down to 10 (6 stars, 3 dots, spread down both edges). Still at
+`z-index: 1`, behind the page.
+
+## v6.14 / v6.15 — the scrap, the photo, and a logo lesson
+
+**Logos must never be cropped on my own judgement.** I trimmed the wordmarks
+off the Goodwin and Schell Games marks to make them square and was told, in
+capitals, that that is her call to make. All five logos are now whole —
+`strip_white_bg()` takes the page-white off and the mark is padded into a
+256x256 square untouched. If a logo looks awkward in the row, ask; do not crop.
+
+**The "currently" scrap.** She asked for it bigger. v6.14 took
+`.board .scrap-head` to `var(--big)` — which is `clamp(44px, 10.5vw, 132px)`,
+the *page heading* step. At 1440 that rendered "currently" at 132px, one word
+per line, and stretched the scrap to 1242px tall, dragging a thousand pixels of
+empty board along with it. The board is sized by its tallest child; a display
+step inside a card is never the right answer. It now sits at
+`clamp(26px, 2.7vw, 36px)` with the card at 380px — bigger than before, still
+marker scale.
+
+**Nothing drags off the board.** `StickyDrag._onDown` insets the bounds by the
+container's own border widths and pins `min = max = base` on any axis where the
+piece is larger than the board. Verified by dragging every `[data-drag-id]` into
+all four corners at 1400/1100/900: the feature and the scrap both stop exactly
+at the 14px inner edge, and nothing crosses it.
+
+**The feature piece is a photo now, not a polaroid.** Review note: *"only show
+the photo, and reduce write in whiteboard marker under, done by milo. reduce
+the shadow"*. So `.board .feature` has no padding, no background and no shadow
+of its own; `.feature-frame` lost its 10px white border; `.feature-caption`
+left its absolute slot on the polaroid chin and sits in normal flow underneath
+in `var(--hand)` at `var(--reg)`. Two stacked shadows (0.26 and 0.55 alpha)
+became one at 0.16. Rest and hover are identical for both `transform` and
+`box-shadow` — `/tmp/lift.mjs` checks this and must stay green.
+
+**The fish dart.** Clicking a board fish ran `fish-dart`, which threw it 22px
+forward — enough to carry one briefly past the board edge when it was already
+parked there. Travel is now 8px.
+
 ## The hero blurb is a mailto link
 
 It had `pointer-events: none` from its decorative days, so it was not clickable

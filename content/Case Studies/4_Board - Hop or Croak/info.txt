@@ -1,0 +1,7 @@
+title:   Hop or Croak
+client:  Board - board.fun
+role:    Lead, Generate Product Development Studio
+year:    2026
+tags:    Product, Game design, Client work
+summary: A kids and family board game built for Board, a 24-inch face-to-face console where the pieces sit on the screen. Led a team of 11 through three months and a public showcase.
+link:    https://board.fun/

@@ -19,15 +19,22 @@ export class FishCursor {
     );
   }
 
-  constructor(element, { ease = 0.16, turnEase = 0.22 } = {}) {
+  /* The artwork points LEFT at rotation 0 (eye on the left, tail on the
+     right). Screen angles run clockwise because y grows downward, so
+     +30deg from "left" is up-and-left — 10 o'clock, mouth leading. */
+  static get REST_ANGLE() { return 30; }
+
+  constructor(element, { ease = 0.16, turnEase = 0.22, settleEase = 0.3 } = {}) {
     this.el = element;
     this.ease = ease;
     this.turnEase = turnEase;
 
     this.pos = { x: -200, y: -200 };
     this.target = { x: -200, y: -200 };
-    this.angle = 0;
+    this.angle = FishCursor.REST_ANGLE;
     this.flip = 1;
+    this.settleEase = settleEase;
+    this.stillSince = 0;
 
     this.frame = null;
     this.running = false;
@@ -102,29 +109,57 @@ export class FishCursor {
     this.pos.y += dy * this.ease;
 
     const speed = Math.hypot(dx, dy);
+    const now = performance.now();
 
-    // Only steer when actually moving, so the fish holds its heading at rest.
+    let desired;
+    let ease;
+
     if (speed > 1.5) {
-      let desired = (Math.atan2(dy, dx) * 180) / Math.PI;
+      // Moving: point the way the pointer is travelling.
+      this.stillSince = 0;
+      const dir = (Math.atan2(dy, dx) * 180) / Math.PI;   // -180..180, clockwise
 
-      // Swimming left would put the fish upside down, so mirror it vertically
-      // and steer by the mirrored angle instead.
-      const facingLeft = Math.abs(desired) > 90;
-      this.flip = facingLeft ? -1 : 1;
-      if (facingLeft) desired = desired > 0 ? desired - 180 : desired + 180;
-
-      let delta = desired - this.angle;
-      while (delta > 180) delta -= 360;
-      while (delta < -180) delta += 360;
-      this.angle += delta * this.turnEase;
+      /* The art points left, so heading right means mirroring it rather than
+         rotating past vertical, which would swim it upside down.
+           flip  1  -> art points left,  rotation = dir - 180
+           flip -1  -> art points right, rotation = dir
+         The mirror is on X, so the fish keeps its back up either way. */
+      const rightish = Math.abs(dir) < 90;
+      this.flip = rightish ? -1 : 1;
+      desired = rightish ? dir : dir - 180;
+      ease = this.turnEase;
+    } else {
+      /* Stopped. Hold briefly so a pause mid-stroke doesn't twitch, then
+         snap back to 10 o'clock. */
+      if (!this.stillSince) this.stillSince = now;
+      if (now - this.stillSince < 120) {
+        desired = this.angle;
+        ease = 0;
+      } else {
+        this.flip = 1;
+        desired = FishCursor.REST_ANGLE;
+        ease = this.settleEase;
+      }
     }
+
+    let delta = desired - this.angle;
+    while (delta > 180) delta -= 360;
+    while (delta < -180) delta += 360;
+    this.angle += delta * ease;
 
     this.el.style.transform = `translate3d(${this.pos.x}px, ${this.pos.y}px, 0)`;
     this.el.style.setProperty('--fish-angle', `${this.angle.toFixed(2)}deg`);
     this.el.style.setProperty('--fish-flip', String(this.flip));
 
-    // Caught up with the pointer, so stop burning frames until it moves again.
-    if (speed < 0.25) {
+    /* Keep running until the fish has both caught up AND finished turning
+       back — stopping on position alone would freeze it mid-turn. */
+    const atRest = speed < 0.25
+      && this.flip === 1
+      && Math.abs(delta) < 0.4;
+
+    if (atRest) {
+      this.angle = FishCursor.REST_ANGLE;
+      this.el.style.setProperty('--fish-angle', `${this.angle}deg`);
       this._stop();
       return;
     }

@@ -1,0 +1,13 @@
+We looked across the productivity apps people already use, and found the gap we
+were aiming at: there is no VR, social, productivity app out there.
+
+Focus Friend uses a fabricated character who is sad when you stop working.
+Effective social pressure, but non-VR and not actually social.
+
+Finch has you care for a creature by doing tasks for yourself. Caretaking as
+the pressure, which is close to an accountability group but still a solo loop.
+
+Google Tasks is a web and phone plugin with no social feature and no positive
+Pavlov effect. It works well for people who are already productive.
+
+Every one of them is single player. That is the opening.

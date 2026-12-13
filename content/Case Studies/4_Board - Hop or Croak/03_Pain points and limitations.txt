@@ -1,0 +1,19 @@
+I went through the console looking for limits to exploit rather than limits to
+work around. Four came out of it.
+
+Collaborative fun, which points at multiplayer. Physical pieces, which allow a
+tactical playstyle a touchscreen alone cannot. A top-down view, which rules in
+a whole genre of top-down games and rules out anything needing a camera.
+And piece lag - the console takes a moment to register a piece - which is a
+defect until you treat it as anticipation, and then it is a drumroll before an
+action resolves.
+
+The harder constraint is orientation. Everything has to read from every seat at
+once, upside down included. There is no front of the board and no player who
+gets the right way up, so anything with a fixed orientation either gets solved
+or gets cut.
+
+Scope was the other limit: three months, eleven people, and a client whose
+priorities moved. Weekly sprints and a user flow doc kept the client's vision
+and the team's build as the same thing, and I defended art scope against
+development pressure when the two pulled apart.

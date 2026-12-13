@@ -1,0 +1,3 @@
+The Packs Studio Tool draws straight from our game data, allowing us to work faster and with data-backed decisions, drawing from our Airtable and real game historical data to make monetization decisions.
+
+Onboarding features include a tutorial for new hires or co-ops to use the tool. An analytics section helps PMs who specialize with monetization to clearly see our revenue results from pack data.

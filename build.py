@@ -188,7 +188,7 @@ def scan_brand():
 
     COLOUR_VARS = {
         "text": ["--driftwood"], "text-on-colour": ["--cream"],
-        "accent": ["--ocean"], "accent-deep": ["--deep"],
+        "accent": ["--ocean", "--accent"], "accent-deep": ["--deep", "--accent-deep"],
         "page": ["--sand"], "panel": ["--shell"], "sticky": ["--sticky"],
         "blue": ["--bg-blue", "--lagoon"], "gold": ["--bg-gold", "--sunshine"],
         "red": ["--bg-red"], "coral": ["--coral"], "mango": ["--mango"],
@@ -279,7 +279,10 @@ def scan_brand():
     return out
 
 
-def data_uri_abs(path, width, keep_gif=False):
+LAST_IMAGE_SIZE = {"wh": (1000, 600)}
+
+
+def data_uri_abs(path, width, keep_gif=False, quality=82):
     """Inline any file by absolute path. GIFs pass through untouched so they
     keep animating — re-encoding one through Pillow would freeze it."""
     from PIL import Image
@@ -291,7 +294,8 @@ def data_uri_abs(path, width, keep_gif=False):
     if w > width:
         im = im.resize((width, round(h * width / w)), Image.LANCZOS)
     buf = io.BytesIO()
-    im.save(buf, "WEBP", quality=82, method=6)
+    im.save(buf, "WEBP", quality=quality, method=6)
+    LAST_IMAGE_SIZE["wh"] = im.size
     return "data:image/webp;base64," + base64.b64encode(buf.getvalue()).decode()
 
 
@@ -352,7 +356,9 @@ def scan_content():
     # casestudyN folders belong to the case study loader, not the section
     # scan — otherwise each becomes a portfolio section in the navigation.
     for d in sorted(
-        [d for d in base.iterdir() if d.is_dir() and not d.name.lower().startswith("casestudy")],
+        [d for d in base.iterdir() if d.is_dir()
+         and not d.name.lower().startswith("casestudy")
+         and d.name.lower() != "case studies"],
         key=lambda x: order(x.name),
     ):
         entry = {"name": display(d.name), "slug": slugify(display(d.name)),
@@ -368,13 +374,73 @@ def scan_content():
 
         for bd in sorted([b for b in d.iterdir() if b.is_dir()], key=lambda x: order(x.name)):
             blk = {"name": display(bd.name), "slug": slugify(display(bd.name)),
-                   "description": None, "images": []}
+                   "description": None, "images": [], "videos": [], "stats": [], "views": []}
             for f in sorted([f for f in bd.iterdir() if f.is_file()], key=lambda x: order(x.name)):
                 if f.name.lower() == "description.txt":
                     blk["description"] = f.read_text().strip() or None
+                elif f.name.lower() == "views.txt":
+                    # "title | views | date | mine" per line. Dates are
+                    # optional: without them the chart falls back to the
+                    # order of the lines, which is the order the videos were
+                    # posted in.
+                    def _num(v):
+                        v = v.strip().upper().replace(",", "")
+                        mult = 1000 if v.endswith("K") else (1000000 if v.endswith("M") else 1)
+                        v = v.rstrip("KM")
+                        try:
+                            return int(round(float(v) * mult))
+                        except ValueError:
+                            return None
+                    for line in f.read_text().splitlines():
+                        line = line.strip()
+                        if not line or line.startswith("#"):
+                            continue
+                        parts = [x.strip() for x in line.split("|")]
+                        if len(parts) < 2:
+                            continue
+                        n = _num(parts[1])
+                        if n is None:
+                            continue
+                        blk["views"].append({
+                            "title": parts[0],
+                            "views": n,
+                            "date": parts[2] if len(parts) > 2 else "",
+                            "mine": len(parts) > 3 and parts[3].lower().startswith("mine"),
+                        })
+                elif f.name.lower() == "stats.txt":
+                    # "label | value | note" per line. Tiles, not a chart:
+                    # a handful of headline figures has no shape to plot, and
+                    # inventing a trend line to fill one would be a lie on a
+                    # portfolio.
+                    for line in f.read_text().splitlines():
+                        line = line.strip()
+                        if not line or line.startswith("#"):
+                            continue
+                        parts = [x.strip() for x in line.split("|")]
+                        if len(parts) >= 2 and parts[1]:
+                            blk.setdefault("stats", []).append({
+                                "label": parts[0],
+                                "value": parts[1],
+                                "note": parts[2] if len(parts) > 2 else "",
+                            })
+                elif f.name.lower() == "reel.txt":
+                    # One link per line, optional "| title" after it. A whole
+                    # list rather than a single reel, because a project can
+                    # have a film, a behind-the-scenes cut and a breakdown.
+                    for line in f.read_text().splitlines():
+                        line = line.strip()
+                        if not line or line.startswith("#"):
+                            continue
+                        url, _, title = line.partition("|")
+                        url = url.strip()
+                        if url.lower().startswith(("http://", "https://")):
+                            blk["videos"].append({"url": url, "title": title.strip()})
+                elif f.suffix.lower() in VID:
+                    blk["videos"].append({"file": f"content/{d.name}/{bd.name}/{f.name}",
+                                          "title": display(f.name, True)})
                 elif f.suffix.lower() in IMG:
                     blk["images"].append({"src": img_uri(f), "alt": display(f.name, True)})
-            if blk["images"] or blk["description"]:
+            if blk["images"] or blk["description"] or blk["videos"] or blk["stats"] or blk["views"]:
                 entry["blocks"].append(blk)
         sections.append(entry)
 
@@ -382,6 +448,10 @@ def scan_content():
 
 
 content_js = "const CONTENT = " + __import__("json").dumps(scan_content()) + ";\n"
+
+
+def slugify_py(v):
+    return re.sub(r"^-+|-+$", "", re.sub(r"[^a-z0-9]+", "-", str(v).lower()))
 
 
 # ── 5c. content/casestudyN/ folders ─────────────────────────────────────────
@@ -422,9 +492,21 @@ def scan_case_studies():
         ]
 
     studies = []
+    # Case studies live in their own folder so they can be named by placement:
+    #   content/Case Studies/1_Movie EPK/
+    # The leading number sets the order on the page and the name after it is
+    # the title, unless info.txt gives one. The parent is excluded from the
+    # section scan, or it would become a page of its own.
+    home = base / "Case Studies"
+    if not home.is_dir():
+        home = base
+    def order_key(d):
+        m = re.match(r"^(\d+)[_\-.\s]+", d.name)
+        return (int(m.group(1)) if m else 10**9, d.name.lower())
     folders = sorted(
-        [d for d in base.iterdir() if d.is_dir() and d.name.lower().startswith("casestudy")],
-        key=lambda d: d.name,
+        [d for d in home.iterdir()
+         if d.is_dir() and (re.match(r"^\d+[_\-.\s]", d.name) or d.name.lower().startswith("casestudy"))],
+        key=order_key,
     )
 
     for folder in folders:
@@ -443,7 +525,7 @@ def scan_case_studies():
                 continue
 
             if ext in IMG and f.stem.lower() == "cover":
-                cover = {"src": data_uri_abs(f, 1400), "alt": ""}
+                cover = {"src": data_uri_abs(f, 1200, quality=78), "alt": ""}
                 continue
 
             parsed = parse_name(f.name)
@@ -466,11 +548,30 @@ def scan_case_studies():
                     )
                     if link:
                         sec["video"] = {"kind": "link", "src": link}
+                    # "video" is the file's job, not the section's name. Left
+                    # as the heading it printed a section called "video".
+                    if sec["heading"].lower() == "video":
+                        sec["heading"] = ""
                     continue
                 sec["heading"] = name or sec["heading"]
                 sec["body"] = paragraphs(f.read_text())
             elif ext in IMG:
-                sec["images"].append({"src": data_uri_abs(f, 1200), "alt": name})
+                # A filename containing "triptych" marks a panel that has to
+                # sit flush against its neighbours - the three pieces are one
+                # artwork, so a gutter between them cuts the picture up.
+                src = data_uri_abs(f, 1000, quality=76)
+                w, h = LAST_IMAGE_SIZE["wh"]
+                sec["images"].append({
+                    "src": src,
+                    "alt": name,
+                    # Intrinsic size reserves the space before the image
+                    # loads. Without it a lazy image arriving mid-scroll grows
+                    # the page under an in-flight anchor jump, and the jump
+                    # lands on the wrong section.
+                    "w": w,
+                    "h": h,
+                    "triptych": bool(re.search(r"tri?p?tych", f.stem, re.I)),
+                })
             elif ext in VID:
                 sec["video"] = {
                     "kind": "file",
@@ -485,8 +586,9 @@ def scan_case_studies():
             continue
 
         studies.append({
-            "id": folder.name,
-            "title": info.get("title", folder.name),
+            "id": slugify_py(re.sub(r"^\d+[_\-.\s]+", "", folder.name)) or folder.name,
+            "title": info.get("title")
+                     or re.sub(r"^\d+[_\-.\s]+", "", folder.name).replace("_", " ").strip(),
             "client": info.get("client", ""),
             "role": info.get("role", ""),
             "year": info.get("year", ""),
@@ -503,6 +605,96 @@ def scan_case_studies():
 
 
 case_studies = scan_case_studies()
+
+
+# ── 5d. content/roles.txt ───────────────────────────────────────────────────
+def scan_roles():
+    """One editable file for every role on the site.
+
+    roles.txt carries the words — title, company, dates, summary, bullets —
+    and the order and grouping. It does NOT carry brand colour, logo or lane
+    tags; those stay in portfolio.data.js and are merged back in by id at
+    runtime, so editing this file can never silently drop a logo.
+
+    Returns None when the file is absent, which leaves the data file in charge.
+    """
+    f = ROOT / "content" / "roles.txt"
+    if not f.is_file():
+        return None
+
+    groups, group, role = [], None, None
+
+    def close_role():
+        nonlocal role
+        if role and (role.get("role") or role.get("org")):
+            group["items"].append(role)
+        role = None
+
+    def close_group():
+        nonlocal group
+        close_role()
+        if group and group["items"]:
+            groups.append(group)
+        group = None
+
+    for raw in f.read_text().splitlines():
+        line = raw.rstrip()
+        if line.lstrip().startswith("#"):
+            continue
+        if line.startswith("=="):
+            close_group()
+            group = {"key": "", "label": line[2:].strip(), "note": "", "items": []}
+            continue
+        if group is None:
+            continue                      # preamble, before the first group
+        if not line.strip():
+            close_role()
+            continue
+        if line.lstrip().startswith("-"):
+            if role is not None:
+                role.setdefault("bullets", []).append(line.lstrip()[1:].strip())
+            continue
+        m = re.match(r"^\s*([A-Za-z][\w ]*)\s*:\s*(.*)$", line)
+        if not m:
+            continue
+        key, val = m.group(1).strip().lower(), m.group(2).strip()
+        if key == "note" and role is None:
+            group["note"] = val
+            continue
+        if key == "id":
+            close_role()
+            role = {"id": val, "bullets": []}
+            continue
+        if role is None:
+            continue
+        if key == "when":
+            # "Jun 2026 - Present" -> start / end, which is what the renderer
+            # expects. An en dash counts as a separator too.
+            parts = re.split(r"\s*[-\u2013\u2014]\s*", val, maxsplit=1)
+            role["start"] = parts[0].strip()
+            tail = parts[1].strip() if len(parts) > 1 else ""
+            role["end"] = None if tail.lower() in ("", "present", "now") else tail
+        elif key == "tools":
+            role["tools"] = [t.strip() for t in val.split(",") if t.strip()]
+        elif key == "short":
+            role["orgShort"] = val
+        else:
+            role[key] = val
+
+    close_group()
+    total = sum(len(g["items"]) for g in groups)
+    print(f"  roles: {total} in {len(groups)} groups (from content/roles.txt)")
+    for i, g in enumerate(groups):
+        g["key"] = re.sub(r"[^a-z0-9]+", "-", g["label"].lower()).strip("-") or f"group{i}"
+    return groups
+
+
+roles_from_file = scan_roles()
+roles_js = (
+    "const ROLES_FILE = " + json.dumps(roles_from_file, ensure_ascii=False) + ";\n"
+    if roles_from_file else "const ROLES_FILE = null;\n"
+)
+
 
 # ── 5. The vanilla render layer ─────────────────────────────────────────────
 renderer = r"""
@@ -574,7 +766,7 @@ function flattenSkills(groups) {
 
 const caseStudies = {CASE_STUDIES_JSON};
 
-const portfolio = Portfolio.from(portfolioData, content);
+const portfolio = Portfolio.from(applyRolesFile(portfolioData), content);
 const state = { view: 'home', open: null, modal: null, menu: false };
 
 const tagRow = (items) =>
@@ -635,7 +827,9 @@ function accordionRow(e, i) {
 
 const accordion = (groups, limit) => {
   const total = groups.reduce((n, g) => n + g.items.length, 0);
-  const cap = limit && !window.__expandRoles ? limit : Infinity;
+  /* Every role, always. The collapse existed to keep the section short, but
+     she asked for the full list, so there is nothing left to toggle. */
+  const cap = Infinity;
   let shown = 0;
   const visible = [];
   for (const g of groups) {
@@ -650,9 +844,7 @@ const accordion = (groups, limit) => {
       <p class="label">${esc(g.label)}</p>
       ${g.note ? `<p class="t-reg faint">${esc(g.note)}</p>` : ''}</header>
     <div class="acc-list">${items.map((e, i) => accordionRow(e, i)).join('')}</div>
-  </section>`).join('') + (limit && total > limit
-    ? `<button type="button" class="show-more" id="showMore" data-tip="${window.__expandRoles ? 'Collapse back to the recent ones' : 'Show every role, oldest included'}">${window.__expandRoles ? 'Show fewer roles' : `Show all ${total} roles`}</button>`
-    : '');
+  </section>`).join('');
 };
 
 const projectCard = (p) => `
@@ -688,10 +880,95 @@ const textBlock = (t, cls) => {
   return paras.length ? `<div class="content-text ${cls || ''}">${paras.map(x => `<p>${esc(x)}</p>`).join('')}</div>` : '';
 };
 
+
+/* A line chart of video views over posting order.
+   Drawn as SVG against the site's own tokens rather than a chart library:
+   one series, so no legend; the only colour that carries meaning is the
+   highlight on her own videos. Hover is a real requirement here, not a
+   flourish - 18 points cannot all carry a label. */
+function viewsChart(rows, id) {
+  if (!rows.length) return '';
+  const W = 980;
+  const H = 360;
+  const PAD = { t: 28, r: 24, b: 54, l: 62 };
+  const plotW = W - PAD.l - PAD.r;
+  const plotH = H - PAD.t - PAD.b;
+
+  const max = Math.max(...rows.map((r) => r.views));
+  /* Round the top of the scale up to something a person would choose. */
+  const step = Math.pow(10, Math.floor(Math.log10(max))) / 2;
+  const top = Math.ceil(max / step) * step;
+
+  const x = (i) => PAD.l + (rows.length === 1 ? plotW / 2 : (i * plotW) / (rows.length - 1));
+  const y = (v) => PAD.t + plotH - (v / top) * plotH;
+
+  const ticks = [];
+  for (let v = 0; v <= top; v += top / 4) ticks.push(v);
+
+  const line = rows.map((r, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(r.views).toFixed(1)}`).join(' ');
+  const area = `${line} L${x(rows.length - 1).toFixed(1)},${(PAD.t + plotH).toFixed(1)} L${x(0).toFixed(1)},${(PAD.t + plotH).toFixed(1)} Z`;
+
+  /* The band marks the months of the internship, so it only appears once the
+     dates are actually in views.txt. Drawn from posting order alone it would
+     sweep in other people's videos and silently claim them. Until then the
+     highlight lives on her own points, which are known. */
+  const haveDates = rows.some((r) => r.date);
+  const mineIdx = rows.map((r, i) => (r.mine ? i : -1)).filter((i) => i >= 0);
+  const band = haveDates && mineIdx.length
+    ? { from: x(Math.min(...mineIdx)) - 14, to: x(Math.max(...mineIdx)) + 14 }
+    : null;
+
+  const fmt = (v) => (v >= 1000 ? (v / 1000).toFixed(v % 1000 ? 1 : 0) + 'K' : String(v));
+
+  return `<figure class="chart" data-chart="${esc(id)}">
+    <svg viewBox="0 0 ${W} ${H}" role="img" preserveAspectRatio="xMidYMid meet"
+      aria-label="Views per video, oldest to newest. ${rows.length} videos.">
+      ${band ? `<rect class="chart-band" x="${band.from.toFixed(1)}" y="${PAD.t}"
+        width="${(band.to - band.from).toFixed(1)}" height="${plotH}" rx="10"></rect>` : ''}
+      ${ticks.map((v) => `<g class="chart-grid">
+        <line x1="${PAD.l}" x2="${W - PAD.r}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}"></line>
+        <text x="${PAD.l - 12}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end">${fmt(v)}</text>
+      </g>`).join('')}
+      <path class="chart-area" d="${area}"></path>
+      <path class="chart-line" d="${line}"></path>
+      ${rows.map((r, i) => `<g class="chart-pt${r.mine ? ' is-mine' : ''}"
+        data-i="${i}" data-title="${esc(r.title)}" data-views="${fmt(r.views)}"
+        data-when="${esc(r.date || 'date not set')}">
+        <circle class="chart-dot" cx="${x(i).toFixed(1)}" cy="${y(r.views).toFixed(1)}" r="5"></circle>
+        <circle class="chart-hit" cx="${x(i).toFixed(1)}" cy="${y(r.views).toFixed(1)}" r="22"></circle>
+      </g>`).join('')}
+      <text class="chart-axis" x="${PAD.l}" y="${H - 16}">oldest</text>
+      <text class="chart-axis" x="${W - PAD.r}" y="${H - 16}" text-anchor="end">newest</text>
+      ${band ? `<text class="chart-axis is-mine" x="${((band.from + band.to) / 2).toFixed(1)}"
+        y="${H - 16}" text-anchor="middle">my months</text>` : ''}
+      ${!band && mineIdx.length ? `<text class="chart-axis is-mine" x="${x(mineIdx[Math.floor(mineIdx.length / 2)]).toFixed(1)}"
+        y="${H - 16}" text-anchor="middle">mine, highlighted</text>` : ''}
+    </svg>
+    <div class="chart-tip" hidden></div>
+    <figcaption class="chart-note">Lifetime views per Short, oldest to newest.${haveDates ? ''
+      : ' Posting order, not calendar spacing \u2014 add dates in views.txt and the months of the internship get marked.'}</figcaption>
+  </figure>`;
+}
+
 const contentBlock = (b) => `
   <section class="content-block" data-reveal>
     <h3 class="content-block-title">${esc(b.name)}</h3>
+    ${(b.views || []).length ? viewsChart(b.views, b.slug) : ''}
+    ${(b.stats || []).length ? `<div class="stat-row">
+      ${b.stats.map((st) => `<div class="stat-tile">
+        <p class="stat-value">${esc(st.value)}</p>
+        <p class="stat-label">${esc(st.label)}</p>
+        ${st.note ? `<p class="stat-note">${esc(st.note)}</p>` : ''}
+      </div>`).join('')}
+    </div>` : ''}
     ${textBlock(b.description)}
+    ${(b.videos || []).length ? `<div class="content-videos">
+      ${b.videos.map((v) => {
+        const player = reelBlock(v.file ? { file: v.file } : { link: v.url }, v.title || b.name);
+        return player ? `<figure class="content-video">${player}
+          ${v.title ? `<figcaption>${esc(v.title)}</figcaption>` : ''}</figure>` : '';
+      }).join('')}
+    </div>` : ''}
     ${b.images.length ? `<div class="content-gallery" data-count="${Math.min(b.images.length, 4)}">
       ${b.images.map(im => `<figure class="content-shot"><img src="${im.src}" alt="${esc(im.alt)}" loading="lazy"></figure>`).join('')}
     </div>` : ''}
@@ -840,11 +1117,17 @@ const drawOutline = () => `<svg class="draw-outline" viewBox="0 0 100 100"
   <path pathLength="100" d="M2,4 C28,1 70,2 97,3 C99,30 98,70 97,96
     C70,99 28,98 3,97 C1,70 2,30 2,4" /></svg>`;
 
-const hanger = () => `<svg class="hanger" viewBox="0 0 1000 60" preserveAspectRatio="none" aria-hidden="true">
-  <path class="hanger-rope" d="M74,60 C206,55 334,45 496,18 C658,45 786,55 926,60"
-    stroke="currentColor" fill="none" stroke-linecap="round"/>
-  <circle cx="500" cy="12" r="7" fill="currentColor"/>
-</svg>`;
+/* The hook is a fish. It cannot live inside the rope's SVG: that one is
+   preserveAspectRatio="none" so it can stretch to the board's width, which
+   would squash a fish by the same factor. It sits over the top instead,
+   keeping its own proportions. */
+const hanger = () => `<div class="hanger-wrap" aria-hidden="true">
+  <svg class="hanger" viewBox="0 0 1000 60" preserveAspectRatio="none">
+    <path class="hanger-rope" d="M74,60 C206,55 334,45 496,18 C658,45 786,55 926,60"
+      stroke="currentColor" fill="none" stroke-linecap="round"/>
+  </svg>
+  <span class="hanger-fish">${fishShape('var(--coral)', { still: true, size: 42 })}</span>
+</div>`;
 
 const skillFolders = (pr) => `<div class="skill-bin">
   ${(pr.skills || []).map((g, i) => `
@@ -863,16 +1146,17 @@ const TAB_TIPS = {
   'Motion reel': 'Jump down to my motion graphics reel',
 };
 
-const takeOne = (pr) => `<div class="takeone" data-tip="Tear off whichever one you need">
-  <span class="takeone-pin" aria-hidden="true"></span>
-  ${drawOutline()}
-  <p class="takeone-head">take one</p>
-  <div class="takeone-tabs">
-    ${(pr.contacts || []).map(c => `<a class="takeone-tab" href="${esc(c.href)}"
-      data-tip="${esc(TAB_TIPS[c.label] || ('Open ' + c.label))}"
-      ${c.href.startsWith('http') ? 'target="_blank" rel="noreferrer noopener"' : ''}>
-      ${icon(c.icon, 16)}<span>${esc(c.label)}</span></a>`).join('')}
-  </div>
+/* The tear-off flyer is gone: these are five small magnets along the bottom
+   of the board now, each with its own colour and angle. The paper sheet was
+   the last object on a whiteboard that was still pretending to be cork. */
+const MAGNET_TONES_BOTTOM = ['coral', 'ocean', 'mango', 'lagoon', 'seafoam'];
+
+const takeOne = (pr) => `<div class="chip-row">
+  ${(pr.contacts || []).map((c, i) => `<a class="chip chip-${MAGNET_TONES_BOTTOM[i % MAGNET_TONES_BOTTOM.length]}"
+    href="${esc(c.href)}" style="--ct:${((i * 31) % 7) - 3}deg"
+    data-tip="${esc(TAB_TIPS[c.label] || ('Open ' + c.label))}"
+    ${c.href.startsWith('http') ? 'target="_blank" rel="noreferrer noopener"' : ''}>
+    ${icon(c.icon, 16)}<span>${esc(c.label)}</span></a>`).join('')}
 </div>`;
 
 const contactStrip = (pr) => `<div class="contacts-strip">
@@ -892,9 +1176,11 @@ const board = (pr) => {
     <div class="board-notes">
       ${(pr.stickyNotes || []).map((n, i) => {
         const s = NOTE_SCATTER[i % NOTE_SCATTER.length];
-        return `<button type="button" class="sticky pinned" data-nav="${esc(n.go)}"
-          data-drag-id="note-${i}" data-dx="${s.x}" data-dy="${s.y}" data-tip="${esc(n.blurb)} — click to go there, or drag the note anywhere"
-          style="--tilt:${s.r}deg;--dx:${s.x}px;--dy:${s.y}px;z-index:${1 + (i % 3)}">
+        /* No data-drag-id: she asked for these three to stay put. The drag
+           system only picks up elements that carry one. */
+        return `<button type="button" class="sticky" data-nav="${esc(n.go)}"
+          data-tip="${esc(n.blurb)}"
+          style="--tilt:${s.r}deg;--dx:0px;--dy:0px;z-index:${1 + (i % 3)}">
           ${drawOutline()}
           <span class="sticky-title">${letterMagnets(n.title, i)}</span>
           <span class="sticky-blurb">${esc(n.blurb)}</span>
@@ -935,7 +1221,7 @@ const board = (pr) => {
       </div>`}
     </div>
 
-    <div class="board-bottom">${takeOne(pr)}</div>
+    ${takeOne(pr)}
 
     <div class="board-shoal">
       ${cats.map(([cat, list], i) => {
@@ -953,7 +1239,7 @@ const board = (pr) => {
   </div>`;
 };
 
-const caseIndex = () => !caseStudies.length ? '' : `
+const caseIndex = (bare) => !caseStudies.length ? '' : `
   <section class="section wrap" id="case-studies">
     <div class="section-head" data-reveal>
       <p class="label">Case Studies</p>
@@ -972,6 +1258,23 @@ const caseIndex = () => !caseStudies.length ? '' : `
         </button></li>`).join('')}
     </ul>
   </section>`;
+
+
+/* Panels of one artwork, rendered flush. Kept out of the normal figure flow
+   because .case-art puts a gap between figures, which would cut the picture
+   into three. */
+const artColumn = (sec) => {
+  const panels = sec.images.filter((im) => im.triptych);
+  const rest = sec.images.filter((im) => !im.triptych);
+  return (panels.length
+    ? `<figure class="case-triptych" data-panels="${panels.length}">
+        ${panels.map((im) => `<img src="${im.src}" alt="${esc(im.alt)}" loading="lazy"
+          width="${im.w || 1000}" height="${im.h || 600}">`).join('')}
+      </figure>`
+    : '')
+    + rest.map((im) => `<figure><img src="${im.src}" alt="${esc(im.alt)}" loading="lazy"
+        width="${im.w || 1000}" height="${im.h || 600}"></figure>`).join('');
+};
 
 const casePage = (c) => {
   const meta = [c.client, c.role, c.year].filter(Boolean);
@@ -1005,7 +1308,7 @@ const casePage = (c) => {
             ${sec.video && sec.video.src ? `<div class="case-video">${
               reelBlock(sec.video.kind === 'file' ? { file: sec.video.src } : { link: sec.video.src },
                         'Play ' + (sec.heading || 'the demo')) || ''}</div>` : ''}
-            ${sec.images.map(im => `<figure><img src="${im.src}" alt="${esc(im.alt)}" loading="lazy"></figure>`).join('')}
+            ${artColumn(sec)}
           </div>` : ''}
         </section>`;
       }).join('')}
@@ -1027,6 +1330,20 @@ const split = ({ tone = 'ocean', reverse = false, fill, plain }) => `
 const contentSection = (c) => !c ? '' : `
   ${c.description ? `<section class="section">${textBlock(c.description, 'content-intro')}</section>` : ''}
   ${c.blocks.map(contentBlock).join('')}`;
+
+
+/* The case studies had no home of their own: they rendered two thirds of the
+   way down the home page with nothing in the nav pointing at them, so unless
+   you scrolled past the skills and the board you never knew they were there.
+   Now they are a page, which also gives them a URL. */
+const casesPage = () => `<main id="main" class="page cases-page">
+  <header class="section wrap cases-head" data-reveal>
+    <p class="label">Case Studies</p>
+    <h1 class="t-big">Selected work, start to finish</h1>
+    <p class="cases-stand">How each one started, what I changed and what it did.</p>
+  </header>
+  ${caseIndex(true)}
+</main>`;
 
 function homePage() {
   const pr = portfolio.profile;
@@ -1060,10 +1377,6 @@ function homePage() {
     </header>
 
     <section class="section">
-      <div class="wrap section-head" style="text-align:center" data-reveal>
-        <p class="label">Start anywhere</p>
-        <h2 class="t-med" style="margin-top:var(--s2)">What are <em>YOU</em> most interested in?</h2>
-      </div>
       ${hanger()}
       <div class="board-wide" style="position:relative">
         <span class="board-callout">Click me</span>
@@ -1076,7 +1389,7 @@ function homePage() {
     </section>
 
 
-    <section class="section wrap" id="experience">
+    <section class="section wrap is-wide" id="experience">
       <div class="work-split">
         <div>
           <div class="section-head" data-reveal>
@@ -1098,7 +1411,7 @@ function homePage() {
 
     ${caseIndex()}
 
-    <section class="section wrap">
+    <section class="section wrap is-wide">
       <div class="section-head" data-reveal><p class="label">Demo Reels</p></div>
       <div class="reel-pair">
         ${(pr.reels || []).map((r, i) => {
@@ -1129,6 +1442,64 @@ function homePage() {
   </main>`;
 }
 
+
+/* A lane that has case studies leads with them: a row of image boxes that
+   acts as a table of contents, then each study laid out in full, one after
+   another down the page. Clicking a box jumps to its study. */
+function laneStudies(lane) {
+  if (lane.key !== 'product' || !caseStudies.length) return '';
+
+  const toc = caseStudies.map((c, i) => {
+    const art = (c.cover && c.cover.src)
+      || (c.sections.find((sec) => sec.images.length) || { images: [] }).images[0];
+    const src = art && (art.src || art);
+    return `<a class="toc-card" href="#study-${esc(c.id)}" data-anchor="study-${esc(c.id)}"
+      data-tip="Jump to ${esc(c.title)}">
+      <span class="toc-art">${src
+        ? `<img src="${src}" alt="" loading="lazy">`
+        : `<span class="toc-art-empty">${esc(String(i + 1).padStart(2, '0'))}</span>`}</span>
+      <span class="toc-body">
+        <span class="toc-title">${esc(c.title)}</span>
+        ${c.summary ? `<span class="toc-desc">${esc(c.summary)}</span>` : ''}
+      </span></a>`;
+  }).join('');
+
+  const studies = caseStudies.map((c) => {
+    const meta = [c.client, c.role, c.year].filter(Boolean);
+    return `<article class="study" id="study-${esc(c.id)}">
+      <header class="study-head">
+        ${c.tags.length ? `<p class="case-kicker">${esc(c.tags[0])}</p>` : ''}
+        <h2 class="study-title">${esc(c.title)}</h2>
+        ${meta.length ? `<p class="case-meta">${meta.map((m) => `<span>${esc(m)}</span>`).join('')}</p>` : ''}
+        ${c.summary ? `<p class="case-standfirst">${esc(c.summary)}</p>` : ''}
+        ${c.link ? `<a class="case-visit" href="${esc(c.link)}" target="_blank" rel="noreferrer noopener">Visit the live site ${icon('arrowRight', 16)}</a>` : ''}
+      </header>
+      ${c.sections.map((sec) => {
+        const hasArt = sec.images.length > 0 || (sec.video && sec.video.src);
+        return `<section class="case-section${hasArt ? ' has-art' : ''}" data-reveal>
+          <div class="case-copy">
+            ${sec.heading ? `<h3 class="case-heading">${esc(sec.heading)}</h3>` : ''}
+            ${sec.body.map((bd) => `<p>${esc(bd)}</p>`).join('')}
+          </div>
+          ${hasArt ? `<div class="case-art">
+            ${sec.video && sec.video.src ? `<div class="case-video">${
+              reelBlock(sec.video.kind === 'file' ? { file: sec.video.src } : { link: sec.video.src },
+                        'Play ' + (sec.heading || c.title)) || ''}</div>` : ''}
+            ${artColumn(sec)}
+          </div>` : ''}
+        </section>`;
+      }).join('')}
+      <p class="study-foot"><a href="#study-toc" data-anchor="study-toc">${icon('arrowLeft', 14)} Back to the list</a></p>
+    </article>`;
+  }).join('');
+
+  return `<section class="section" id="study-toc">
+    <p class="label">Case Studies</p>
+    <div class="toc-row">${toc}</div>
+  </section>
+  <div class="study-stack">${studies}</div>`;
+}
+
 function lanePage(lane) {
   const groups = portfolio.groupsForLane(lane.key);
   return `
@@ -1145,11 +1516,8 @@ function lanePage(lane) {
       const r = reelBlock(src, `Play ${lane.label} reel`);
       return r ? `<section class="section"><p class="label">Reel</p>${r}</section>` : '';
     })()}
+    ${laneStudies(lane)}
     ${contentSection(lane.content)}
-        ${lane.projects.length ? `<section class="section">
-      <p class="label">${lane.hasContent ? 'More work' : 'Work'}</p>
-      <div class="proj-grid">${lane.projects.map(projectCard).join('')}</div>
-    </section>` : ''}
     ${groups.length ? `<section class="section" style="margin-bottom:0">
       <p class="label">Related Experience</p>${accordion(groups)}</section>` : ''}
   </div></main>`;
@@ -1192,7 +1560,7 @@ function modalMarkup() {
    Opened from file:// there is no meaningful path, so routing goes quiet and
    navigation behaves exactly as it did before. */
 
-const LANE_SLUGS = { product: 'product', motion: 'motiongraphics', cgi: 'cgi' };
+const LANE_SLUGS = { product: 'product', motion: 'motiongraphics', cgi: 'cgi', other: 'other-projects' };
 
 const ROUTES = (() => {
   const bySlug = new Map();
@@ -1332,7 +1700,7 @@ function render() {
     <div class="starfield" id="starfield" aria-hidden="true"></div>
     <div class="cursor-tip" id="cursorTip" aria-hidden="true"></div>
 
-    <div class="fish-layer" id="fish"><svg class="fish-body" viewBox="0 0 38 24" fill="none">
+    <div class="fish-layer" id="fish"><svg class="fish-body" viewBox="-2 -2 42 28" fill="none">
       <path class="fish-tail" d="M26 12c2.7-3.1 6-5.6 9.4-6.8.8-.3 1.5.5 1.3 1.3-1.3 3.6-1.3 7.2 0 10.8.3.8-.5 1.6-1.3 1.3C32 17.4 28.7 14.9 26 12Z" fill="var(--accent)" opacity=".85"/>
       <path d="M27.5 12c0 5-6 8.7-12.8 8.7C7.9 20.7 1.4 17 1.4 12S7.9 3.3 14.7 3.3C21.5 3.3 27.5 7 27.5 12Z" fill="var(--accent)"/>
       <path class="fish-fin" d="M15.8 19.5c1.4 1.6 3.2 2.7 5 3.1.6.2 1.1-.5.8-1a11 11 0 0 1-1.2-3.8Z" fill="var(--accent)" opacity=".7"/>
@@ -1416,7 +1784,6 @@ document.addEventListener('click', (ev) => {
     return;
   }
 
-  if (ev.target.closest('#showMore')) { window.__expandRoles = !window.__expandRoles; render(); return; }
 
   if (ev.target.closest('#toTop')) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
 
@@ -1482,32 +1849,17 @@ const STAR_SHAPES = [
 ];
 
 const STARS = [
-  /* Left margin */
   { left: '2%', top: '9%', size: 30, tone: 'mango', shape: 0, spin: -18, delay: 0, drift: 11 },
-  { left: '5%', top: '34%', size: 17, tone: 'coral', shape: 2, spin: -7, delay: 3.2, drift: 9 },
   { left: '1.5%', top: '58%', size: 24, tone: 'ocean', shape: 1, spin: 24, delay: 1.7, drift: 13 },
-  { left: '6%', top: '82%', size: 15, tone: 'sunshine', shape: 2, spin: 16, delay: 5.1, drift: 13 },
-  /* Right margin */
   { left: '95%', top: '12%', size: 26, tone: 'sunshine', shape: 0, spin: 33, delay: 0.9, drift: 14 },
-  { left: '91%', top: '33%', size: 16, tone: 'mango', shape: 2, spin: -11, delay: 0.5, drift: 11 },
   { left: '96%', top: '56%', size: 28, tone: 'coral', shape: 0, spin: -21, delay: 1.2, drift: 10 },
-  { left: '90%', top: '78%', size: 19, tone: 'ocean', shape: 1, spin: -34, delay: 2.0, drift: 12 },
-  /* Top and bottom edges. The top row sits below the 72px nav bar, or it
-     shows through the bar as a smudge. */
   { left: '20%', top: '13%', size: 18, tone: 'ocean', shape: 1, spin: -29, delay: 2.5, drift: 10 },
-  { left: '77%', top: '14%', size: 14, tone: 'coral', shape: 2, spin: 12, delay: 4.3, drift: 12 },
-  { left: '26%', top: '93%', size: 20, tone: 'sunshine', shape: 1, spin: 38, delay: 3.7, drift: 15 },
   { left: '71%', top: '94%', size: 22, tone: 'mango', shape: 0, spin: 27, delay: 3.0, drift: 9 },
 ];
 
 const STAR_DOTS = [
-  { left: '8%', top: '20%', size: 7, tone: 'coral', delay: 1.1, drift: 10 },
   { left: '3%', top: '46%', size: 6, tone: 'lagoon', delay: 2.8, drift: 12 },
-  { left: '9%', top: '70%', size: 5, tone: 'sunshine', delay: 0.6, drift: 9 },
-  { left: '93%', top: '22%', size: 7, tone: 'ocean', delay: 3.9, drift: 11 },
   { left: '88%', top: '45%', size: 5, tone: 'mango', delay: 1.5, drift: 13 },
-  { left: '94%', top: '68%', size: 6, tone: 'coral', delay: 4.6, drift: 10 },
-  { left: '34%', top: '12%', size: 5, tone: 'lagoon', delay: 2.2, drift: 12 },
   { left: '57%', top: '96%', size: 6, tone: 'sunshine', delay: 3.4, drift: 11 },
 ];
 
@@ -1551,6 +1903,10 @@ function fitStickyText() {
     var note = notes[i];
     var body = note.querySelector('.sticky-title');
     if (!body) continue;
+    /* The magnet layout sizes its own letters and the note grows to fit them,
+       so there is nothing to shrink. Left running, this just walked the title
+       size down to its floor for no effect. */
+    if (body.querySelector('.mag-line')) continue;
     body.style.fontSize = '';
     var max = parseFloat(getComputedStyle(body).fontSize);
     var size = max;
@@ -1567,6 +1923,51 @@ var fitFrame = null;
 window.addEventListener('resize', function () {
   if (fitFrame !== null) cancelAnimationFrame(fitFrame);
   fitFrame = requestAnimationFrame(function () { fitFrame = null; fitStickyText(); });
+});
+
+
+/* The nav is fixed and 72px tall, so a raw #anchor jump buries the heading
+   underneath it. These scroll with an offset instead. */
+document.addEventListener('click', (ev) => {
+  const a = ev.target.closest('[data-anchor]');
+  if (!a) return;
+  const target = document.getElementById(a.dataset.anchor);
+  if (!target) return;
+  ev.preventDefault();
+  /* scrollIntoView, not a computed offset. The old version measured the
+     target's position once and scrolled to that number — but the case study
+     images above it are lazy-loaded, so they finish loading mid-scroll, the
+     page grows underneath, and the scroll lands somewhere else entirely.
+     scrollIntoView keeps tracking the element, and scroll-margin-top in the
+     CSS keeps it clear of the fixed nav. */
+  target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+
+
+/* Chart tooltips. Delegated, so it works for every chart on the page and
+   survives a re-render. */
+document.addEventListener('pointerover', (ev) => {
+  const pt = ev.target.closest('.chart-pt');
+  if (!pt) return;
+  const fig = pt.closest('.chart');
+  const tip = fig && fig.querySelector('.chart-tip');
+  if (!tip) return;
+  tip.innerHTML = `<strong>${pt.dataset.views}</strong> views<br>${pt.dataset.title}`
+    + `<span class="chart-tip-when">${pt.dataset.when}</span>`;
+  tip.hidden = false;
+  const box = fig.getBoundingClientRect();
+  const dot = pt.querySelector('.chart-dot').getBoundingClientRect();
+  tip.style.left = Math.round(dot.left - box.left + dot.width / 2) + 'px';
+  tip.style.top = Math.round(dot.top - box.top) + 'px';
+  pt.classList.add('is-on');
+});
+
+document.addEventListener('pointerout', (ev) => {
+  const pt = ev.target.closest('.chart-pt');
+  if (!pt) return;
+  pt.classList.remove('is-on');
+  const tip = pt.closest('.chart') && pt.closest('.chart').querySelector('.chart-tip');
+  if (tip) tip.hidden = true;
 });
 
 function mountHeroNav() {
@@ -1726,6 +2127,34 @@ html = rf"""<!doctype html>
 <script>
 {image_map}
 {content_js}
+{roles_js}
+
+/* roles.txt is the editable layer. It carries the words, the order and the
+   grouping; the data file keeps brand colour, logo, lane tags and the ISO
+   sort date. Merging by id means editing the text file can never silently
+   drop a logo or unhook a role from its lane. */
+function applyRolesFile(data) {{
+  if (!ROLES_FILE) return data;
+  const byId = new Map();
+  (data.experienceGroups || []).forEach((g) => (g.items || []).forEach((e) => byId.set(e.id, e)));
+
+  data.experienceGroups = ROLES_FILE.map((g) => ({{
+    key: g.key,
+    label: g.label,
+    note: g.note,
+    items: (g.items || []).map((r) => {{
+      const base = byId.get(r.id) || {{}};
+      const merged = Object.assign({{}}, base, r);
+      /* An empty bullet list in the file means "no bullets", not "fall back
+         to the old ones" — otherwise deleting a bullet would do nothing. */
+      merged.bullets = r.bullets || [];
+      if (!merged.startISO && base.startISO) merged.startISO = base.startISO;
+      return merged;
+    }}),
+  }})).filter((g) => g.items.length);
+  return data;
+}}
+
 const slugify = (v) => String(v).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 const slug = slugify;
 const toParagraphs = (t) => !t ? [] : String(t).split(/\n\s*\n/).map(b => b.replace(/\s*\n\s*/g, ' ').trim()).filter(Boolean);
@@ -1856,18 +2285,15 @@ def html_escape(v):
             .replace(">", "&gt;").replace('"', "&quot;"))
 
 
-def slugify_py(v):
-    return re.sub(r"^-+|-+$", "", re.sub(r"[^a-z0-9]+", "-", str(v).lower()))
-
-
 def write_pages(html):
     name = "Milo Lin"
     pages = []
 
     # lane pages, slugs matching LANE_SLUGS in the router
-    lane_slugs = {"product": "product", "motion": "motiongraphics", "cgi": "cgi"}
+    lane_slugs = {"product": "product", "motion": "motiongraphics", "cgi": "cgi",
+                  "other": "other-projects"}
     data_src = read("data/portfolio.data.js")
-    for m in re.finditer(r"key: '(product|motion|cgi)',\s*\n\s*label: '([^']*)'", data_src):
+    for m in re.finditer(r"key: '(product|motion|cgi|other)',\s*\n\s*label: '([^']*)'", data_src):
         key, label = m.group(1), m.group(2).encode().decode("unicode_escape")
         pages.append((lane_slugs[key], f"{label} \u2014 {name}",
                       f"{label} work by {name} \u2014 selected projects and roles."))

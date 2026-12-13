@@ -1,0 +1,7 @@
+title:   Wuthering Heights EPK
+client:  Warner Bros. Discovery
+role:    Marketing pitch and electronic press kit
+year:    2026
+tags:    Marketing, Campaign, Press kit
+summary: An electronic press kit and experiential campaign pitch built to bring a film back into the conversation - a travelling tea party across three cities.
+link:

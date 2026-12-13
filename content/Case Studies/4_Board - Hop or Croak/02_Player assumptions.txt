@@ -1,0 +1,16 @@
+Kids and families, which fixes the constraints before any art happens.
+
+A family table has a wide age range at it at once, so the rules have to be
+learnable by the youngest player and still hold the oldest. Nobody reads a
+manual. The game teaches itself in the first minute or it does not get played
+a second time.
+
+A family session is short and interruptible. Someone leaves the table, someone
+joins halfway. The game survives that without a reset.
+
+And the pieces are physical, on a screen, in the hands of children, so every
+interaction assumes hands that are not careful.
+
+The question I kept putting back to the team while we played: how can we use
+Board to its fullest? Not what game could we port onto it - what game could
+only exist on it.

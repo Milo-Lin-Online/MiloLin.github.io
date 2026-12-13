@@ -1,0 +1,82 @@
+HOW TO ADD A PROJECT
+====================
+
+Nothing here needs code. Make a folder, drop files in, run build.py.
+
+
+YOUR ROLES
+----------
+content/roles.txt holds every job on the site. Edit it there and it changes
+everywhere. Each role is a block of  key: value  lines plus bullet points
+starting with a dash; a group starts with  == Group name. Move a block to
+reorder it, delete a block to remove it.
+
+
+CASE STUDIES
+------------
+content/Case Studies/ holds them, one folder each, named by position:
+
+  content/Case Studies/1_Movie EPK/
+  content/Case Studies/2_Packs Studio Tool/
+
+The number is the order on the Product page. The words after it are the title.
+To reorder them, renumber the folders. The web address of a case study comes
+from its title, not its number, so renumbering never breaks a link someone
+already has.
+
+
+WHERE THINGS GO
+---------------
+Each top-level folder in content/ is one page of the site, and its name has
+to match the page name exactly:
+
+  content/CGI/              -> the CGI page
+  content/Motion + Video/   -> the Motion + Video page
+  content/Other Projects/   -> the Other Projects page
+
+A folder whose name matches no page CREATES A NEW PAGE. That is how an extra
+page appears by accident, so keep the names as they are.
+
+description.txt at the top of one of those folders is the line shown under the
+page title. Keep it short and visitor-facing: it goes on the live site.
+
+
+ADDING A PROJECT
+----------------
+Make a numbered folder inside the page folder:
+
+  content/CGI/04_My New Project/
+
+Inside it:
+
+  description.txt    the write-up. Blank lines separate paragraphs.
+  01_something.png   images, shown in order
+  reel.txt           videos, one link per line
+  stats.txt          headline numbers, shown as tiles
+
+
+VIDEOS (reel.txt)
+-----------------
+One YouTube or Vimeo link per line. Add " | a title" after a link and the
+title shows under the player.
+
+  https://youtu.be/ABC123 | Final film
+  https://youtube.com/shorts/XYZ789 | Behind the scenes
+
+YouTube Shorts, youtu.be and full watch links all work, and the ?si=... on the
+end is fine to leave in. Nothing loads from YouTube until a visitor clicks.
+
+
+NUMBERS (stats.txt)
+-------------------
+One per line:   label | value | note
+
+  Impressions | +42% | Jun-Sep 2025
+
+Only put real figures in here.
+
+
+HIDING A LINE
+-------------
+Any line starting with # is ignored, in every file. Use it to park something
+you are not ready to publish.

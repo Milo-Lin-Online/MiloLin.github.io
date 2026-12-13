@@ -847,7 +847,7 @@ a {
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   STICKY NOTES — "what are YOU most interested in?"
+   BOARD BUTTONS — the three word magnets
    ═══════════════════════════════════════════════════════════════════════════ */
 
 .board {
@@ -2018,7 +2018,7 @@ a {
   top: -12px;
   width: 38px;
   height: 24px;
-  transform: rotate(var(--fish-angle, 0deg)) scaleY(var(--fish-flip, 1));
+  transform: rotate(var(--fish-angle, 30deg)) scaleX(var(--fish-flip, 1));
   transform-origin: 50% 50%;
 }
 
@@ -3750,12 +3750,10 @@ body.fish-cursor-on textarea {
   z-index: 1;
 }
 
-/* The take-one flyer now spans the foot of the board. */
-.board {
-  grid-template-areas:
-    "notes feature paper"
-    "bottom bottom bottom";
-}
+/* The take-one flyer became the contact magnets, which carry grid-area:
+   chips. The old "bottom" row is declared in the v6.6 block instead; left
+   here it placed an item in an area the template no longer had, and the
+   browser answered by inventing three zero-width implicit columns. */
 
 .board-bottom {
   grid-area: bottom;
@@ -5957,47 +5955,40 @@ body {
   font-size: inherit;
 }
 
-/* One plastic letter. The inner highlight along the top and the darker lip at
-   the bottom are what make it read as moulded plastic rather than a coloured
-   box; the shadow is tight because a magnet sits flush to the board. */
+/* One letter. No tile: she asked for the letters themselves to be the
+   colour, the way the loose plastic alphabet in her photo is. So the chip,
+   its gradient and its shadow all go, and what is left is chunky coloured
+   type with just enough edge to read as moulded plastic on the board. */
 .mag {
-  display: inline-grid;
-  place-items: center;
-  min-width: 25px;
-  height: 30px;
-  padding: 0 3px;
+  display: inline-block;
+  min-width: 0;
+  height: auto;
+  padding: 0;
+  background: none;
+  border-radius: 0;
   font-family: var(--hand);
-  font-size: 21px;
+  font-size: 30px;
   font-weight: 700;
-  line-height: 1;
-  color: #ffffff;
-  border-radius: 6px 7px 6px 7px;
+  line-height: 1.02;
   transform: rotate(var(--mt, 0deg)) translateY(var(--ml, 0px));
-  text-shadow: 0 1px 1px rgba(16, 71, 79, 0.4);
-  box-shadow:
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.55),
-    inset 0 -2px 0 rgba(0, 0, 0, 0.18),
-    0 1px 1px rgba(16, 71, 79, 0.2),
-    0 3px 5px -2px rgba(16, 71, 79, 0.3);
+  /* A touch of lift under each letter, which is what the photo's letters have
+     from sitting a few millimetres off the surface. No glow, no outline. */
+  text-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.8),
+    0 2px 2px rgba(16, 71, 79, 0.22);
+  box-shadow: none;
 }
 
-/* Each gradient runs from a tone that already clears 4.5:1 against white down
-   to a darker one, so the white letter passes everywhere on the tile and not
-   just at the bottom. The first pass used the bright palette straight and the
-   letters measured 1.67–3.57:1 — unreadable, if cheerful. */
-.mag-coral    { background: linear-gradient(168deg, #de2e46, #ae1c30); }
-.mag-ocean    { background: linear-gradient(168deg, #02718a, #013b49); }
-.mag-mango    { background: linear-gradient(168deg, #be5712, #823b0c); }
-.mag-lagoon   { background: linear-gradient(168deg, #0a8296, #064c58); }
-.mag-seafoam  { background: linear-gradient(168deg, #16856c, #0d4c3e); }
-
-/* Yellow cannot carry white text at any usable darkness, so this one tile
-   keeps the bright plastic and takes dark letters instead. */
-.mag-sunshine {
-  background: linear-gradient(168deg, #ffd964, #e0a300);
-  color: var(--driftwood);
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5);
-}
+/* Hues taken from her photo, each deepened only as far as it had to be to
+   clear 4.5:1 against the whiteboard. Yellow and tan are not here: the only
+   yellow that passes on white is an olive, which is not the colour she
+   pointed at. */
+.mag-coral    { color: #df210f; }  /* the bright red */
+.mag-ocean    { color: #2e6fc5; }  /* the royal blue */
+.mag-mango    { color: #d9167b; }  /* the pink */
+.mag-lagoon   { color: #1976b2; }  /* the lighter blue */
+.mag-sunshine { color: #3e802d; }  /* the green */
+.mag-seafoam  { color: #227e6c; }  /* the mint, deepened */
 
 /* The gap between words, which is also where the line is allowed to break. */
 .mag-space {
@@ -6143,4 +6134,812 @@ body {
    left four specks on the board. Butt caps end cleanly at zero length. */
 .draw-outline path {
   stroke-linecap: butt;
+}
+
+/* Letters, not chips: the gaps close up and the words sit together. */
+.mag-line {
+  gap: 2px 0;
+  align-items: baseline;
+}
+
+.mag-word {
+  gap: 0;
+}
+
+.board .sticky {
+  max-width: 230px;
+}
+
+/* Chunkier: at 30px these read as small coloured text rather than a set of
+   letters someone put up by hand. */
+.mag {
+  font-size: 36px;
+  line-height: 1.0;
+}
+
+.board .sticky {
+  max-width: 272px;
+}
+
+.mag-line {
+  gap: 4px 0;
+}
+
+/* Row gap only left words butted together as "CGIand"; the second value is
+   the space between words that share a line. */
+.mag-line {
+  gap: 4px 11px;
+}
+
+/* ── The rope's hook ─────────────────────────────────────────────────────── */
+
+.hanger-wrap {
+  position: relative;
+  width: min(1580px, calc(100% - 2 * var(--gutter)));
+  margin-inline: auto;
+}
+
+.hanger {
+  width: 100%;
+  margin-inline: 0;
+  display: block;
+}
+
+.hanger-fish {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-4deg);
+  line-height: 0;
+}
+
+/* ── Bigger, airier word magnets ─────────────────────────────────────────── */
+
+/* Loose letters put up by hand want room around them; at 36px in a 272px
+   column they were still reading as a tight block of type. */
+.mag {
+  font-size: 46px;
+  letter-spacing: 0.02em;
+}
+
+.mag-line {
+  gap: 10px 18px;
+}
+
+.mag-word {
+  gap: 3px;
+}
+
+.board .sticky {
+  max-width: 360px;
+  padding: var(--s3);
+  cursor: pointer;
+}
+
+/* They no longer move, so the grab cursor would be a lie. */
+.board .sticky:active {
+  cursor: pointer;
+}
+
+/* ── The five contact magnets along the bottom ───────────────────────────── */
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--s3);
+  padding: var(--s3) var(--s4) var(--s4);
+}
+
+/* A moulded plastic tab: highlight along the top, darker lip at the bottom,
+   and a tight contact shadow because a magnet sits flush to the board. */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 15px;
+  border-radius: 9px;
+  font-family: var(--hand);
+  font-size: var(--reg);
+  font-weight: 700;
+  line-height: 1;
+  color: #ffffff;
+  text-decoration: none;
+  transform: rotate(var(--ct, 0deg));
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.5),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.18),
+    0 1px 1px rgba(16, 71, 79, 0.18),
+    0 4px 7px -3px rgba(16, 71, 79, 0.34);
+  transition: filter 0.2s var(--ease);
+}
+
+.chip svg { flex: 0 0 auto; }
+
+/* Same tones as the letters: already deep enough to carry white at 4.5:1. */
+.chip-coral   { background: linear-gradient(168deg, #de2e46, #ae1c30); }
+.chip-ocean   { background: linear-gradient(168deg, #02718a, #013b49); }
+.chip-mango   { background: linear-gradient(168deg, #be5712, #823b0c); }
+.chip-lagoon  { background: linear-gradient(168deg, #0a8296, #064c58); }
+.chip-seafoam { background: linear-gradient(168deg, #16856c, #0d4c3e); }
+
+/* Nothing on this board lifts, so hover just brightens the plastic. */
+.chip:hover,
+.chip:focus-visible {
+  filter: brightness(1.12);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   v6.6 — the board, reorganised
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* Three columns across, contacts along the bottom. The old two-column grid
+   had the polaroid sharing the notes column, so once the letters grew to 46px
+   "Product Case Studies" and "Marketing Media" ran straight into each other.
+   Each thing gets its own column now, and the magnets stack down the left in
+   a single file with real space between them. */
+.board {
+  grid-template-columns: minmax(260px, 1fr) minmax(0, 1.05fr) minmax(0, 0.95fr);
+  grid-template-areas:
+    "notes feature paper"
+    "chips chips  chips";
+  gap: var(--s4) var(--s5);
+  align-items: start;
+  padding: 104px var(--s5) var(--s4);
+}
+
+/* One per row. Wrapping is what let them overlap; a column cannot. */
+.board-notes {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: var(--s5);
+  align-self: center;
+}
+
+.board-feature {
+  grid-area: feature;
+  align-self: center;
+}
+
+.board-paper {
+  grid-area: paper;
+  align-self: center;
+}
+
+.chip-row {
+  grid-area: chips;
+  margin-top: var(--s3);
+}
+
+/* The scatter is gone from the markup, so the tilt is the only irregularity
+   left — which is the right amount for letters someone put up by hand. */
+.board .sticky {
+  transform: rotate(var(--tilt, 0deg));
+}
+
+@media (max-width: 1100px) {
+  .board {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "notes feature"
+      "paper paper"
+      "chips chips";
+  }
+}
+
+/* The fish wrapper is display: contents above 860px, so it needs no area
+   there; below it, it becomes a row (see the 860 block). */
+
+@media (max-width: 860px) {
+  .board {
+    grid-template-columns: minmax(0, 1fr);
+    /* "shoal" has to be here. Below this width .board-shoal stops being
+       display: contents and claims a real row; a named area the template does
+       not declare makes the browser invent tracks for it, which is what left
+       three phantom columns and squeezed every magnet to one letter wide. */
+    grid-template-areas: "notes" "feature" "paper" "chips" "shoal";
+    padding: 88px var(--s3) var(--s3);
+  }
+}
+
+/* The magnets were capped at 360px inside a 329px column, so each one spilled
+   into the column beside it and the first two ran together. They take the
+   column's width now and wrap inside it. */
+.board .sticky {
+  max-width: 100%;
+  width: 100%;
+}
+
+/* An earlier rule makes this a grid, so the flex-direction above never did
+   anything and the items sized to their content instead of the column. One
+   explicit column is what actually stacks them. */
+.board-notes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s5);
+  align-content: center;
+  justify-items: start;
+}
+
+.board .sticky {
+  width: 100%;
+  justify-self: stretch;
+}
+
+/* justify-items: start sized each magnet to its content again, which is what
+   made them one letter wide on a phone. Stretch is what fills the column. */
+.board-notes {
+  justify-items: stretch;
+}
+
+.board .sticky {
+  width: auto;
+  max-width: 100%;
+  justify-self: stretch;
+}
+
+/* ── Sections that run the full site width ──────────────────────────────── */
+
+/* .wrap caps at --measure (1080px), which is right for reading but left the
+   experience list and the reels looking inset next to the 1488px board. These
+   two take the board's container instead so the page lines up down one edge. */
+/* .wrap keeps its gutter padding, so to put the CONTENT edge exactly where
+   the board's edge is, the box has to be the board's width plus both
+   gutters. Matching widths alone leaves it inset by one gutter. */
+.wrap.is-wide {
+  max-width: calc(min(1580px, 95vw) + 2 * var(--gutter));
+}
+
+/* The reel pair had its own narrower cap on top of the wrap. */
+.is-wide .reel-pair {
+  max-width: none;
+}
+
+/* ── Lane page: case studies, with a picture index on top ───────────────── */
+
+.toc-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: var(--s4);
+  margin-top: var(--s3);
+}
+
+.toc-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  padding: var(--s3);
+  border-radius: 14px;
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px var(--driftwood-15);
+  color: inherit;
+  text-decoration: none;
+  transition: box-shadow 0.22s var(--ease), background 0.22s var(--ease);
+}
+
+.toc-card:hover,
+.toc-card:focus-visible {
+  background: #ffffff;
+  box-shadow:
+    inset 0 0 0 1px var(--driftwood-30),
+    0 12px 24px -16px rgba(16, 71, 79, 0.5);
+}
+
+.toc-art {
+  display: block;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: 9px;
+  background: var(--driftwood-15);
+}
+
+.toc-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.toc-art-empty {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  font-size: var(--big);
+  font-weight: 700;
+  color: var(--driftwood-30);
+}
+
+.toc-body {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.toc-title {
+  font-size: var(--med);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.toc-desc {
+  font-size: var(--sm);
+  line-height: 1.45;
+  color: var(--driftwood-70);
+  /* Two lines keeps every card the same height however long the summary is. */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ── The studies, stacked ───────────────────────────────────────────────── */
+
+.study {
+  padding: var(--s6) 0 var(--s5);
+  border-top: 2px solid var(--driftwood-15);
+}
+
+.study:first-child {
+  border-top: 0;
+}
+
+/* scroll-margin, not padding: it keeps the jump clear of the fixed nav
+   without opening a gap in the layout. */
+.study,
+#study-toc {
+  scroll-margin-top: 96px;
+}
+
+.study-title {
+  font-size: clamp(30px, 3.6vw, 48px);
+  line-height: 1.04;
+  letter-spacing: -0.01em;
+  margin: 0;
+  text-transform: none;
+}
+
+.study-head {
+  margin-bottom: var(--s4);
+}
+
+.study-foot a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: var(--sm);
+  color: var(--driftwood-70);
+  text-decoration: none;
+}
+
+.study-foot a:hover {
+  color: var(--coral);
+}
+
+/* 34px tall is under the 44px minimum for a tap target, and these five are
+   how someone actually contacts her. */
+.chip {
+  min-height: 44px;
+  padding: 12px 18px;
+}
+
+/* ── Videos inside a project block ──────────────────────────────────────── */
+
+.content-videos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: var(--s4);
+  margin: var(--s4) 0;
+}
+
+.content-video {
+  margin: 0;
+}
+
+.content-video figcaption {
+  margin-top: var(--s2);
+  font-size: var(--sm);
+  color: var(--driftwood-70);
+}
+
+/* ── Headline figures on a project ──────────────────────────────────────── */
+
+/* Tiles rather than a chart: a few headline numbers have no shape to plot,
+   and a trend line invented to fill the space would be a lie on a portfolio.
+   When there are real monthly figures these become a proper chart. */
+.stat-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: var(--s3);
+  margin: var(--s4) 0;
+}
+
+.stat-tile {
+  padding: var(--s3) var(--s4);
+  border-radius: 12px;
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px var(--driftwood-15);
+}
+
+.stat-value {
+  margin: 0;
+  font-size: clamp(26px, 3vw, 38px);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  color: var(--driftwood);
+}
+
+.stat-label {
+  margin: 6px 0 0;
+  font-size: var(--sm);
+  font-weight: 600;
+  color: var(--driftwood);
+}
+
+.stat-note {
+  margin: 3px 0 0;
+  font-size: var(--sm);
+  line-height: 1.35;
+  color: var(--driftwood-70);
+}
+
+/* ── Views chart ─────────────────────────────────────────────────────────── */
+
+.chart {
+  position: relative;
+  margin: var(--s4) 0;
+  padding: var(--s3) var(--s3) var(--s2);
+  border-radius: 14px;
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px var(--driftwood-15);
+}
+
+.chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* Recessive grid: it should be readable, not loud. */
+.chart-grid line {
+  stroke: var(--driftwood-15);
+  stroke-width: 1;
+}
+
+.chart-grid text {
+  fill: var(--driftwood-70);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.chart-axis {
+  fill: var(--driftwood-70);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.chart-axis.is-mine {
+  fill: var(--coral);
+}
+
+.chart-line {
+  fill: none;
+  stroke: #02718a;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.chart-area {
+  fill: #02718a;
+  opacity: 0.08;
+  stroke: none;
+}
+
+.chart-dot {
+  fill: #ffffff;
+  stroke: #02718a;
+  stroke-width: 2.5;
+  transition: r 0.18s var(--ease);
+}
+
+/* Her own videos read as the highlighted series. */
+.chart-pt.is-mine .chart-dot {
+  fill: var(--coral);
+  stroke: var(--coral);
+  r: 6;
+}
+
+/* A bigger target than the mark, so the point is easy to hit. */
+.chart-hit {
+  fill: transparent;
+  cursor: pointer;
+}
+
+.chart-pt.is-on .chart-dot {
+  r: 8;
+}
+
+/* The band behind her months. The pulse is slow and low-contrast on purpose:
+   it marks a span, it does not compete with the data. */
+.chart-band {
+  fill: var(--coral);
+  opacity: 0.08;
+  animation: chart-pulse 3.4s ease-in-out infinite;
+}
+
+@keyframes chart-pulse {
+  0%, 100% { opacity: 0.06; }
+  50% { opacity: 0.16; }
+}
+
+.chart-tip {
+  position: absolute;
+  z-index: 4;
+  transform: translate(-50%, calc(-100% - 14px));
+  padding: 9px 12px;
+  border-radius: 9px;
+  background: var(--driftwood);
+  color: #ffffff;
+  font-size: var(--sm);
+  line-height: 1.35;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 10px 22px -12px rgba(16, 71, 79, 0.7);
+}
+
+.chart-tip strong {
+  font-size: var(--reg);
+}
+
+.chart-tip-when {
+  display: block;
+  margin-top: 3px;
+  opacity: 0.72;
+  font-size: 12px;
+}
+
+.chart-note {
+  margin-top: var(--s2);
+  font-size: var(--sm);
+  line-height: 1.4;
+  color: var(--driftwood-70);
+}
+
+/* Someone who asked for less motion gets the band without the pulse. */
+@media (prefers-reduced-motion: reduce) {
+  .chart-band {
+    animation: none;
+    opacity: 0.12;
+  }
+}
+
+/* Her own points carry the pulse while the dated band does not exist yet, so
+   the highlight is on something known rather than on a guessed span. */
+.chart-pt.is-mine .chart-dot {
+  animation: dot-pulse 2.6s ease-in-out infinite;
+}
+
+@keyframes dot-pulse {
+  0%, 100% { opacity: 1; filter: drop-shadow(0 0 0 rgba(222, 46, 70, 0)); }
+  50% { opacity: 0.92; filter: drop-shadow(0 0 7px rgba(222, 46, 70, 0.75)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chart-pt.is-mine .chart-dot { animation: none; }
+}
+
+/* ── Triptych ────────────────────────────────────────────────────────────── */
+
+/* Three panels of one artwork. No gap, no rounding between them, and the
+   seams squared off so the piece reads as a single image rather than three
+   pictures that happen to be adjacent. */
+.case-triptych {
+  display: grid;
+  grid-template-columns: repeat(var(--panels, 3), 1fr);
+  gap: 0;
+  margin: 0 0 var(--s4);
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 14px 30px -20px rgba(16, 71, 79, 0.55);
+}
+
+.case-triptych[data-panels="2"] { --panels: 2; }
+.case-triptych[data-panels="3"] { --panels: 3; }
+.case-triptych[data-panels="4"] { --panels: 4; }
+
+.case-triptych img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 0;
+  margin: 0;
+}
+
+/* A triptych is wide by nature, so it takes the full measure rather than the
+   art column. */
+.case-section.has-art:has(.case-triptych) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.case-section.has-art:has(.case-triptych) .case-art {
+  position: static;
+}
+
+/* width/height on the img is there to reserve layout space, not to size it —
+   the CSS still drives the rendered dimensions. */
+.case-art img,
+.case-triptych img,
+.case-cover img {
+  height: auto;
+}
+
+.case-triptych img {
+  height: 100%;
+}
+
+/* ── Cursor fish ─────────────────────────────────────────────────────────── */
+
+/* A white keyline so the fish stays visible against the white page and the
+   dark hero footage alike — without it the body disappears on one or the
+   other whatever colour it is. */
+.fish-body path,
+.fish-body circle {
+  paint-order: stroke fill;
+  stroke: #ffffff;
+  stroke-width: 2.4;
+  stroke-linejoin: round;
+}
+
+.fish-body circle {
+  stroke-width: 1.2;
+}
+
+/* A dot of shadow under it reads as the fish sitting above the page. */
+.fish-body {
+  filter: drop-shadow(0 2px 3px rgba(16, 71, 79, 0.35));
+}
+
+/* ── Lane page rhythm ────────────────────────────────────────────────────── */
+
+/* --s7 is 184px at this width, which was right when the project grid sat
+   between the header and the content. With the grid gone the header, the
+   blurb line and the first project stacked their margins into ~360px of
+   empty page before anything appeared. */
+.lane-head.section {
+  margin-bottom: var(--s5);
+  padding-bottom: var(--s3);
+}
+
+/* The one-line blurb is a caption for the header, not a section of its own. */
+.lane-head + .section {
+  margin-bottom: var(--s5);
+}
+
+/* ── The "currently" block, larger ───────────────────────────────────────── */
+
+/* She asked for it bigger. The board column it sits in is the limit, so the
+   type grows rather than the box. */
+.board .scrap {
+  max-width: 420px;
+}
+
+.board .scrap-head {
+  font-size: var(--big);
+}
+
+.board .scrap-role {
+  font-size: var(--med);
+}
+
+.board .scrap-org,
+.board .scrap-when {
+  font-size: var(--reg);
+}
+
+.board .scrap-credits {
+  font-size: var(--reg);
+}
+
+.board .scrap-list li {
+  padding: 16px 20px 17px;
+}
+
+/* ── v6.15 · Feature piece: photo only ───────────────────────────────────
+   Review note: "only show the photo, and reduce write in whiteboard marker
+   under, done by milo. reduce the shadow". So the polaroid paper goes: no
+   white border, no chin, no card behind it. The caption leaves its absolute
+   slot on the chin and sits under the photo in marker, smaller. One soft
+   shadow replaces the two that were stacked (paper + frame). */
+
+.board .feature {
+  width: min(100%, 300px);
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.board .feature-frame {
+  border: 0;
+  background: var(--shell);
+  /* Was two shadows at 0.26/0.55 alpha; one at 0.16 reads as a photo resting
+     on the board rather than a card floating above it. */
+  box-shadow: 0 4px 10px -4px rgba(16, 71, 79, 0.16);
+}
+
+/* Out of the absolute chin slot and into normal flow under the photo. */
+.board .feature-caption {
+  position: static;
+  left: auto;
+  right: auto;
+  bottom: auto;
+  margin: 10px 0 0;
+  font-family: var(--hand);
+  font-size: var(--reg);
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: center;
+  color: var(--driftwood);
+  transform: rotate(-1.5deg);
+}
+
+/* The magnet sat above a 14px paper margin; with the paper gone it needs to
+   sit on the photo's own top edge. */
+.board .feature-pin {
+  top: -11px;
+}
+
+/* No lift on hover — the drawn border is the whole animation. The paper
+   shadow it used to swap to no longer exists, so the frame keeps its own. */
+.board .feature:hover,
+.board .feature:focus-visible {
+  box-shadow: none;
+}
+
+.board .feature:hover .feature-frame,
+.board .feature:focus-visible .feature-frame {
+  box-shadow: 0 4px 10px -4px rgba(16, 71, 79, 0.16);
+}
+
+@media (max-width: 860px) {
+  .board .feature {
+    width: 100%;
+    max-width: 320px;
+    margin-inline: auto;
+  }
+}
+
+/* The click "dart" threw a board fish up to 22px forward — enough to carry one
+   5px past the board's inner edge when it was already parked against it. The
+   flick still reads at a third of the travel, and now stays inside. */
+@keyframes fish-dart {
+  0% { transform: translateX(0) rotate(0deg); }
+  30% { transform: translateX(-4px) rotate(-6deg); }
+  70% { transform: translateX(8px) rotate(5deg); }
+  100% { transform: translateX(0) rotate(0deg); }
+}
+
+/* v6.15 correction · the "currently" scrap
+   v6.14 took the heading to --big to make the scrap bigger. --big is
+   clamp(44px, 10.5vw, 132px) — display size, meant for page headings — so at
+   1440 it rendered at 132px, broke "currently" one word per line and stretched
+   the scrap to 1242px tall, which dragged a thousand pixels of empty board
+   along with it. Bigger than before, but at marker scale. */
+.board .scrap {
+  width: min(100%, 380px);
+  max-width: 380px;
+}
+
+.board .scrap-head {
+  font-size: clamp(26px, 2.7vw, 36px);
+}
+
+.board .scrap-role {
+  font-size: clamp(19px, 1.6vw, 23px);
 }

@@ -75,6 +75,27 @@ export class StickyDrag {
     const baseX = Number(note.dataset.dx || 0);
     const baseY = Number(note.dataset.dy || 0);
 
+    /* Clamp to the container's INNER area, inside its frame, so a piece can
+       never be dropped sitting on the board's edge. */
+    const cs = getComputedStyle(this.container);
+    const inset = {
+      l: parseFloat(cs.borderLeftWidth) || 0,
+      r: parseFloat(cs.borderRightWidth) || 0,
+      t: parseFloat(cs.borderTopWidth) || 0,
+      b: parseFloat(cs.borderBottomWidth) || 0,
+    };
+
+    let minX = baseX + (boundsRect.left + inset.l - noteRect.left);
+    let maxX = baseX + (boundsRect.right - inset.r - noteRect.right);
+    let minY = baseY + (boundsRect.top + inset.t - noteRect.top);
+    let maxY = baseY + (boundsRect.bottom - inset.b - noteRect.bottom);
+
+    /* If a piece is bigger than the board on an axis there is no position
+       that fits, and min would end up past max — which makes the clamp throw
+       the piece to the wrong edge. Pin it to where it already is instead. */
+    if (minX > maxX) minX = maxX = baseX;
+    if (minY > maxY) minY = maxY = baseY;
+
     this.active = {
       note,
       startX: event.clientX,
@@ -82,12 +103,10 @@ export class StickyDrag {
       baseX,
       baseY,
       moved: false,
-      // Clamp range worked out once, here, from a single measurement: how far
-      // the note can travel before its edges leave the container.
-      minX: baseX + (boundsRect.left - noteRect.left),
-      maxX: baseX + (boundsRect.right - noteRect.right),
-      minY: baseY + (boundsRect.top - noteRect.top),
-      maxY: baseY + (boundsRect.bottom - noteRect.bottom),
+      minX,
+      maxX,
+      minY,
+      maxY,
     };
 
     window.addEventListener('pointermove', this._onMove, { passive: false });

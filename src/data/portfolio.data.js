@@ -94,7 +94,7 @@ export const portfolioData = {
 
     connectLine: 'Tell me what you\u2019re building and I\u2019ll tell you how I\u2019d help.',
 
-    // ── The home page question: "What are YOU most interested in?" ────────
+    // ── The three word magnets on the whiteboard ──────────────────────────
     // Each entry becomes a sticky note. `go` is where it sends people:
     // 'home' for this page, or a section key: 'art', 'techart', 'product'.
     // Edit the wording freely — the notes lay themselves out.
@@ -106,7 +106,7 @@ export const portfolioData = {
       {
         title: 'Product Case Studies',
         blurb: 'How I scope, ship and measure product work.',
-        go: 'product',
+        go: 'cases',
       },
       {
         title: 'Marketing Media',
@@ -721,7 +721,7 @@ export const portfolioData = {
   lanes: [
     {
       key: 'product',
-      label: 'Product',
+      label: 'Product/System Design',
       short: 'Product',
       accentVar: '--accent',
       tagline: 'Live-service events, analytics and production systems',
@@ -876,7 +876,7 @@ export const portfolioData = {
     },
     {
       key: 'cgi',
-      label: 'CGI + Games',
+      label: 'CGI',
       short: 'CGI',
       accentVar: '--accent',
       tagline: 'Environments, capture pipelines and shipped games',
@@ -1110,6 +1110,17 @@ export const portfolioData = {
           ],
         },
       ],
+    },
+    {
+      key: 'other',
+      label: 'Other Projects',
+      short: 'Other',
+      accentVar: '--accent',
+      tagline: 'Rides, jams, competitions and everything else',
+      blurb:
+        'Work that does not sit neatly under product, motion or CGI \u2014 physical ride engineering, game jams, competitions and teaching.',
+      reelUrl: null,
+      projects: [],
     },
   ],
 };

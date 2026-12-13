@@ -1,0 +1,8 @@
+# One YouTube or Vimeo link per line, optional " | title" after it.
+# They appear in this order.
+
+https://youtube.com/shorts/z4pwLRrHiBg | Short
+https://youtube.com/shorts/sEdBuNVxxNc | Hot Unity tips
+https://youtube.com/shorts/ECPOHssfAhY | Day in the life of an administrative assistant: Harold
+https://youtube.com/shorts/2uHr52gaDsM | Short
+https://youtu.be/1Rxs6MN8tN4 | Helped grab in-game footage for this

@@ -1,0 +1,6 @@
+title: Packs Studio Tool
+client: WB Games Boston — Warner Bros. Discovery
+role: Product Management Co-op
+year: 2026
+summary: An internal hub that pulls live game data so the monetization team can build bundles from evidence instead of rough maths.
+tags: Product tooling, Airtable, Monetization, Live ops
