@@ -1,9 +1,5 @@
-FILLER - edit this.
+The initial problem/challenge presented by WB was to create a new sense of popularity for the film. In doing so, build hype for people who want to rewatch and people who haven't watched yet.
 
-The brief was to regain popularity for a film that had already had its moment
-in the news cycle. A trailer drop and a poster run do that once. The question
-was what brings an audience back to a title months later, and what gives press
-something new to write about when the film itself has not changed.
-
-Replace this with how the brief actually came to you and what the real
-constraint was.
+Assumptions about the audience: 
+- the drama and intrigue, or having read the book, was what motivated people to watch
+- having an item from the film or photos as if you were part of the film makes people feel involved with the process, causing them to have a strong relationship with the media/medium
