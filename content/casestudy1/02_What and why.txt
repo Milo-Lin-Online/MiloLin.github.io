@@ -1,3 +1,0 @@
-One summer, I decided I wanted to get my life together, and I forced 3 of my good friends to join a weekly call to list out our tasks for the week and our progress on summer goals. After realizing that Notion, Jira, Trello, shared-emails-to-one-Notion-page, Sheets, Docs, would work for us, I decided to custom-make something fun.
-
-Then this site was born, a site that linked task tracking, calendar planning, streak goals and habits, and my own personal 3-2-1 style of individual updates: 3 things that went well or are looking forward to, 2 high-priority tasks, and 1 easy task to get started.

@@ -17,9 +17,11 @@ src/styles/. That is the only command this project has.
 
 import json
 import base64
+import hashlib
 import io
 import pathlib
 import re
+import shutil
 
 ROOT = pathlib.Path(__file__).resolve().parent
 SRC = ROOT / "src"
@@ -53,9 +55,55 @@ cursortip = to_script(read("services/CursorTip.js"))
 version = to_script(read("version.js"))
 
 
-# ── 3. Images, downscaled and inlined as data URIs ───────────────────────────
+# ── 3. Images, downscaled and written into assets/ ───────────────────────────
+#
+# Every picture on the site used to be base64'd straight into the HTML, which
+# made one double-clickable file but also made each page 6.8 MB and copied the
+# same images into all ten of them. Now each image is written once as a real
+# file under assets/, in a folder that mirrors the content/ folder it came
+# from, and the pages link to it. The browser caches it across pages, the repo
+# is readable, and the folder still opens by double-click.
+#
+# Encoders don't return a URL — they return a "@a/..." token. The token becomes
+# "assets/..." on a root page, "../assets/..." one level down, and "../..." from
+# inside the stylesheet. Resolving it at write time is what lets one stylesheet
+# and one script serve pages at two different depths.
+
+ASSET_FILES = {}        # path under assets/  ->  bytes
+_ASSET_BY_DIGEST = {}   # sha1  ->  path, so the same picture is written once
+
+
+def _safe_seg(v):
+    """A file or folder name safe on every OS, and legible in a repo."""
+    v = re.sub(r"[^A-Za-z0-9._-]+", "-", str(v)).strip("-. ")
+    return v or "file"
+
+
+def emit_asset(data, folder, name):
+    """Register bytes as assets/<folder>/<name>; return the '@a/...' token."""
+    digest = hashlib.sha1(data).hexdigest()
+    if digest in _ASSET_BY_DIGEST:
+        return "@a/" + _ASSET_BY_DIGEST[digest]
+
+    folder = "/".join(_safe_seg(p) for p in str(folder).split("/") if p)
+    stem, dot, ext = _safe_seg(name).rpartition(".")
+    if not dot:
+        stem, ext = _safe_seg(name), "bin"
+    rel = f"{folder}/{stem}.{ext}" if folder else f"{stem}.{ext}"
+
+    # Two different pictures that want the same name: keep both.
+    n = 2
+    while rel in ASSET_FILES:
+        rel = f"{folder}/{stem}-{n}.{ext}" if folder else f"{stem}-{n}.{ext}"
+        n += 1
+
+    ASSET_FILES[rel] = data
+    _ASSET_BY_DIGEST[digest] = rel
+    return "@a/" + rel
+
+
 def data_uri(path, width, alpha=False, quality=78):
-    """Inline an image as a data URI.
+    """Encode an image from public/ and register it under assets/images/site/.
 
     `alpha=True` keeps transparency — the cut-out portrait has none to spare,
     and converting it to RGB flattened it onto black.
@@ -69,7 +117,10 @@ def data_uri(path, width, alpha=False, quality=78):
         im = im.resize((width, round(h * width / w)), Image.LANCZOS)
     buf = io.BytesIO()
     im.save(buf, "WEBP", quality=quality, method=6)
-    return "data:image/webp;base64," + base64.b64encode(buf.getvalue()).decode()
+    # The same source is encoded at several widths (avatar at 160 and at 660),
+    # so the width belongs in the filename or they would collide.
+    stem = pathlib.Path(path).stem
+    return emit_asset(buf.getvalue(), "images/site", f"{stem}-{im.size[0]}.webp")
 
 
 
@@ -128,15 +179,14 @@ def scan_logos():
             continue
         key = "logos/" + f.name
         if f.suffix.lower() == ".svg":
-            out[key] = ("data:image/svg+xml;base64,"
-                        + base64.b64encode(f.read_bytes()).decode())
+            out[key] = emit_asset(f.read_bytes(), "images/logos", f.stem + ".svg")
             continue
         im = Image.open(f)
         im = strip_white_bg(im)
         im.thumbnail((128, 128), Image.LANCZOS)
         buf = io.BytesIO()
         im.save(buf, "WEBP", quality=92, method=6)
-        out[key] = "data:image/webp;base64," + base64.b64encode(buf.getvalue()).decode()
+        out[key] = emit_asset(buf.getvalue(), "images/logos", f.stem + ".webp")
     if out:
         print(f"  logos: {len(out)}")
     return out
@@ -213,9 +263,9 @@ def scan_brand():
                 break
         style = "italic" if ("italic" in low or "oblique" in low) else "normal"
         ext = path.suffix.lower()
-        b64 = base64.b64encode(path.read_bytes()).decode()
+        url = emit_asset(path.read_bytes(), "fonts", path.stem + ext)
         return (f'@font-face{{font-family:"{family}";'
-                f'src:url("data:{MIME.get(ext, "font/ttf")};base64,{b64}") '
+                f'src:url("{url}") '
                 f'format("{FORMATS.get(ext, "truetype")}");'
                 f"font-weight:{weight};font-style:{style};font-display:swap;}}")
 
@@ -232,15 +282,20 @@ def scan_brand():
 
     bg = pick("Background", IMG)
     if bg:
-        out["background"] = data_uri_abs(bg, 1600)
+        out["background"] = data_uri_abs(bg, 1600, folder="images/brand", name="background.webp")
 
     hv = pick("Hero", VID)
     hs = pick("Hero", IMG | {".gif"})
     if hv:
-        out["hero"] = {"kind": "video", "src": "data:video/mp4;base64," +
-                       base64.b64encode(hv.read_bytes()).decode()}
+        # The hero reel is the single biggest file on the site. Inlining it put
+        # a copy in every page; as a real file the browser fetches it once and
+        # can stream it instead of waiting for the whole HTML document.
+        out["hero"] = {"kind": "video",
+                       "src": emit_asset(hv.read_bytes(), "video", hv.name)}
     elif hs:
-        out["hero"] = {"kind": "image", "src": data_uri_abs(hs, 1600, keep_gif=True)}
+        out["hero"] = {"kind": "image",
+                       "src": data_uri_abs(hs, 1600, keep_gif=True,
+                                           folder="images/brand", name="hero" + hs.suffix.lower())}
 
     css = []
     header = base / "Brand" / "Header"
@@ -282,13 +337,14 @@ def scan_brand():
 LAST_IMAGE_SIZE = {"wh": (1000, 600)}
 
 
-def data_uri_abs(path, width, keep_gif=False, quality=82):
-    """Inline any file by absolute path. GIFs pass through untouched so they
-    keep animating — re-encoding one through Pillow would freeze it."""
+def data_uri_abs(path, width, keep_gif=False, quality=82, folder="images/misc", name=None):
+    """Encode any file by absolute path into assets/<folder>/. GIFs pass
+    through untouched so they keep animating — re-encoding one through Pillow
+    would freeze it."""
     from PIL import Image
 
     if keep_gif and path.suffix.lower() == ".gif":
-        return "data:image/gif;base64," + base64.b64encode(path.read_bytes()).decode()
+        return emit_asset(path.read_bytes(), folder, name or (path.stem + ".gif"))
     im = Image.open(path).convert("RGB")
     w, h = im.size
     if w > width:
@@ -296,7 +352,8 @@ def data_uri_abs(path, width, keep_gif=False, quality=82):
     buf = io.BytesIO()
     im.save(buf, "WEBP", quality=quality, method=6)
     LAST_IMAGE_SIZE["wh"] = im.size
-    return "data:image/webp;base64," + base64.b64encode(buf.getvalue()).decode()
+    stem = pathlib.Path(name).stem if name else path.stem
+    return emit_asset(buf.getvalue(), folder, stem + ".webp")
 
 
 brand = scan_brand()
@@ -332,7 +389,12 @@ def scan_content():
     def slugify(v):
         return re.sub(r"^-+|-+$", "", re.sub(r"[^a-z0-9]+", "-", v.lower()))
 
-    def img_uri(path, width=760):
+    def img_uri(path, folder, width=760):
+        """Write one project image into assets/images/<lane>/<project>/.
+
+        The folder names keep Milo's numeric prefixes, so assets/images mirrors
+        content/ row for row and she can tell at a glance which built file came
+        from which source picture."""
         from PIL import Image
         im = Image.open(path).convert("RGB")
         w, h = im.size
@@ -340,7 +402,7 @@ def scan_content():
             im = im.resize((width, round(h * width / w)), Image.LANCZOS)
         buf = io.BytesIO()
         im.save(buf, "WEBP", quality=76, method=6)
-        return "data:image/webp;base64," + base64.b64encode(buf.getvalue()).decode()
+        return emit_asset(buf.getvalue(), folder, path.stem + ".webp")
 
     home = {"reel": None, "reelLink": None, "about": None}
     for f in base.iterdir():
@@ -439,7 +501,9 @@ def scan_content():
                     blk["videos"].append({"file": f"content/{d.name}/{bd.name}/{f.name}",
                                           "title": display(f.name, True)})
                 elif f.suffix.lower() in IMG:
-                    blk["images"].append({"src": img_uri(f), "alt": display(f.name, True)})
+                    blk["images"].append({
+                        "src": img_uri(f, f"images/{slugify(d.name)}/{slugify(bd.name)}"),
+                        "alt": display(f.name, True)})
             if blk["images"] or blk["description"] or blk["videos"] or blk["stats"] or blk["views"]:
                 entry["blocks"].append(blk)
         sections.append(entry)
@@ -511,6 +575,9 @@ def scan_case_studies():
 
     for folder in folders:
         info, sections, cover = {}, {}, None
+        # assets/images/case-studies/1-movie-epk/ — the numeric prefix is kept
+        # so the built folder lines up with content/Case Studies/1_Movie EPK.
+        asset_dir = "images/case-studies/" + (slugify_py(folder.name) or "untitled")
 
         for f in sorted(folder.iterdir()):
             if not f.is_file():
@@ -525,7 +592,7 @@ def scan_case_studies():
                 continue
 
             if ext in IMG and f.stem.lower() == "cover":
-                cover = {"src": data_uri_abs(f, 1200, quality=78), "alt": ""}
+                cover = {"src": data_uri_abs(f, 1200, quality=78, folder=asset_dir, name=f.stem), "alt": ""}
                 continue
 
             parsed = parse_name(f.name)
@@ -559,7 +626,7 @@ def scan_case_studies():
                 # A filename containing "triptych" marks a panel that has to
                 # sit flush against its neighbours - the three pieces are one
                 # artwork, so a gutter between them cuts the picture up.
-                src = data_uri_abs(f, 1000, quality=76)
+                src = data_uri_abs(f, 1000, quality=76, folder=asset_dir, name=f.stem)
                 w, h = LAST_IMAGE_SIZE["wh"]
                 sec["images"].append({
                     "src": src,
@@ -575,7 +642,7 @@ def scan_case_studies():
             elif ext in VID:
                 sec["video"] = {
                     "kind": "file",
-                    "src": "data:video/mp4;base64," + base64.b64encode(f.read_bytes()).decode(),
+                    "src": emit_asset(f.read_bytes(), asset_dir, f.name),
                 }
 
         ordered = [
@@ -2125,6 +2192,40 @@ html = rf"""<!doctype html>
 <body>
 <div id="root"></div>
 <script>
+/* Where assets/ is, worked out from this script's own URL. The same file is
+   loaded by a page at the site root and by pages one level down (/product,
+   /way-of-boats), so a hard-coded "assets/" would break half of them. Reading
+   it off the script element is right on https and from a double-clicked
+   file:// page alike. */
+var ASSET_BASE = (function () {{
+  var s = document.currentScript;
+  if (!s) {{
+    var all = document.getElementsByTagName('script');
+    for (var i = all.length - 1; i >= 0; i--) {{
+      if (all[i].src && /site\.js(\?|$)/.test(all[i].src)) {{ s = all[i]; break; }}
+    }}
+  }}
+  if (s && s.src) return s.src.replace(/[^\/]*$/, '').replace(/js\/$/, '');
+  return 'assets/';
+}})();
+
+/* Image URLs travel through the data as "@a/images/..." tokens and only become
+   real URLs here. Every piece of markup on the page is written into #root, so
+   resolving on the way in catches src, srcset, href and url() in one place
+   without the renderer having to know assets/ exists. */
+var resolveA = function (s) {{ return String(s).split('@a/').join(ASSET_BASE); }};
+
+(function interceptRoot() {{
+  var el = document.getElementById('root');
+  var d = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');
+  if (!el || !d) return;
+  Object.defineProperty(el, 'innerHTML', {{
+    get: function () {{ return d.get.call(this); }},
+    set: function (v) {{ d.set.call(this, resolveA(v)); }},
+    configurable: true,
+  }});
+}})();
+
 {image_map}
 {content_js}
 {roles_js}
@@ -2285,6 +2386,107 @@ def html_escape(v):
             .replace(">", "&gt;").replace('"', "&quot;"))
 
 
+def split_out_assets(html):
+    """Pull the stylesheet and the script out of the page into real files.
+
+    Returns the HTML shell, which is now a few KB of markup plus two links.
+    Tokens are resolved per destination, because a relative URL means a
+    different thing depending on which file it is written in:
+
+      in assets/css/site.css   @a/fonts/x.woff2 -> ../fonts/x.woff2
+      in a root page           @a/images/y.webp -> assets/images/y.webp
+      in /product/index.html   @a/images/y.webp -> ../assets/images/y.webp
+      in assets/js/site.js     left as a token, resolved in the browser
+
+    The script keeps its tokens because one shared file is loaded from both
+    depths; ASSET_BASE in the browser is what settles it.
+    """
+    style = re.search(r"<style>\n(.*?)\n</style>", html, re.S)
+    if not style:
+        raise SystemExit("build: could not find the <style> block to extract")
+    sheet = style.group(1)
+    html = html[:style.start()] + '<link rel="stylesheet" href="@a/css/site.css">' + html[style.end():]
+
+    # The brand overrides have to stay *after* index.css so replaceables/Brand
+    # keeps winning. Same file, appended, same outcome.
+    for m in list(re.finditer(r'<style id="brand-overrides">(.*?)</style>\n?', html, re.S)):
+        sheet += "\n\n/* ── replaceables/Brand ── */\n" + m.group(1)
+        html = html.replace(m.group(0), "")
+
+    script = re.search(r"<script>\n(.*?)\n</script>", html, re.S)
+    if not script:
+        raise SystemExit("build: could not find the <script> block to extract")
+    code = script.group(1)
+    html = (html[:script.start()]
+            + '<script src="@a/js/site.js"></script>'
+            + html[script.end():])
+
+    assets = ROOT / "assets"
+    if assets.is_dir():
+        shutil.rmtree(assets)          # stale images would linger forever
+    for rel, blob in ASSET_FILES.items():
+        dest = assets / rel
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(blob)
+
+    (assets / "css").mkdir(parents=True, exist_ok=True)
+    (assets / "js").mkdir(parents=True, exist_ok=True)
+    (assets / "css" / "site.css").write_text(sheet.replace("@a/", "../"))
+    (assets / "js" / "site.js").write_text(code)
+
+    total = sum(len(b) for b in ASSET_FILES.values())
+    print(f"  assets: {len(ASSET_FILES)} files, {total / 1048576:.1f} MB"
+          f"  +  site.css ({len(sheet) / 1024:.0f} KB)"
+          f"  +  site.js ({len(code) / 1024:.0f} KB)")
+    return html
+
+
+def depth_links(html, depth):
+    """Point a page's asset links at the right place for how deep it sits."""
+    return html.replace("@a/", ("../" * depth) + "assets/")
+
+
+def fallback_page(html):
+    """404.html, which cannot have its asset links fixed at build time.
+
+    Pages serves this file for every path it has no file for, and the URL bar
+    still shows whatever the visitor typed. That path is the base every
+    relative URL in the file resolves against, so a baked-in "assets/..."
+    is right for /site/some-job and wrong for /site/some-job/ — one stray
+    trailing slash and the page arrives with no stylesheet at all.
+
+    So this one page works its own root out at runtime: strip the last
+    segment off the path and everything hangs off that. The script is
+    appended on DOMContentLoaded rather than inserted inline, because a
+    dynamically added script runs as soon as it loads, which can be before
+    #root exists.
+    """
+    boot = """<script>
+(function () {
+  var root = location.pathname.replace(/\\/[^\\/]*\\/?$/, '/');
+  var link = document.createElement('link');
+  link.rel = 'stylesheet';
+  link.href = root + 'assets/css/site.css';
+  document.head.appendChild(link);
+  function go() {
+    var s = document.createElement('script');
+    s.src = root + 'assets/js/site.js';
+    document.body.appendChild(s);
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', go);
+  } else { go(); }
+})();
+</script>"""
+    out = html.replace('<link rel="stylesheet" href="@a/css/site.css">', boot, 1)
+    out = out.replace('<script src="@a/js/site.js"></script>', "", 1)
+    # The stylesheet and the script are the two that matter and they are now
+    # runtime-resolved. Anything else left in the shell — only the optional
+    # backdrop image — takes the ordinary root prefix, which is correct for
+    # the no-trailing-slash URLs the router actually produces.
+    return depth_links(out, 0)
+
+
 def write_pages(html):
     name = "Milo Lin"
     pages = []
@@ -2309,15 +2511,21 @@ def write_pages(html):
             continue
         folder = ROOT / slug
         folder.mkdir(parents=True, exist_ok=True)
-        (folder / "index.html").write_text(head_meta(html, title, desc))
+        (folder / "index.html").write_text(depth_links(head_meta(html, title, desc), 1))
         written += 1
 
-    (ROOT / "404.html").write_text(html)
+    (ROOT / "404.html").write_text(fallback_page(html))
+
+    # Without this GitHub Pages runs the files through Jekyll first, which
+    # quietly drops anything whose name starts with an underscore.
+    (ROOT / ".nojekyll").write_text("")
     print(f"  pages: {written} with their own meta, plus 404.html for the other routes")
 
 
+html = split_out_assets(html)
+
 out = ROOT / "index.html"
-out.write_text(html)
-print(f"wrote {out.name}  ({len(html) / 1024:.0f} KB)")
+out.write_text(depth_links(html, 0))
+print(f"wrote {out.name}  ({len(depth_links(html, 0)) / 1024:.0f} KB)")
 write_pages(html)
 print("Double-click index.html to open it. No server, no npm.")

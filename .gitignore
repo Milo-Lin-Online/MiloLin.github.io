@@ -1,0 +1,25 @@
+# The built site. GitHub Actions rebuilds it from content/ and replaceables/
+# on every push, so these do not belong in the repo — a stale copy committed
+# here is exactly what made old text keep showing up online.
+/assets/
+/index.html
+/404.html
+/.nojekyll
+/_site/
+
+# Page folders the build writes. Each is generated from a case study or lane.
+/product/
+/motiongraphics/
+/cgi/
+/other-projects/
+/way-of-boats/
+/wuthering-heights-epk/
+/garden-society/
+/hop-or-croak/
+/packs-studio-tool/
+
+# Local noise
+.DS_Store
+node_modules/
+__pycache__/
+*.pyc

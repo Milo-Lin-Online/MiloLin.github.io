@@ -1003,6 +1003,99 @@ rest 30/1.
 21 marks down to 10 (6 stars, 3 dots, spread down both edges). Still at
 `z-index: 1`, behind the page.
 
+## v6.17 — the build runs on GitHub, not on trust
+
+Milo edited four .txt files, pushed, and nothing changed online. Two failures,
+one cause.
+
+**The pages are built from content/.** Pushing a .txt updates the source; the
+site is `assets/js/site.js` and the HTML, which only change when build.py
+runs. Nobody ran it. Under the old single-file build this was the same trap,
+just less obvious.
+
+**And the wrong file was at the repo root.** The live home page's `<title>`
+read "Hop or Croak — Milo Lin" — a route page had landed at the top of the
+repo, almost certainly from hand-dragging the nine route folders into
+GitHub's web uploader and having them flatten.
+
+Both are the same problem: a human assembling build output by hand. So
+`.github/workflows/build-and-deploy.yml` now installs Pillow, runs build.py,
+checks the result and publishes it, on every push. Her loop is edit → push.
+
+- **Pages Source must be "GitHub Actions"**, not "Deploy from a branch". On a
+  branch, GitHub keeps serving the committed files and the build is ignored —
+  which is exactly the failure being fixed. SETUP-ONCE.txt walks her through
+  it.
+- **Built output is gitignored** and deleted from the repo. A committed copy
+  is what kept serving old text.
+- **The collect step picks up any folder holding an index.html**, so a new
+  case study needs no workflow edit.
+- **There is a guard step** between build and publish. Without it a broken
+  build would publish an empty folder and take the site down quietly; failing
+  instead leaves the last good version up and puts a red X in the Actions tab.
+
+Simulated the whole workflow from a clean checkout before shipping: builds,
+guards pass, 72 files / 5.3 MB collected, no source folders leaking into
+`_site`, root `<title>` correct, her new EPK copy on the page.
+
+**Case-study videos were still being inlined** — missed in the v6.16 pass,
+caught here. They go through `emit_asset` like everything else now.
+
+**An empty section file is dropped, not rendered.** `05_What I would change.txt`
+came back empty; `scan_case_studies` already filtered on
+`sec["body"] or sec["images"] or sec["video"]`, so it vanished correctly. Worth
+knowing that is deliberate — an empty .txt is how she removes a section.
+
+## v6.16 — the site became a website
+
+Everything used to be base64'd into one HTML file: one double-clickable
+artefact, but each page was 6.8 MB, ten pages carried identical copies of the
+same pictures, and the repo was 75 MB of near-identical HTML. Now:
+
+```
+index.html            1 KB   (was 6.8 MB)
+assets/css/site.css   169 KB
+assets/js/site.js     216 KB
+assets/images/...     mirrors content/, folder for folder
+assets/video/         the hero reel, fetched once instead of ten times
+```
+
+**The token.** Encoders no longer return a URL, they return `@a/images/...`.
+A relative URL means a different thing depending on the file it is written
+in, so the token is resolved per destination at write time:
+
+| destination | `@a/images/x.webp` becomes |
+|---|---|
+| `assets/css/site.css` | `../images/x.webp` |
+| `index.html`, `404.html` | `assets/images/x.webp` |
+| `product/index.html` | `../assets/images/x.webp` |
+| `assets/js/site.js` | **left alone** |
+
+The script keeps its tokens because *one* file is loaded by pages at two
+different depths, so there is no single right prefix to bake in. `ASSET_BASE`
+reads the script's own `src` in the browser and settles it — correct on
+https and from a double-clicked `file://` page alike.
+
+**Why the resolve happens on `#root`.** Every piece of markup goes through
+one `root.innerHTML = ...`. Intercepting that property catches `src`,
+`srcset`, `href` and `url()` in one place; the alternative was finding every
+consumer of every asset field, and missing one would mean a silently broken
+image. `interceptRoot()` is the only clever thing in the file — leave the
+comment on it.
+
+**`emit_asset` dedupes by sha1**, which matters because the same source is
+encoded at several widths (`avatar` at 160 and at 660). Different bytes, so
+the width goes in the filename or they collide; identical bytes, so
+`profile` and `profile@2x` collapse to one file.
+
+**`assets/` is wiped on every build.** A renamed project would otherwise
+leave its old pictures behind forever.
+
+Verified: all 9 routes under the project path (no 404s, no page errors, no
+broken images, no `@a/` left in the DOM), double-click `file://`, and the
+board behaviour suites unchanged — 40 drags 0 escapes, nothing lifts on
+hover, all 5 anchors land at offset 0, fish cursor angles as before.
+
 ## v6.14 / v6.15 — the scrap, the photo, and a logo lesson
 
 **Logos must never be cropped on my own judgement.** I trimmed the wordmarks
