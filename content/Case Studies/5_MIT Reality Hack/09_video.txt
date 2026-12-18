@@ -1,4 +1,0 @@
-# Paste a YouTube or Vimeo link on a line below to add a video to this
-# section. Lines starting with # are ignored.
-
-https://youtu.be/jPPpALCOZT4

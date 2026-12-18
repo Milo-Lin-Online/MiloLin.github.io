@@ -1,3 +1,0 @@
-Modelling, texturing, lighting and shader work, mostly in Blender. Each of
-these started as a constraint - a console that is read upside down, a 24-hour
-deadline, a string of lights that had to be a slider.

@@ -1,7 +1,0 @@
-title:   Garden Society
-client:  MIT Reality Hack 2026
-role:    Product, research and pitch
-year:    2026
-tags:    VR, Product design, Hackathon
-summary: A VR productivity app where your to-do list grows a garden your friends can see. Built with Team MTV Cribs at MIT Reality Hack.
-link:

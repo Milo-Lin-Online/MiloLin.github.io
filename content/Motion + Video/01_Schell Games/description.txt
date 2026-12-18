@@ -1,8 +1,0 @@
-Marketing, media and product intern at Schell Games, June to August 2025,
-working on Among Us 3D/VR campaigns.
-
-Tracked and collaborated on 6 campaigns and creative projects, raising average
-social media interactions by 600 to 1.1K. Ran A/B tests on YouTube thumbnails
-and used that data to decide how later content got promoted. Built a mograph
-template system in After Effects and JavaScript, with tutorial docs, so the
-team could keep making 3D content without me.
