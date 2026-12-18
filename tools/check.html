@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Site check</title>
+  <link rel="stylesheet" href="../css/variables.css">
+  <style>
+    /* ---- VARIABLES ---- */
+    :root {
+      --ok: #1f8a5b;
+      --bad: var(--coral);
+      --warn: var(--mango);
+    }
+    /* ------------------- */
+    body { font-family: var(--display); color: var(--driftwood); margin: 0; padding: var(--gutter); line-height: 1.6; }
+    main { max-width: 900px; margin: 0 auto; }
+    h1 { font-size: var(--med); margin: 0 0 var(--s1); }
+    h2 { font-size: var(--reg); margin: var(--s4) 0 var(--s2); }
+    p { margin: 0 0 var(--s2); }
+    ul { list-style: none; padding: 0; margin: 0; }
+    li { padding: 6px 0; border-bottom: 1px solid var(--driftwood-08); font-size: 15px; overflow-wrap: anywhere; }
+    .ok { color: var(--ok); } .bad { color: var(--bad); font-weight: 600; } .warn { color: var(--warn); font-weight: 600; }
+    .muted { color: var(--driftwood-70); }
+    button { font: inherit; padding: 10px 16px; border: 0; border-radius: 8px; background: var(--ocean); color: #fff; cursor: pointer; }
+    code { background: var(--shell); padding: 1px 6px; border-radius: 4px; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Site check</h1>
+  <p class="muted">Reads <code>content/master-text.js</code> and tests every picture and video it names.
+    Works on the live site and when double-clicked on your computer. This page isn't linked from the site.</p>
+
+  <h2>Summary</h2>
+  <ul id="summary"><li class="muted">Checking…</li></ul>
+
+  <h2>Pictures named in the master text</h2>
+  <ul id="images"></ul>
+
+  <h2>Videos</h2>
+  <ul id="videos"></ul>
+
+  <h2>Pages</h2>
+  <ul id="pages"></ul>
+
+  <h2>Pictures in the repo that aren't on the site yet</h2>
+  <p class="muted">Asks GitHub for the list of files in your repo (online only, up to 60 times an hour).</p>
+  <p><button type="button" id="repoBtn">Look for unused pictures</button></p>
+  <ul id="repo"></ul>
+</main>
+
+<script src="../content/master-text.js"></script>
+<script src="../js/settings.js"></script>
+<script src="../js/master-text-reader.js"></script>
+<script src="../js/components.js"></script>
+<script>
+/* ---- VARIABLES ------------------------------------------------------------ */
+var GITHUB_REPO   = 'Milo-Lin-Online/MiloLin.github.io';  /* owner/repo */
+var GITHUB_BRANCH = 'main';
+var TOO_WIDE_PX   = 2400;   /* wider than this = bigger than the site needs */
+/* --------------------------------------------------------------------------- */
+
+var data = readMasterText(window.MASTER_TEXT || '');
+var $ = function (id) { return document.getElementById(id); };
+var line = function (cls, html) { var li = document.createElement('li'); li.className = cls; li.innerHTML = html; return li; };
+var short = function (src) { return src.replace(SITE_ROOT, ''); };
+
+/* Every picture the site will try to show, and where it is used. */
+var wanted = [];
+data.pages.forEach(function (p) {
+  p.projects.forEach(function (pr) {
+    pr.images.forEach(function (im) { wanted.push({ src: im.src, where: p.label + ' › ' + pr.name }); });
+  });
+});
+data.caseStudies.forEach(function (c) {
+  if (c.cover) wanted.push({ src: c.cover.src, where: c.title + ' › cover' });
+  c.sections.forEach(function (s) {
+    s.images.forEach(function (im) { wanted.push({ src: im.src, where: c.title + ' › ' + (s.heading || 'untitled section') }); });
+  });
+});
+data.roleGroups.forEach(function (g) {
+  g.items.forEach(function (r) { if (r.logo) wanted.push({ src: r.logo, where: 'Roles › ' + r.role + ' logo' }); });
+});
+wanted.push({ src: SITE_ROOT + AVATAR, where: 'Headshot (js/settings.js)' });
+wanted.push({ src: SITE_ROOT + AVATAR_2X, where: 'Headshot, large (js/settings.js)' });
+
+var missing = 0, big = 0, done = 0;
+wanted.forEach(function (w) {
+  var li = line('muted', 'checking ' + short(w.src));
+  $('images').appendChild(li);
+  var img = new Image();
+  img.onload = function () {
+    var tooBig = img.naturalWidth > TOO_WIDE_PX;
+    if (tooBig) big++;
+    li.className = tooBig ? 'warn' : 'ok';
+    li.innerHTML = (tooBig ? '⚠ ' : '✓ ') + short(w.src) + ' <span class="muted">— ' + w.where + ' · '
+      + img.naturalWidth + '×' + img.naturalHeight + (tooBig ? ' · bigger than needed, export it under ' + TOO_WIDE_PX + 'px wide' : '') + '</span>';
+    finish();
+  };
+  img.onerror = function () {
+    missing++;
+    li.className = 'bad';
+    li.innerHTML = '✗ MISSING ' + short(w.src) + ' <span class="muted">— ' + w.where
+      + '. Check the file is in that folder and the name matches exactly, including capitals.</span>';
+    finish();
+  };
+  img.src = w.src;
+});
+
+function finish() {
+  done++;
+  if (done < wanted.length) return;
+  var s = $('summary'); s.innerHTML = '';
+  s.appendChild(line(missing ? 'bad' : 'ok', missing ? '✗ ' + missing + ' picture(s) missing' : '✓ All ' + wanted.length + ' pictures found'));
+  if (big) s.appendChild(line('warn', '⚠ ' + big + ' picture(s) larger than the site needs'));
+  s.appendChild(line('muted', data.pages.length + ' pages · '
+    + data.pages.reduce(function (n, p) { return n + p.projects.length; }, 0) + ' projects · '
+    + data.caseStudies.length + ' case studies · '
+    + data.roleGroups.reduce(function (n, g) { return n + g.items.length; }, 0) + ' roles'));
+}
+
+/* Videos: is each link one the site knows how to play? */
+var vids = [];
+data.pages.forEach(function (p) { p.projects.forEach(function (pr) { pr.videos.forEach(function (v) { vids.push({ url: v.url, where: p.label + ' › ' + pr.name }); }); }); });
+data.caseStudies.forEach(function (c) { c.sections.forEach(function (s) { if (s.video) vids.push({ url: s.video.src, where: c.title }); }); });
+data.home.reels.forEach(function (r) { vids.push({ url: r.url || '', where: 'Home › ' + r.label, optional: true }); });
+vids.forEach(function (v) {
+  var okLink = /\.(mp4|webm|mov)(\?|$)/i.test(v.url) || parseVideoLink(v.url);
+  if (!v.url && v.optional) $('videos').appendChild(line('muted', '– ' + v.where + ': no link yet (shows "coming soon")'));
+  else $('videos').appendChild(line(okLink ? 'ok' : 'bad', (okLink ? '✓ ' : '✗ not a YouTube/Vimeo link: ') + esc(v.url) + ' <span class="muted">— ' + v.where + '</span>'));
+});
+
+/* Pages: each needs an address; a folder is optional (404.html covers it). */
+var addresses = {};
+data.pages.map(function (p) { return { a: p.key, n: p.label }; })
+  .concat(data.caseStudies.map(function (c) { return { a: c.id, n: c.title }; }))
+  .forEach(function (p) {
+    var dupe = addresses[p.a];
+    addresses[p.a] = true;
+    $('pages').appendChild(line(dupe ? 'bad' : 'ok', (dupe ? '✗ address used twice: ' : '✓ ') + '/' + esc(p.a)
+      + ' <span class="muted">— ' + esc(p.n) + '</span>'));
+  });
+
+/* Repo scan: pictures that exist in img/ but no line in the master text uses. */
+$('repoBtn').onclick = function () {
+  var out = $('repo'); out.innerHTML = '<li class="muted">Asking GitHub…</li>';
+  fetch('https://api.github.com/repos/' + GITHUB_REPO + '/git/trees/' + GITHUB_BRANCH + '?recursive=1')
+    .then(function (r) { if (!r.ok) throw new Error('GitHub said ' + r.status); return r.json(); })
+    .then(function (tree) {
+      var used = {};
+      wanted.forEach(function (w) { used[decodeURI(short(w.src))] = true; });
+      var files = tree.tree.filter(function (f) {
+        return f.type === 'blob' && /^img\//.test(f.path) && /\.(png|jpe?g|webp|gif|svg|avif)$/i.test(f.path);
+      });
+      var unused = files.filter(function (f) { return !used[f.path]; });
+      out.innerHTML = '';
+      if (!unused.length) { out.appendChild(line('ok', '✓ Every picture in img/ is on the site')); return; }
+      unused.forEach(function (f) {
+        var parts = f.path.split('/');
+        out.appendChild(line('warn', '⚠ ' + esc(f.path) + ' <span class="muted">— add  image: ' + esc(parts.pop())
+          + '  under the block whose folder is ' + esc(parts.slice(1).join('/')) + '</span>'));
+      });
+    })
+    .catch(function (e) { out.innerHTML = ''; out.appendChild(line('bad', 'Could not reach GitHub (' + esc(e.message) + '). This part only works online.')); });
+};
+</script>
+</body>
+</html>

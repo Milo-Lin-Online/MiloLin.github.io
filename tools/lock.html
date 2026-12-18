@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Lock a case study</title>
+  <link rel="stylesheet" href="../css/variables.css">
+  <style>
+    /* ---- VARIABLES ---- */
+    :root { --ok: #1f8a5b; }
+    /* ------------------- */
+    body { font-family: var(--display); color: var(--driftwood); margin: 0; padding: var(--gutter); line-height: 1.55; }
+    main { max-width: 860px; margin: 0 auto; }
+    h1 { font-size: var(--med); margin: 0 0 var(--s1); }
+    h2 { font-size: var(--reg); margin: var(--s4) 0 var(--s1); }
+    p { margin: 0 0 var(--s2); }
+    .muted { color: var(--driftwood-70); }
+    label { display: block; font-weight: 600; margin: var(--s2) 0 6px; }
+    input[type=text], input[type=password], textarea {
+      width: 100%; box-sizing: border-box; padding: 12px 14px; font: inherit; color: inherit;
+      border: 1px solid var(--driftwood-45); border-radius: 10px; background: #fff;
+    }
+    textarea { min-height: 380px; font-size: 15px; line-height: 1.5; }
+    button { font: inherit; font-weight: 600; padding: 12px 20px; border: 0; border-radius: 10px; background: var(--ocean); color: #fff; cursor: pointer; }
+    button.secondary { background: var(--shell); color: var(--driftwood); }
+    .row { display: flex; gap: var(--s2); flex-wrap: wrap; align-items: center; margin-top: var(--s2); }
+    .status { font-weight: 600; }
+    .status.ok { color: var(--ok); } .status.bad { color: var(--coral); }
+    code { background: var(--shell); padding: 1px 6px; border-radius: 4px; }
+    ol { padding-left: 1.2em; } li { margin-bottom: 6px; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Lock a case study</h1>
+  <p class="muted">Edits the text and slides of a password-protected case study. Everything happens in this
+    browser tab; nothing is uploaded. The result is one file, <code>locked-study.js</code>, that you put in the
+    study's folder and push.</p>
+
+  <ol class="muted">
+    <li>Type the study's address and the password.</li>
+    <li>To edit an existing study, choose its current <code>locked-study.js</code> and press <b>Open</b>.</li>
+    <li>Edit the text. To replace the slides, choose new pictures (they go in name order).</li>
+    <li>Press <b>Lock and download</b>, then put the file in <code>img/case-studies/&lt;its folder&gt;/</code>, replacing the old one.</li>
+  </ol>
+
+  <label for="sid">Address (the <code>address:</code> line in master-text.js)</label>
+  <input type="text" id="sid" placeholder="tournament-grounds">
+
+  <label for="pw">Password</label>
+  <input type="password" id="pw" autocomplete="new-password">
+
+  <h2>Start from an existing file (optional)</h2>
+  <div class="row">
+    <input type="file" id="existing" accept=".js">
+    <button type="button" class="secondary" id="openBtn">Open</button>
+    <span class="status" id="openStatus"></span>
+  </div>
+
+  <h2>Text</h2>
+  <p class="muted"><code>== Heading</code> starts a section. A blank line starts a new paragraph. Lines starting with <code>#</code> are notes to yourself.</p>
+  <textarea id="text" spellcheck="true">== The question
+Write here.
+
+== What I did
+Write here.
+
+== What it found
+Write here.</textarea>
+
+  <h2>Slides</h2>
+  <p class="muted" id="slideInfo">No slides yet.</p>
+  <input type="file" id="slides" accept="image/*" multiple>
+
+  <div class="row">
+    <button type="button" id="lockBtn">Lock and download</button>
+    <span class="status" id="lockStatus"></span>
+  </div>
+</main>
+
+<script>
+/* ---- VARIABLES ------------------------------------------------------------ */
+var ITERATIONS = 250000;   /* PBKDF2 rounds: higher is slower to guess (keep the site and this tool in step) */
+/* --------------------------------------------------------------------------- */
+
+var $ = function (id) { return document.getElementById(id); };
+var keptSlides = [];   /* [{ bytes: ArrayBuffer, type }] from an opened file */
+
+function toB64(buf) {
+  var bytes = new Uint8Array(buf), s = '';
+  for (var i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+function fromB64(s) { return Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0); }); }
+
+async function makeKey(password, salt, iter) {
+  var base = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: salt, iterations: iter, hash: 'SHA-256' },
+    base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+
+function status(el, text, ok) { el.textContent = text; el.className = 'status ' + (ok ? 'ok' : 'bad'); }
+
+function showSlideCount() {
+  var picked = $('slides').files.length;
+  $('slideInfo').textContent = picked
+    ? picked + ' new slide(s) chosen. They replace the old ones.'
+    : keptSlides.length ? keptSlides.length + ' slide(s) kept from the opened file. Choose pictures below to replace them.'
+    : 'No slides yet.';
+}
+$('slides').addEventListener('change', showSlideCount);
+
+$('openBtn').onclick = async function () {
+  var file = $('existing').files[0];
+  if (!file) return status($('openStatus'), 'Choose a locked-study.js first.');
+  try {
+    var src = await file.text();
+    var m = /window\.LOCKED_STUDIES\[("[^"]*")\]\s*=\s*(\{[\s\S]*\});\s*$/.exec(src.trim());
+    if (!m) throw new Error('This isn\u2019t a locked-study.js file.');
+    var id = JSON.parse(m[1]), data = JSON.parse(m[2]);
+    var key = await makeKey($('pw').value, fromB64(data.salt), data.iter);
+    var open = function (part) { return crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(part.iv) }, key, fromB64(part.ct)); };
+    var text;
+    try { text = new TextDecoder().decode(await open(data.text)); }
+    catch (e) { throw new Error('Wrong password for this file.'); }
+    keptSlides = [];
+    for (var i = 0; i < data.slides.length; i++) {
+      keptSlides.push({ bytes: await open(data.slides[i]), type: data.slides[i].type || 'image/webp' });
+    }
+    $('text').value = text;
+    if (!$('sid').value) $('sid').value = id;
+    showSlideCount();
+    status($('openStatus'), 'Opened: text and ' + keptSlides.length + ' slides.', true);
+  } catch (err) {
+    status($('openStatus'), err.message);
+  }
+};
+
+$('lockBtn').onclick = async function () {
+  var id = $('sid').value.trim(), pw = $('pw').value;
+  if (!id) return status($('lockStatus'), 'Type the study\u2019s address.');
+  if (pw.length < 8) return status($('lockStatus'), 'Use a password of at least 8 characters.');
+  if (/`/.test($('text').value)) return status($('lockStatus'), 'Remove the backtick ( ` ) from the text.');
+  status($('lockStatus'), 'Locking\u2026', true);
+  try {
+    var files = Array.prototype.slice.call($('slides').files).sort(function (a, b) {
+      return a.name.localeCompare(b.name, undefined, { numeric: true });
+    });
+    var slides = files.length
+      ? await Promise.all(files.map(async function (f) { return { bytes: await f.arrayBuffer(), type: f.type || 'image/webp' }; }))
+      : keptSlides;
+
+    var salt = crypto.getRandomValues(new Uint8Array(16));
+    var key = await makeKey(pw, salt, ITERATIONS);
+    var seal = async function (bytes) {
+      var iv = crypto.getRandomValues(new Uint8Array(12));
+      var ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key, bytes);
+      return { iv: toB64(iv), ct: toB64(ct) };
+    };
+    var payload = { v: 1, salt: toB64(salt), iter: ITERATIONS, text: await seal(new TextEncoder().encode($('text').value)), slides: [] };
+    for (var i = 0; i < slides.length; i++) {
+      var part = await seal(slides[i].bytes);
+      part.type = slides[i].type;
+      payload.slides.push(part);
+    }
+    var js = '/* Locked case study. Made with tools/lock.html - do not edit by hand. */\n'
+      + 'window.LOCKED_STUDIES = window.LOCKED_STUDIES || {};\n'
+      + 'window.LOCKED_STUDIES[' + JSON.stringify(id) + '] = ' + JSON.stringify(payload) + ';\n';
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([js], { type: 'text/javascript' }));
+    a.download = 'locked-study.js';
+    a.click();
+    status($('lockStatus'), 'Done: locked-study.js downloaded (' + slides.length + ' slides). Put it in the study\u2019s folder.', true);
+  } catch (err) {
+    status($('lockStatus'), 'Couldn\u2019t lock it: ' + err.message);
+  }
+};
+</script>
+</body>
+</html>

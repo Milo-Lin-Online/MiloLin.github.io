@@ -1,38 +1,38 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Milo Lin — Product · Marketing · CGI</title>
-<meta name="description" content="Portfolio of Milo Lin — product management, marketing media, CGI and game art.">
-<link rel="canonical" href="">
-<meta property="og:type" content="website">
-<meta property="og:title" content="Milo Lin — Product · Marketing · CGI">
-<meta property="og:description" content="Portfolio of Milo Lin — product management, marketing media, CGI and game art.">
-<meta name="twitter:card" content="summary_large_image">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<script>
-(function () {
-  var root = location.pathname.replace(/\/[^\/]*\/?$/, '/');
-  var link = document.createElement('link');
-  link.rel = 'stylesheet';
-  link.href = root + 'assets/css/site.css';
-  document.head.appendChild(link);
-  function go() {
-    var s = document.createElement('script');
-    s.src = root + 'assets/js/site.js';
-    document.body.appendChild(s);
-  }
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', go);
-  } else { go(); }
-})();
-</script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Milo Lin</title>
+  <meta name="description" content="Portfolio of Milo Lin — product management, marketing media, CGI and game art.">
+  <meta property="og:title" content="Milo Lin">
+  <meta property="og:description" content="Portfolio of Milo Lin — product management, marketing media, CGI and game art.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!--
+    GitHub shows this page for any address that has no folder of its own -
+    a new case study, or a link to one role. It finds the top of the site,
+    then loads exactly the same files as index.html, and the code shows the
+    right page for the address.
+  -->
+  <script>
+    /* ---- VARIABLES ---- */
+    var REPO_FOLDER = 'MiloLin.github.io';  /* the repo name, used on github.io addresses */
+    /* ------------------- */
+    var ROOT = location.pathname.indexOf('/' + REPO_FOLDER + '/') === 0 ? '/' + REPO_FOLDER + '/' : '/';
+    ['css/variables.css', 'css/style.css', 'css/responsive.css'].forEach(function (f) {
+      document.write('<link rel="stylesheet" href="' + ROOT + f + '">');
+    });
+  </script>
 </head>
 <body>
-<div id="root"></div>
-
+  <div id="root"></div>
+  <script>
+    ['content/master-text.js', 'js/settings.js', 'js/master-text-reader.js', 'js/models.js',
+     'js/effects/fish-cursor.js', 'js/effects/splash.js', 'js/effects/scroll-effects.js',
+     'js/effects/sticky-drag.js', 'js/effects/cursor-tip.js', 'js/components.js', 'js/main.js'
+    ].forEach(function (f) { document.write('<script src="' + ROOT + f + '"><\/script>'); });
+  </script>
 </body>
 </html>

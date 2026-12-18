@@ -1,0 +1,144 @@
+/* =============================================================================
+   RESPONSIVE - how the layout stretches and rearranges for each screen size.
+
+   Built the way the template sites do it:
+     1. The viewport tag in every page's <head> makes phones use real widths.
+     2. Pictures and videos never grow wider than their box.
+     3. Grids use  repeat(auto-fit, minmax(SMALLEST, 1fr))  so columns appear
+        and disappear on their own as the screen gets wider or narrower.
+     4. Text sizes use clamp() (see css/variables.css), so they scale smoothly.
+     5. A few breakpoints rearrange the bigger pieces.
+   ============================================================================= */
+
+/* ---- VARIABLES ------------------------------------------------------------
+   CSS can't use variables inside @media, so the breakpoints are written out
+   below. Change them in every block if you change one.
+     PHONE    up to 720px
+     TABLET   721px to 1100px
+     DESKTOP  1101px and wider
+   The card sizes can be variables, and are: */
+:root {
+  --toc-card-min: 260px;      /* narrowest a case-study card gets before a column drops */
+  --toc-card-min-phone: 150px;
+  --gallery-min: 220px;       /* narrowest a project picture gets */
+}
+/* --------------------------------------------------------------------------- */
+
+
+/* ── Every size ───────────────────────────────────────────────────────────── */
+
+img,
+video {
+  max-width: 100%;
+  height: auto;
+}
+
+iframe {
+  max-width: 100%;
+}
+
+/* Menu items stay whole words; below desktop they move into the ☰ menu. */
+.nav-link {
+  white-space: nowrap;
+}
+
+/* Case-study cards: as many across as fit. */
+.toc-row {
+  grid-template-columns: repeat(auto-fit, minmax(min(var(--toc-card-min), 100%), 1fr));
+}
+
+
+/* ── Tablet and phone: up to 1100px ───────────────────────────────────────── */
+
+@media (max-width: 1100px) {
+  /* Five menu items don't fit beside the name at this width, so the menu
+     button takes over instead of the words breaking in half. */
+  .nav-links {
+    display: none;
+  }
+
+  .nav-toggle {
+    display: flex;
+  }
+
+  .nav-drawer.is-open {
+    display: flex;
+    max-height: calc(100vh - var(--nav-height));
+    overflow-y: auto;
+  }
+}
+
+
+/* ── Small tablet: 600px to 860px ─────────────────────────────────────────── */
+
+@media (min-width: 600px) and (max-width: 860px) {
+  /* The whiteboard keeps two columns instead of one long strip:
+     notes beside the photo, then the "currently" scrap, buttons and fish. */
+  .board {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "notes feature"
+      "paper paper"
+      "chips chips"
+      "shoal shoal";
+  }
+}
+
+
+/* ── Phone: up to 720px ───────────────────────────────────────────────────── */
+
+@media (max-width: 720px) {
+  /* Less dead space between the three sticky notes. */
+  .board-notes {
+    gap: var(--s4);
+  }
+
+  /* The board's buttons sit in a wrapping row, not one long column. */
+  .chip-row {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--s2);
+    padding-inline: 0;
+  }
+
+  /* Two case-study cards across. */
+  .toc-row {
+    grid-template-columns: repeat(auto-fit, minmax(min(var(--toc-card-min-phone), 100%), 1fr));
+    gap: var(--s2);
+  }
+
+  .toc-card {
+    padding: var(--s2);
+    gap: var(--s2);
+  }
+
+  /* Client, role and year each get their own line, with no stray dots. */
+  .case-meta span {
+    display: block;
+  }
+
+  .case-meta span::before,
+  .case-meta span::after {
+    content: none !important;
+  }
+}
+
+
+/* ── Wide screens: 1600px and up ──────────────────────────────────────────── */
+
+@media (min-width: 1600px) {
+  /* Project pictures: as many across as fit, instead of stretching huge. */
+  .content-gallery[data-count='4'] {
+    grid-template-columns: repeat(auto-fill, minmax(var(--gallery-min), 1fr));
+  }
+}
+
+
+/* ── Anyone who asked for less motion ─────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

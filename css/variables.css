@@ -1,0 +1,119 @@
+/* =============================================================================
+   VARIABLES - every colour, font, size and spacing value on the site.
+   Change a value here and it changes everywhere it is used.
+   Loaded first, before css/style.css and css/responsive.css.
+   ============================================================================= */
+
+:root {
+
+  /* ---- COLOURS: page and text ------------------------------------------- */
+  --sand:   #ffffff;          /* the page background */
+  --sand-2: #ffffff;          /* page gradient, step 2 (all white = no gradient) */
+  --sand-3: #ffffff;          /* page gradient, step 3 */
+  --sand-4: #ffffff;          /* page gradient, bottom */
+  --shell:  #f4f7f8;          /* panels, chips, the faintest teal-grey */
+  --cream:  #ffffff;          /* cards, and text on dark colour */
+  
+
+  --driftwood:    #10474f;                 /* ALL text - dark teal */
+  --driftwood-70: rgba(16, 71, 79, 0.88);  /* softer text: dates, captions, body copy */
+  --driftwood-45: rgba(16, 71, 79, 0.74);  /* faint text: group notes, small print */
+  --driftwood-15: rgba(16, 71, 79, 0.16);  /* hairlines and borders */
+  --driftwood-08: rgba(16, 71, 79, 0.09);  /* the lightest tint */
+
+  /* ---- COLOURS: accents -------------------------------------------------- */
+  --ocean:       #0388a6;     /* the main accent: links, labels */
+  --accent:      #ebb400;     /* its now a goldfish orange) */
+  --deep:        #0a3945;     /* deep ocean: solid colour panels */
+  --accent-deep: #04404f;     /* the darker accent on pale backgrounds */
+  --lagoon:      #0dcfd9;     /* soft teal */
+  --shallow:     #7fd4e3;     /* pale teal wash */
+  --coral:       #bf132d;     /* bold red: buttons, rules, pins. Never big areas */
+  --mango:       #ebb400;     /* orange */
+  --apricot:     #d1b79f;     /* warm sand */
+  --sunshine:    #ffc821;     /* yellow */
+
+  --bg-blue: #71b8ba;         /* painted backdrop: the big blue shapes */
+  --bg-gold: #ffc821;         /* painted backdrop: the thin gold arcs */
+  --bg-red:  #bf132d;         /* painted backdrop: the short red strokes */
+
+  /* ---- FONTS -------------------------------------------------------------
+     The fonts are loaded from Google Fonts in each page's <head>.
+     To use your own font file instead, put it in fonts/ and uncomment the
+     @font-face block at the bottom of this file. */
+  --display: 'Montserrat', ui-sans-serif, system-ui, 'Segoe UI', Roboto, sans-serif;
+  --hand:    'Caveat', 'Segoe Script', 'Bradley Hand', cursive;   /* handwriting */
+  --magnet:  'Alpha Fridge Magnets', var(--hand);                 /* the fridge-magnet letters on the whiteboard */
+
+  /* ---- TEXT SIZES: three sizes, no exceptions ------------------------------
+     clamp(smallest, grows with the screen, largest) - text scales smoothly
+     between phone and desktop instead of jumping at breakpoints. */
+  --big: clamp(44px, 10.5vw, 132px);  /* page headings */
+  --med: clamp(19px, 2.3vw, 26px);    /* subheadings */
+  --reg: 17px;                        /* everything else */
+
+  /* ---- SPACING ----------------------------------------------------------- */
+  --s1: 8px;
+  --s2: 16px;
+  --s3: 28px;
+  --s4: 44px;
+  --s5: 68px;
+  --s6: 104px;
+  --s7: clamp(84px, 13vw, 184px);     /* gap between major sections */
+
+  /* ---- LAYOUT ------------------------------------------------------------ */
+  --measure: 1080px;                  /* widest the main column gets */
+  --gutter:  clamp(20px, 5vw, 56px);  /* space at the left and right edges */
+  --nav-height: 72px;                 /* the bar along the top */
+  --study-width: 1440px;              /* how wide the case studies get on the Product page */
+
+  /* ---- VIDEOS ------------------------------------------------------------ */
+  --short-width:     190px;           /* narrowest a Short gets before a column drops */
+  --short-max-width: 260px;           /* widest a Short gets */
+  --short-radius:    20px;            /* corner rounding on Shorts */
+  --chart-mine-edge: #c99700;         /* the ring round my yellow points on the chart */
+
+  /* ---- JELLYFISH (the "more roles" button) ----------------------------- */
+  --jelly-size:  140px;               /* how wide it is */
+  --jelly-line:  var(--driftwood);    /* its outline */
+  --jelly-body:  #ffffff;             /* the bell */
+  --jelly-fill:  #b9cdee;             /* the pale blue inside it */
+  --jelly-swim:  1.4s;                /* how long the swim takes (keep equal to JELLY_SWIM_MS in js/components.js) */
+
+  /* ---- MOTION ------------------------------------------------------------ */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  color-scheme: light;
+}
+
+/* ---- PHONES: smaller body text and tighter section gaps --------------------
+   Breakpoints can't be variables in CSS, so they are listed here instead:
+     phone  up to 720px     tablet  721-1100px     desktop  1101px and up  */
+@media (max-width: 720px) {
+  :root {
+    --reg: 16px;
+    --s6: 72px;
+    --s7: 88px;
+  }
+}
+
+/* ---- FRIDGE MAGNET FONT ----------------------------------------------------
+   The letters on the whiteboard. The file is in fonts/. */
+@font-face {
+  font-family: 'Alpha Fridge Magnets';
+  src: url('../fonts/alpha-fridge-magnets.woff2') format('woff2');
+  font-display: swap;
+}
+
+/* ---- YOUR OWN FONT FILES ---------------------------------------------------
+   1. Put the font in fonts/ (a .woff2 file is best).
+   2. Uncomment this block and change the file name.
+   3. Change --display above to start with 'MyFont',
+
+@font-face {
+  font-family: 'MyFont';
+  src: url('../fonts/my-font.woff2') format('woff2');
+  font-weight: 400 800;
+  font-display: swap;
+}
+*/
