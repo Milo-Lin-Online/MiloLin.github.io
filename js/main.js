@@ -24,9 +24,9 @@ const state = { view: 'home', open: null, menu: false, moreRoles: false };
 
 /* ── Addresses ────────────────────────────────────────────────────────────────
    Every page, case study and role has an address: /cgi, /hop-or-croak,
-   /wb-games. Pages that exist as folders load directly; any other address
-   lands on 404.html, which loads this same code, and the code shows the right
-   thing. That is why a new case study works before it has a folder. */
+   /wb-games. Pages that have a file (cgi.html) load directly; any other
+   address lands on 404.html, which loads this same code, and the code shows
+   the right thing. That is why a new case study works before it has a file. */
 
 const ROUTES = (() => {
   const bySlug = new Map();
@@ -48,7 +48,7 @@ const onWeb = location.protocol === 'http:' || location.protocol === 'https:';
 function readLocation() {
   const here = location.href.split(/[?#]/)[0];
   const rel = here.indexOf(SITE_ROOT) === 0 ? here.slice(SITE_ROOT.length) : location.pathname;
-  const parts = rel.replace(/index\.html$|404\.html$/, '').split('/').filter(Boolean);
+  const parts = rel.replace(/index\.html$|404\.html$/, '').replace(/\.html$/, '').split('/').filter(Boolean);
   const last = parts[parts.length - 1];
   return last && ROUTES.bySlug.has(last) ? ROUTES.bySlug.get(last) : 'home';
 }
@@ -71,7 +71,7 @@ const currentRouteView = () => (state.open ? 'work:' + state.open : state.view);
 function pushRoute(replace) {
   if (!onWeb) return;
   const slug = ROUTES.byView.get(currentRouteView());
-  const url = SITE_ROOT + (slug ? slug + '/' : '') + location.search;
+  const url = SITE_ROOT + (slug || '') + location.search;
   try { history[replace ? 'replaceState' : 'pushState']({}, '', url); } catch (e) { /* sandboxed */ }
 }
 

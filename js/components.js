@@ -28,9 +28,14 @@ const toParagraphs = (t) => Array.isArray(t) ? t.filter(Boolean)
 /** Long titles may break after a slash ("Product/ System Design"). */
 const breakable = (s) => esc(s).replace(/\//g, '/<wbr>');
 
-/** A link to another page of this site. */
-const pageHref = (key) => SITE_ROOT + (key && key !== 'home' ? key + '/' : '')
-  + (location.protocol === 'file:' ? 'index.html' : '');
+/** A link to another page of this site. Every page is a file at the top of
+    the site (product.html); online the .html is left off (/product), which
+    GitHub Pages understands. On your computer the .html is needed. */
+const pageHref = (key) => {
+  const local = location.protocol === 'file:';
+  if (!key || key === 'home') return SITE_ROOT + (local ? 'index.html' : '');
+  return SITE_ROOT + key + (local ? '.html' : '');
+};
 
 const ICONS = {
   chevron: '<path d="m6 9 6 6 6-6"/>',
@@ -729,7 +734,7 @@ function homePage() {
 
     ${caseIndex()}
 
-    <section class="section wrap is-wide">
+    ${H.reels.length ? `<section class="section wrap is-wide">
       <div class="section-head" data-reveal><p class="label">${esc(H.reelsLabel)}</p></div>
       <div class="reel-pair">
         ${H.reels.map((r, i) => `<div class="reel-slot" id="${esc(r.id)}" data-reveal data-delay="${i + 1}">
@@ -737,7 +742,7 @@ function homePage() {
             ${reelBlock(r.url, 'Play ' + r.label) || `<p class="t-reg muted reel-slot-empty">${esc(H.emptyReel)}</p>`}
           </div>`).join('')}
       </div>
-    </section>
+    </section>` : ''}
 
     ${split({ tone: 'coral', fill: `
         <p class="label">${esc(H.connectLabel)}</p>

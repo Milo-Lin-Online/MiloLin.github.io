@@ -1,40 +1,54 @@
 # milolinonline.com
 
-Plain HTML, CSS and JavaScript. No build step and nothing to install. GitHub only hosts the files.
+A plain website: HTML pages, CSS for the look, JavaScript for the behaviour, and pictures.
+There is no build step. GitHub only hosts these files exactly as they are.
 
-## What's where
+## The layout, and why
+
+It follows the standard layout used by website templates (Start Bootstrap and others):
+pages at the top, then one folder per kind of file.
 
 ```
-index.html                 the home page
-product/ motiongraphics/   one folder per page, each with a small index.html
-cgi/ other-projects/
-hop-or-croak/ ...          one folder per case study
-404.html                   shows any address that has no folder (new case studies, links to a role)
+index.html                    home page
+product.html                  one file per page in the menu
+motiongraphics.html
+cgi.html
+other-projects.html
+wuthering-heights-epk.html    one file per case study
+packs-studio-tool.html
+way-of-boats.html
+hop-or-croak.html
+garden-society.html
+tournament-grounds.html
+crafting-flashbacks.html
+404.html                      any other address: links to one role, a new case study
 
-content/master-text.js     EVERY WORD ON THE SITE. Edit this one.
-content/unused-text.txt    old text that never showed on the site, kept so nothing is lost
+content/    the words        → master-text.js holds every word on the site
+css/        the look         → variables.css holds every colour, font and size
+js/         the behaviour    → settings.js holds the code settings
+img/        the pictures     → one folder per project
+video/      the hero video
+fonts/      font files
+tools/      check.html and lock.html, helpers for you
 
-css/variables.css          colours, fonts, text sizes, spacing (edit these)
-css/style.css              the look
-css/responsive.css         how the layout changes for phones and tablets
-
-js/settings.js             code settings: hero video, headshot, stars, on/off switches
-js/master-text-reader.js   reads the master text
-js/models.js               roles, pages and case studies as objects
-js/components.js           builds the HTML for each piece of the page
-js/main.js                 page switching, clicks, effects
-js/effects/                fish cursor, click splash, scroll reveal, whiteboard drag, hover tips
-
-img/site/                  your headshot
-img/logos/                 company logos
-img/<page>/<project>/      pictures for each project, e.g. img/cgi/2-24-hour-animation-challenge/
-img/case-studies/<study>/  pictures for each case study
-video/hero.mp4             the video behind your name
-fonts/                     your own font files, if you add any
-tools/check.html           checks every picture and video the site uses
+README.md   this file
+.nojekyll   tells GitHub to serve the files as they are (don't delete)
+.gitignore  tells Git to ignore Mac/Windows clutter files
 ```
 
-Every code file starts with a **VARIABLES** block. The settings you're likely to change are there.
+**Why it matters:** each kind of file has exactly one home, so you always know where to look.
+Every page file is the same short shell; the words come from `content/master-text.js`,
+so a text change never means touching HTML. Each folder has its own README that GitHub
+shows when you open the folder.
+
+## How a page loads
+
+1. The browser opens a page file, e.g. `cgi.html` (the address is `/cgi`; GitHub leaves off the `.html`).
+2. It loads the three CSS files from `css/`.
+3. It loads `content/master-text.js` (the words), then the files in `js/`.
+4. `js/main.js` reads the address, picks the page, and builds it from the words and pictures.
+
+If any of `content/`, `css/` or `js/` is missing, the page comes up blank.
 
 ## Changing the site
 
@@ -42,38 +56,22 @@ Every code file starts with a **VARIABLES** block. The settings you're likely to
 |---|---|
 | any words | `content/master-text.js` |
 | colours, fonts, sizes | `css/variables.css` |
-| the hero video or headshot | replace the file, or the path in `js/settings.js` |
+| the hero video or headshot | replace the file in `video/` or `img/site/` |
+| a locked case study | open `tools/lock.html` |
 
-Push, and it's live in about a minute. Hard-refresh (Cmd+Shift+R) if you still see the old version.
+Push, wait about a minute, then hard-refresh (Cmd+Shift+R).
 
-### Add a photo
+**Add a photo:** put it in the project's folder under `img/`, then add `image: file-name.webp`
+under that project in the master text. Open `tools/check.html` to confirm it was found.
 
-1. Export it as `.webp` or `.jpg`, no wider than 2000px.
-2. Put it in the project's folder under `img/`. The folder is named on the project's `folder:` line in the master text.
-3. Add a line under that project or case-study section: `image: 05-new-shot.webp`
-4. Open `tools/check.html` to confirm it was found.
-
-The site can't see inside folders on its own, so step 3 is what makes a photo appear. The checker's **Look for unused pictures** button lists photos sitting in `img/` that no line uses yet.
-
-### Add a project, case study or page
-
-Copy an existing `[PROJECT: …]`, `[CASE STUDY: …]` or `[PAGE: …]` block in the master text and change it. Order on the site follows the order in the file. A new case study works at `/its-address` straight away. Making a folder with its own `index.html` is optional; it only gives the page its own title in link previews.
-
-## Previewing before you push
-
-Double-click `index.html`. Everything works from your computer except the YouTube players.
+**Add a project or case study:** copy a `[PROJECT: …]` or `[CASE STUDY: …]` block in the master
+text. Its address works straight away. For a case study, you can also copy `hop-or-croak.html`
+to `new-address.html`, which gives the page its own title in link previews.
 
 ## GitHub settings (once)
 
-Settings → Pages → Source: **Deploy from a branch**, branch `main`, folder `/ (root)`.
+Settings → Pages → Build and deployment → Source: **Deploy from a branch**, branch `main`, folder `/ (root)`.
 
-## Password-protected case studies
+## Previewing on your computer
 
-Two case studies (NPE Tournament Grounds, Crafting Flashbacks) sit behind a password.
-Their title, client and summary are public lines in the master text. Their text and slides are
-encrypted inside `locked-study.js` in each study's folder, so the repo never contains them readable.
-
-To change one, open `tools/lock.html`. Type the address and password, choose the current
-`locked-study.js`, press **Open**, edit, then **Lock and download**. Put the new file back in the
-same folder and push. To lock a new study, add `locked: yes` to its block in the master text and
-make its `locked-study.js` with the same tool.
+Double-click `index.html`. Everything works except YouTube videos.
