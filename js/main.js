@@ -6,6 +6,7 @@
 /* ---- VARIABLES ------------------------------------------------------------ */
 var NAV_HEIGHT   = 72;     /* px. The hero counts as "under the nav" until it passes this */
 var ANCHOR_HOLD  = 2500;   /* ms. After a jump link, keep the target in place while pictures load */
+var TITLE_MAX_LINES = 2;      /* page and case-study titles shrink until they fit in this many lines */
 var UNLOCK_KEY   = 'milo-unlock';  /* remembers the password for this visit only, so other locked studies open too */
 var STAR_SHAPES = [
   'M12 1.2 L14.8 8.2 L22.4 8.7 L16.4 13.5 L18.5 20.9 L12 16.6 L5.5 21.0 L7.6 13.4 L1.6 8.5 L9.2 8.3 Z',
@@ -127,8 +128,26 @@ function render() {
   renderStars();
   mountParallax();
   mountHeroNav();
+  fitTitles();
   autoUnlock();
 }
+
+/* Big titles shrink, a step at a time, until they fit in TITLE_MAX_LINES. */
+function fitTitles() {
+  document.querySelectorAll('.fit-title').forEach((h) => {
+    h.style.fontSize = '';
+    let size = parseFloat(getComputedStyle(h).fontSize);
+    const lines = () => Math.round(h.getBoundingClientRect().height / parseFloat(getComputedStyle(h).lineHeight || size));
+    let guard = 40;
+    while (lines() > TITLE_MAX_LINES && guard-- > 0) {
+      size *= 0.94;
+      h.style.fontSize = size.toFixed(1) + 'px';
+    }
+  });
+}
+let fitTimer = null;
+window.addEventListener('resize', () => { clearTimeout(fitTimer); fitTimer = setTimeout(fitTitles, 120); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitTitles);
 
 function go(view) {
   applyView(view);
@@ -201,8 +220,16 @@ document.addEventListener('click', (ev) => {
     const target = document.getElementById(a.dataset.anchor);
     if (!target) return;
     ev.preventDefault();
+    /* Reveal it now, so it isn't still sliding into place when the scroll lands. */
+    target.classList.add('is-visible');
+    target.querySelectorAll('[data-reveal]').forEach((el) => el.classList.add('is-visible'));
     target.scrollIntoView({ behavior: 'smooth', block: 'start' });
     holdAnchor(target);
+    setTimeout(() => {
+      const want = parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
+      const off = target.getBoundingClientRect().top - want;
+      if (Math.abs(off) > 2 && Math.abs(off) < 200) window.scrollBy(0, off);
+    }, 1100);
   }
 });
 

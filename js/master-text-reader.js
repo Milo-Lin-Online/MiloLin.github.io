@@ -21,7 +21,7 @@ var MASTER_KEYS = {
                          'locked heading', 'locked note', 'unlock', 'wrong password', 'unlocking'],
   'roles': ['id', 'role', 'org', 'short', 'when', 'location', 'mode', 'client', 'badge', 'logo',
             'pages', 'summary', 'tools', 'step', 'note'],
-  'page': ['address', 'tagline', 'case studies'],
+  'page': ['address', 'tagline', 'case studies', 'jump to'],
   'project': ['folder', 'image', 'video', 'stat', 'view'],
   'case study': ['address', 'folder', 'tags', 'client', 'role', 'year', 'link', 'cover', 'summary', 'locked'],
   'case section': ['image', 'triptych', 'video'],
@@ -221,6 +221,7 @@ function readMasterText(text) {
         tagline: get(pg.fields, 'tagline'),
         intro: pg.paragraphs,
         showsCaseStudies: /^y/i.test(get(pg.fields, 'case studies')),
+        jumpTo: splitCommas(get(pg.fields, 'jump to')),
         projects: [],
       };
       data.pages.push(page);

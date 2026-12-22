@@ -6,6 +6,15 @@
 
 :root {
 
+  /* ---- SCALE: everything grows together on big or zoomed-out screens -------
+     Every size on the site is written as  calc(N * var(--u)) : N pixels at
+     normal size. Up to 1440px wide, 1 unit = 1px. Wider than that (a big
+     monitor, or zoomed out), every size grows in proportion, so the layout
+     looks the same, just larger, and nothing drifts left or right.
+     To change a size, change the N. */
+  --design-width: 1440;               /* the screen width the site is designed at */
+  --u: clamp(1px, 100vw / var(--design-width), 3px);
+
   /* ---- COLOURS: page and text ------------------------------------------- */
   --sand:   #ffffff;          /* the page background */
   --sand-2: #ffffff;          /* page gradient, step 2 (all white = no gradient) */
@@ -48,33 +57,39 @@
   /* ---- TEXT SIZES: three sizes, no exceptions ------------------------------
      clamp(smallest, grows with the screen, largest) - text scales smoothly
      between phone and desktop instead of jumping at breakpoints. */
-  --big: clamp(44px, 10.5vw, 132px);  /* page headings */
-  --med: clamp(19px, 2.3vw, 26px);    /* subheadings */
-  --reg: 17px;                        /* everything else */
+  --big: clamp(calc(44 * var(--u)), 10.5vw, calc(132 * var(--u)));  /* page headings */
+  --med: clamp(calc(19 * var(--u)), 2.3vw, calc(26 * var(--u)));    /* subheadings */
+  --reg: calc(17 * var(--u));                        /* everything else */
 
   /* ---- SPACING ----------------------------------------------------------- */
-  --s1: 8px;
-  --s2: 16px;
-  --s3: 28px;
-  --s4: 44px;
-  --s5: 68px;
-  --s6: 104px;
-  --s7: clamp(84px, 13vw, 184px);     /* gap between major sections */
+  --s1: calc(8 * var(--u));
+  --s2: calc(16 * var(--u));
+  --s3: calc(28 * var(--u));
+  --s4: calc(44 * var(--u));
+  --s5: calc(68 * var(--u));
+  --s6: calc(104 * var(--u));
+  --s7: clamp(calc(84 * var(--u)), 13vw, calc(184 * var(--u)));     /* gap between major sections */
 
   /* ---- LAYOUT ------------------------------------------------------------ */
-  --measure: 1080px;                  /* widest the main column gets */
-  --gutter:  clamp(20px, 5vw, 56px);  /* space at the left and right edges */
-  --nav-height: 72px;                 /* the bar along the top */
-  --study-width: 1440px;              /* how wide the case studies get on the Product page */
+  --measure: calc(1080 * var(--u));                  /* widest the main column gets */
+  --gutter:  clamp(calc(20 * var(--u)), 5vw, calc(56 * var(--u)));  /* space at the left and right edges */
+  --nav-height: calc(72 * var(--u));                 /* the bar along the top */
+  --study-width: calc(1440 * var(--u));              /* how wide the case studies get on the Product page */
 
   /* ---- VIDEOS ------------------------------------------------------------ */
-  --short-width:     190px;           /* narrowest a Short gets before a column drops */
-  --short-max-width: 260px;           /* widest a Short gets */
-  --short-radius:    20px;            /* corner rounding on Shorts */
+  --short-width:     calc(190 * var(--u));           /* narrowest a Short gets before a column drops */
+  --short-max-width: calc(260 * var(--u));           /* widest a Short gets */
+  --short-radius:    calc(20 * var(--u));            /* corner rounding on Shorts */
   --chart-mine-edge: #c99700;         /* the ring round my yellow points on the chart */
 
+  /* ---- JUMP BUTTONS (square tiles at the top of a page) --------------- */
+  --jump-text:   calc(30 * var(--u));  /* largest size of the words (long names shrink to fit) */
+  --jump-gap:    calc(16 * var(--u));  /* space between tiles */
+  --jump-radius: calc(14 * var(--u));  /* corner rounding (0 = sharp squares) */
+  --jump-shade:  0.45;                 /* how dark the shade over a picture is (0-1) */
+
   /* ---- JELLYFISH (the "more roles" button) ----------------------------- */
-  --jelly-size:  140px;               /* how wide it is */
+  --jelly-size:  calc(140 * var(--u));               /* how wide it is */
   --jelly-line:  var(--driftwood);    /* its outline */
   --jelly-body:  #ffffff;             /* the bell */
   --jelly-fill:  #b9cdee;             /* the pale blue inside it */
@@ -91,9 +106,9 @@
      phone  up to 720px     tablet  721-1100px     desktop  1101px and up  */
 @media (max-width: 720px) {
   :root {
-    --reg: 16px;
-    --s6: 72px;
-    --s7: 88px;
+    --reg: calc(16 * var(--u));
+    --s6: calc(72 * var(--u));
+    --s7: calc(88 * var(--u));
   }
 }
 

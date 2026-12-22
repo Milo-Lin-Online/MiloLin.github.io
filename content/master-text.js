@@ -56,6 +56,7 @@
                          address:       the web address, e.g. cgi -> /cgi
                          tagline:       the line under the big heading
                          case studies:  yes  -> the case studies appear here
+                         jump to:       Project, Project -> square jump buttons
                          Text under it is the page's introduction.
 
    [PROJECT: Name]       a project on the PAGE above it, in page order.
@@ -507,8 +508,15 @@ Work that gets measured. Live-service events and the dashboards behind them, cam
 [PAGE: Motion + Video]
 address: motiongraphics
 tagline: Motion graphics, video production and campaign work
+# The square buttons at the top. Each name must match a [PROJECT: ...] below.
+jump to: DraftKings, Schell Games, Goodwin Law, Northeastern
 
 Social campaigns, conference films and the motion systems behind them. Most of this ran on someone else's channel, so the measure of it is what the numbers did afterwards.
+
+[PROJECT: DraftKings]
+# EDIT ME: add your DraftKings work. Add video: or image: lines to show it here.
+
+Motion design at real volume — billboards, rinks and airport screens — and the scripting that makes that volume survivable.
 
 [PROJECT: Schell Games]
 video: https://youtube.com/shorts/z4pwLRrHiBg | This is what IEYTD fans have been TRAINING for
@@ -516,10 +524,11 @@ video: https://youtube.com/shorts/sEdBuNVxxNc | Hot Unity tips
 video: https://youtube.com/shorts/ECPOHssfAhY | Day in the life of an administrative assistant: Harold
 video: https://youtube.com/shorts/2uHr52gaDsM | Pittsburgh loves Among Us 3D
 video: https://youtu.be/1Rxs6MN8tN4 | Helped grab in-game footage for this
-stat: Avg. Viewership Increase | +1K to 3.1K | across 6 campaigns, Jun-Aug 2025
-view: tell us you like our office decor or else | 3.9K | https://www.youtube.com/@SchellGames/search?query=tell%20us%20you%20like%20our%20office%20decor%20or%20else
+stat: Avg. social interactions | +600 to 1.1K | across 6 campaigns, Jun-Aug 2025
+# Hidden from the chart. Remove the # below to bring this point back.
+# view: tell us you like our office decor or else | 3.9K | https://www.youtube.com/@SchellGames/search?query=tell%20us%20you%20like%20our%20office%20decor%20or%20else
 view: Your favorite game wouldn't exist without | 3K | https://www.youtube.com/@SchellGames/search?query=Your%20favorite%20game%20wouldn%27t%20exist%20without
-# view: Happy National Inventor's Day | 6.7K | https://www.youtube.com/@SchellGames/search?query=Happy%20National%20Inventor%27s%20Day
+view: Happy National Inventor's Day | 6.7K | https://www.youtube.com/@SchellGames/search?query=Happy%20National%20Inventor%27s%20Day
 view: An Impostor sabotaged the Among Us 3D | 1.6K | https://www.youtube.com/@SchellGames/search?query=An%20Impostor%20sabotaged%20the%20Among%20Us%203D
 view: Developing Among Us 3D has been an honor | 2.2K | https://www.youtube.com/@SchellGames/search?query=Developing%20Among%20Us%203D%20has%20been%20an%20honor
 view: Bean-lieve #amongus3d | 1.3K | https://www.youtube.com/@SchellGames/search?query=Bean-lieve%20%23amongus3d
@@ -534,7 +543,17 @@ view: Go play Party Versus on Quest 3 | 5.4K | https://www.youtube.com/@SchellGa
 
 Marketing, media and product intern at Schell Games, June to August 2025, working on Among Us 3D/VR campaigns.
 
-Tracked and collaborated on 6 campaigns and creative projects, raising average Viewership by 1K - 3.1K. Ran A/B tests on YouTube thumbnails and used that data to decide how later content got promoted. Built a mograph template system in After Effects and JavaScript, with tutorial docs, so the team could keep making 3D content without me.
+Tracked and collaborated on 6 campaigns and creative projects, raising average social media interactions by 600 to 1.1K. Ran A/B tests on YouTube thumbnails and used that data to decide how later content got promoted. Built a mograph template system in After Effects and JavaScript, with tutorial docs, so the team could keep making 3D content without me.
+
+[PROJECT: Goodwin Law]
+# EDIT ME: add your Goodwin Law work. Add video: or image: lines to show it here.
+
+Booked it, shot it, cut it, published it, analysed it — then pitched a series of my own and made that too.
+
+[PROJECT: Northeastern]
+# EDIT ME: add your Northeastern work (SENTRY and others). Add video: or image: lines to show it here.
+
+Turning federally funded security research into something a stakeholder will actually watch.
 
 [PROJECT: RECM Conference]
 video: https://youtu.be/l-aXzLAmcsI | RECM conference video

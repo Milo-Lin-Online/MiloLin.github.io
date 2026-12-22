@@ -18,9 +18,9 @@
      DESKTOP  1101px and wider
    The card sizes can be variables, and are: */
 :root {
-  --toc-card-min: 260px;      /* narrowest a case-study card gets before a column drops */
-  --toc-card-min-phone: 150px;
-  --gallery-min: 220px;       /* narrowest a project picture gets */
+  --toc-card-min: calc(260 * var(--u));      /* narrowest a case-study card gets before a column drops */
+  --toc-card-min-phone: calc(150 * var(--u));
+  --gallery-min: calc(220 * var(--u));       /* narrowest a project picture gets */
 }
 /* --------------------------------------------------------------------------- */
 

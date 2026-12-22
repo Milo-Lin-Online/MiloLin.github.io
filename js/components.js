@@ -57,7 +57,7 @@ const ICONS = {
   boat: '<path d="M12 3v9" stroke-width="1.4"/><path d="M12.9 4.2 18 10.2a.5.5 0 0 1-.4.8h-4.7V4.5c0-.5.6-.7.9-.3Z" fill="currentColor" stroke="none"/><path d="M3.4 14h17.2l-2.2 4.7a2 2 0 0 1-1.8 1.1H7.4a2 2 0 0 1-1.8-1.1L3.4 14Z" stroke-width="1.4"/>',
 };
 const icon = (name, size = 18, cls = '') =>
-  `<svg class="${cls}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none"
+  `<svg class="${cls}" width="${size}" height="${size}" style="--icon:${size}" data-icon viewBox="0 0 24 24" fill="none"
     stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[name]}</svg>`;
 
 
@@ -349,7 +349,7 @@ function rolesWithJelly(groups) {
 /* ── Projects on a page ───────────────────────────────────────────────────── */
 
 const contentBlock = (b) => `
-  <section class="content-block" data-reveal>
+  <section class="content-block" id="project-${esc(b.slug)}" data-reveal>
     <h3 class="content-block-title">${esc(b.name)}</h3>
     ${textBlock(b.description)}
     ${b.views.length ? viewsChart(b.views, b.slug) : ''}
@@ -374,9 +374,26 @@ const contentBlock = (b) => `
   </section>`;
 
 
+/* Square jump buttons at the top of a page. Each shows the project's first
+   picture or video cover, with its name in bold capitals on top. */
+const jumpTiles = (lane) => {
+  const tiles = lane.jumpTo.map((name) => {
+    const p = lane.projects.find((x) => x.name.toLowerCase() === name.toLowerCase());
+    if (!p) return '';
+    const vid = p.videos.map((v) => parseVideoLink(v.url)).find((v) => v && v.thumb);
+    const art = (p.images[0] && p.images[0].src) || (vid && vid.thumb) || '';
+    return `<a class="jump-tile" href="#project-${esc(p.slug)}" data-anchor="project-${esc(p.slug)}"
+      data-tip="Jump to ${esc(p.name)}">
+      ${art ? `<img class="jump-art" src="${esc(art)}" alt="" loading="lazy" onerror="this.remove()">` : ''}
+      <span class="jump-label">${esc(p.name)}</span></a>`;
+  }).join('');
+  return tiles ? `<nav class="jump-tiles" aria-label="Jump to a section">${tiles}</nav>` : '';
+};
+
+
 /* ── Whiteboard ───────────────────────────────────────────────────────────── */
 
-const fishShape = (color, opts = {}) => `<svg class="fish-shape${opts.flip ? ' is-flipped' : ''}${opts.still ? ' is-still' : ''}" ${opts.size ? `style="width:${opts.size}px"` : ''} viewBox="0 0 54 30" fill="none" aria-hidden="true">
+const fishShape = (color, opts = {}) => `<svg class="fish-shape${opts.flip ? ' is-flipped' : ''}${opts.still ? ' is-still' : ''}" ${opts.size ? `style="width:calc(${opts.size} * var(--u))"` : ''} viewBox="0 0 54 30" fill="none" aria-hidden="true">
   <path class="fish-shape-tail" d="M37,15 C41,10 46,6 51,4 C52,3.6 53,4.5 52.6,5.6 C50.8,10.8 50.8,19.2 52.6,24.4 C53,25.5 52,26.4 51,26 C46,24 41,20 37,15 Z" fill="${color}" opacity="0.82"/>
   <path d="M39,15 C39,21.6 30.4,26.4 20.6,26.4 C10.8,26.4 1.6,21.6 1.6,15 C1.6,8.4 10.8,3.6 20.6,3.6 C30.4,3.6 39,8.4 39,15 Z" fill="${color}"/>
   <circle cx="11" cy="12.4" r="2.4" fill="var(--cream)"/>
@@ -503,7 +520,7 @@ const caseIndex = () => {
   const H = SITE.home;
   const list = portfolio.caseStudies;
   return !list.length ? '' : `
-  <section class="section wrap" id="case-studies">
+  <section class="section wrap is-wide" id="case-studies">
     <div class="section-head" data-reveal>
       <p class="label">${esc(H.casesLabel)}</p>
       <h2 class="t-med">${esc(H.casesHeading)}</h2>
@@ -571,7 +588,7 @@ const casePage = (c) => `<main id="main" class="page case-page">
     <a class="lane-back" href="${pageHref(casesHome())}" data-nav="${casesHome()}" data-tip="Back to all case studies">
       ${icon('arrowLeft', 16)} ${esc(SITE.labels.allCases)}</a>
     <header class="case-head">
-      ${caseHeadBits(c).replace('@@TITLE@@', `<h1 class="case-title">${breakable(c.title)}</h1>`)}
+      ${caseHeadBits(c).replace('@@TITLE@@', `<h1 class="case-title fit-title">${breakable(c.title)}</h1>`)}
     </header>
     ${c.cover ? `<figure class="case-cover"><img src="${esc(c.cover.src)}" alt="" loading="lazy"></figure>` : ''}
     ${studyBody(c, 'h2')}
@@ -770,12 +787,13 @@ function lanePage(lane) {
     <a class="back-link" href="${pageHref('home')}" data-nav="home">${icon('arrowLeft', 16)} ${esc(SITE.labels.allWork)}</a>
     <header class="lane-head section">
       <span class="blob blob-ocean" data-parallax="0.22" style="width:300px;height:280px;top:-40px;right:-6%"></span>
-      <h1 class="t-big" data-reveal>${breakable(lane.label)}</h1>
+      <h1 class="t-big fit-title" data-reveal>${breakable(lane.label)}</h1>
       <p class="t-med" data-reveal data-delay="1">${esc(lane.tagline)}</p>
       ${!hasProjects && lane.intro.length ? `<p class="t-reg lane-blurb" data-reveal data-delay="2">${esc(lane.intro.join(' '))}</p>` : ''}
     </header>
     ${laneStudies(lane)}
     ${hasProjects && lane.intro.length ? `<section class="section">${textBlock(lane.intro, 'content-intro')}</section>` : ''}
+    ${jumpTiles(lane)}
     ${lane.projects.map(contentBlock).join('')}
     ${groups.length ? `<section class="section" style="margin-bottom:0">
       <p class="label">${esc(SITE.labels.related)}</p>${accordion(groups)}</section>` : ''}

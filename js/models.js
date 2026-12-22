@@ -57,6 +57,7 @@ class Lane {
     this.tagline = p.tagline;
     this.intro = p.intro || [];
     this.showsCaseStudies = p.showsCaseStudies;
+    this.jumpTo = p.jumpTo || [];
     this.projects = p.projects || [];
   }
 }

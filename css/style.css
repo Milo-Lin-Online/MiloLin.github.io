@@ -69,7 +69,7 @@ body {
   var(--sand-4) 100%
   );
   background-repeat: repeat, no-repeat;
-  background-size: 180px 180px, 100% 100%;
+  background-size: calc(180 * var(--u)) calc(180 * var(--u)), 100% 100%;
   background-attachment: fixed, scroll;
   color: var(--driftwood);
   font-family: var(--display);
@@ -125,8 +125,8 @@ a {
 }
 
 :focus-visible {
-  outline: 2px solid var(--ocean);
-  outline-offset: 4px;
+  outline: calc(2 * var(--u)) solid var(--ocean);
+  outline-offset: calc(4 * var(--u));
 }
 
 /* ── The three sizes ────────────────────────────────────────────────────── */
@@ -185,7 +185,7 @@ a {
 }
 
 .page {
-  padding-top: 112px;
+  padding-top: calc(112 * var(--u));
   padding-bottom: var(--s6);
 }
 
@@ -205,16 +205,16 @@ a {
 
 .skip-link {
   position: absolute;
-  left: -9999px;
+  left: calc(-9999 * var(--u));
 }
 
 .skip-link:focus {
-  left: 16px;
-  top: 12px;
+  left: calc(16 * var(--u));
+  top: calc(12 * var(--u));
   z-index: 300;
   background: var(--cream);
-  border: 1px solid var(--driftwood-15);
-  padding: 12px 18px;
+  border: calc(1 * var(--u)) solid var(--driftwood-15);
+  padding: calc(12 * var(--u)) calc(18 * var(--u));
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
@@ -292,7 +292,7 @@ a {
   flex-direction: column;
   justify-content: center;
   gap: var(--s3);
-  padding: var(--s6) clamp(28px, 5vw, 76px);
+  padding: var(--s6) clamp(calc(28 * var(--u)), 5vw, calc(76 * var(--u)));
 }
 
 .split-inner {
@@ -405,7 +405,7 @@ a {
 
 [data-reveal] {
   opacity: 0;
-  transform: translateY(26px);
+  transform: translateY(calc(26 * var(--u)));
   transition: opacity 0.75s var(--ease), transform 0.75s var(--ease);
 }
 
@@ -481,15 +481,15 @@ a {
   right: 0;
   z-index: 100;
   background: rgba(253, 248, 239, 0.88);
-  backdrop-filter: blur(10px);
-  border-bottom: 1px solid var(--driftwood-08);
+  backdrop-filter: blur(calc(10 * var(--u)));
+  border-bottom: calc(1 * var(--u)) solid var(--driftwood-08);
 }
 
 .nav-inner {
   max-width: var(--measure);
   margin-inline: auto;
   padding: 0 var(--gutter);
-  height: 72px;
+  height: calc(72 * var(--u));
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -504,12 +504,12 @@ a {
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: calc(10 * var(--u));
   /* 44px minimum touch target, with the padding pulled back out so the mark
   still sits flush with the page gutter. */
-  min-height: 44px;
-  padding-inline: 8px;
-  margin-inline: -8px;
+  min-height: calc(44 * var(--u));
+  padding-inline: calc(8 * var(--u));
+  margin-inline: calc(-8 * var(--u));
 }
 
 .nav-mark svg {
@@ -528,8 +528,8 @@ a {
   font-weight: 500;
   letter-spacing: 0.06em;
   color: var(--driftwood-70);
-  padding: 10px 14px;
-  border-radius: 999px;
+  padding: calc(10 * var(--u)) calc(14 * var(--u));
+  border-radius: calc(999 * var(--u));
   cursor: pointer;
   text-decoration: none;
   transition: color 0.25s var(--ease), background-color 0.25s var(--ease);
@@ -550,7 +550,7 @@ a {
 .nav-icon {
   color: var(--driftwood-70);
   display: inline-flex;
-  padding: 10px;
+  padding: calc(10 * var(--u));
   transition: color 0.25s var(--ease);
 }
 
@@ -562,17 +562,17 @@ a {
   display: none;
   cursor: pointer;
   color: var(--driftwood);
-  width: 48px;
-  height: 48px;
+  width: calc(48 * var(--u));
+  height: calc(48 * var(--u));
   align-items: center;
   justify-content: center;
-  margin-right: -12px;
+  margin-right: calc(-12 * var(--u));
 }
 
 .nav-drawer {
   display: none;
   flex-direction: column;
-  border-top: 1px solid var(--driftwood-08);
+  border-top: calc(1 * var(--u)) solid var(--driftwood-08);
   background: var(--sand);
 }
 
@@ -581,10 +581,10 @@ a {
   font-weight: 500;
   letter-spacing: 0.08em;
   text-align: left;
-  padding: 20px var(--gutter);
-  border-bottom: 1px solid var(--driftwood-08);
+  padding: calc(20 * var(--u)) var(--gutter);
+  border-bottom: calc(1 * var(--u)) solid var(--driftwood-08);
   cursor: pointer;
-  min-height: 56px;
+  min-height: calc(56 * var(--u));
 }
 
 .nav-drawer-link.is-active {
@@ -594,7 +594,7 @@ a {
 .nav-drawer-icons {
   display: flex;
   gap: var(--s2);
-  padding: 20px var(--gutter);
+  padding: calc(20 * var(--u)) var(--gutter);
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
@@ -634,9 +634,9 @@ a {
   /* Clear bands top and bottom for the fish, which are much wider than the
   fish alone now that the skill names are always visible. The sides stay
   tight, because the fish no longer sit there. */
-  padding: 126px var(--s4) 130px;
-  perspective: 1400px;
-  min-height: 640px;
+  padding: calc(126 * var(--u)) var(--s4) calc(130 * var(--u));
+  perspective: calc(1400 * var(--u));
+  min-height: calc(640 * var(--u));
 
   /* ── Cork ──────────────────────────────────────────────────────────────
   Fine SVG noise multiplied over a warm brown, plus two soft mottles for
@@ -647,23 +647,23 @@ a {
   url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23c)' opacity='0.5'/%3E%3C/svg%3E"),
   radial-gradient(ellipse at 22% 28%, rgba(146, 88, 34, 0.42), transparent 62%),
   radial-gradient(ellipse at 78% 74%, rgba(228, 178, 118, 0.38), transparent 58%);
-  background-size: 220px 220px, auto, auto;
+  background-size: calc(220 * var(--u)) calc(220 * var(--u)), auto, auto;
   background-blend-mode: multiply, normal, normal;
 
   /* A wooden frame, with the board sunk slightly inside it. */
-  border: 14px solid #8a5a2b;
-  border-radius: 6px;
+  border: calc(14 * var(--u)) solid #8a5a2b;
+  border-radius: calc(6 * var(--u));
   box-shadow:
-  inset 0 0 0 2px rgba(92, 52, 20, 0.5),
-  inset 0 14px 34px rgba(60, 30, 8, 0.45),
-  0 22px 44px -16px rgba(61, 43, 31, 0.5);
+  inset 0 0 0 calc(2 * var(--u)) rgba(92, 52, 20, 0.5),
+  inset 0 calc(14 * var(--u)) calc(34 * var(--u)) rgba(60, 30, 8, 0.45),
+  0 calc(22 * var(--u)) calc(44 * var(--u)) calc(-16 * var(--u)) rgba(61, 43, 31, 0.5);
 }
 
 .sticky {
   position: relative;
   /* Sized so two fit across the board's left column. At 250px they were
   31px too wide and stacked one per row, leaving the board half empty. */
-  width: clamp(186px, 21vw, 212px);
+  width: clamp(calc(186 * var(--u)), 21vw, calc(212 * var(--u)));
   aspect-ratio: 1;
   padding: var(--s4) var(--s3) var(--s3);
   /* Pulls each note over its neighbour so the wall overlaps like a real
@@ -689,13 +689,13 @@ a {
   page, a wide soft one for the lift, and an inset that shades the lower
   half so the sheet reads as curved rather than flat. */
   box-shadow:
-  0 2px 2px rgba(61, 43, 31, 0.3),
-  0 18px 28px -10px rgba(40, 18, 2, 0.55),
-  inset 0 -34px 44px -32px rgba(61, 43, 31, 0.4);
+  0 calc(2 * var(--u)) calc(2 * var(--u)) rgba(61, 43, 31, 0.3),
+  0 calc(18 * var(--u)) calc(28 * var(--u)) calc(-10 * var(--u)) rgba(40, 18, 2, 0.55),
+  inset 0 calc(-34 * var(--u)) calc(44 * var(--u)) calc(-32 * var(--u)) rgba(61, 43, 31, 0.4);
   /* --dx/--dy are written by StickyDrag; --tilt is set per note. Keeping the
   translate in the stylesheet means drag, tilt and hover compose instead of
   overwriting each other. */
-  transform: translate3d(var(--dx, 0px), var(--dy, 0px), 0) rotate(var(--tilt, 0deg));
+  transform: translate3d(var(--dx, 0), var(--dy, 0), 0) rotate(var(--tilt, 0deg));
   transform-origin: 50% 0;
   transition: transform 0.4s var(--ease), box-shadow 0.4s var(--ease);
   z-index: 1;
@@ -715,18 +715,18 @@ a {
 .sticky::before {
   content: "";
   position: absolute;
-  top: 7px;
+  top: calc(7 * var(--u));
   left: 50%;
-  width: 22px;
-  height: 22px;
-  margin-left: -11px;
+  width: calc(22 * var(--u));
+  height: calc(22 * var(--u));
+  margin-left: calc(-11 * var(--u));
   border-radius: 50%;
   background:
   radial-gradient(circle at 34% 30%, #ff8b6b 0%, var(--coral) 46%, #8c0119 100%);
   box-shadow:
-  0 2px 3px rgba(61, 43, 31, 0.5),
-  inset -1px -2px 3px rgba(0, 0, 0, 0.3),
-  inset 1px 1px 2px rgba(255, 255, 255, 0.55);
+  0 calc(2 * var(--u)) calc(3 * var(--u)) rgba(61, 43, 31, 0.5),
+  inset calc(-1 * var(--u)) calc(-2 * var(--u)) calc(3 * var(--u)) rgba(0, 0, 0, 0.3),
+  inset calc(1 * var(--u)) calc(1 * var(--u)) calc(2 * var(--u)) rgba(255, 255, 255, 0.55);
   pointer-events: none;
   z-index: 2;
 }
@@ -757,8 +757,8 @@ a {
   position: absolute;
   right: 0;
   bottom: 0;
-  width: 30px;
-  height: 30px;
+  width: calc(30 * var(--u));
+  height: calc(30 * var(--u));
   background: linear-gradient(
   135deg,
   rgba(61, 43, 31, 0.001) 0%,
@@ -774,19 +774,19 @@ a {
 
 .sticky:hover,
 .sticky:focus-visible {
-  transform: translate3d(var(--dx, 0px), var(--dy, 0px), 0) rotate(0deg)
-  perspective(900px) rotateX(6deg) translateY(-12px) scale(1.05);
+  transform: translate3d(var(--dx, 0), var(--dy, 0), 0) rotate(0deg)
+  perspective(calc(900 * var(--u))) rotateX(6deg) translateY(calc(-12 * var(--u))) scale(1.05);
   box-shadow:
-  0 2px 3px rgba(61, 43, 31, 0.24),
-  0 34px 50px -12px rgba(61, 43, 31, 0.4),
-  inset 0 -30px 40px -30px rgba(61, 43, 31, 0.35);
+  0 calc(2 * var(--u)) calc(3 * var(--u)) rgba(61, 43, 31, 0.24),
+  0 calc(34 * var(--u)) calc(50 * var(--u)) calc(-12 * var(--u)) rgba(61, 43, 31, 0.4),
+  inset 0 calc(-30 * var(--u)) calc(40 * var(--u)) calc(-30 * var(--u)) rgba(61, 43, 31, 0.35);
   z-index: 20;
 }
 
 .sticky:hover::after,
 .sticky:focus-visible::after {
-  width: 46px;
-  height: 46px;
+  width: calc(46 * var(--u));
+  height: calc(46 * var(--u));
 }
 
 /* Mid-drag: follow the pointer with no easing, keep a little of the tilt, and
@@ -795,11 +795,11 @@ a {
 .sticky[data-dragging] {
   transition: none;
   cursor: grabbing;
-  transform: translate3d(var(--dx, 0px), var(--dy, 0px), 0)
+  transform: translate3d(var(--dx, 0), var(--dy, 0), 0)
   rotate(calc(var(--tilt, 0deg) * 0.4)) scale(1.07);
   box-shadow:
-  0 3px 5px rgba(61, 43, 31, 0.2),
-  0 44px 60px -14px rgba(61, 43, 31, 0.45);
+  0 calc(3 * var(--u)) calc(5 * var(--u)) rgba(61, 43, 31, 0.2),
+  0 calc(44 * var(--u)) calc(60 * var(--u)) calc(-14 * var(--u)) rgba(61, 43, 31, 0.45);
 }
 
 /* The answer itself, in handwriting, centred on the note. */
@@ -830,8 +830,8 @@ a {
    cover. The button itself is just the frame they sit in. */
 
 .folder {
-  flex: 1 1 240px;
-  min-height: 340px;
+  flex: 1 1 calc(240 * var(--u));
+  min-height: calc(340 * var(--u));
   position: relative;
   cursor: pointer;
   text-align: left;
@@ -842,7 +842,7 @@ a {
 }
 
 .folder:hover {
-  transform: perspective(1200px) rotateX(5deg) translateY(-14px);
+  transform: perspective(calc(1200 * var(--u))) rotateX(5deg) translateY(calc(-14 * var(--u)));
 }
 
 /* The index tab, sitting proud of the folder's top edge. Each folder's tab is
@@ -892,8 +892,8 @@ a {
 .acc-item {
   background: var(--cream);
   /* A real edge, not a hairline — part of giving the page some weight. */
-  border: 2px solid var(--driftwood-15);
-  border-radius: 6px 24px 6px 6px;
+  border: calc(2 * var(--u)) solid var(--driftwood-15);
+  border-radius: calc(6 * var(--u)) calc(24 * var(--u)) calc(6 * var(--u)) calc(6 * var(--u));
   overflow: hidden;
   transition: border-color 0.3s var(--ease), box-shadow 0.3s var(--ease);
   /* Rows alternate which side they lean toward; see .is-right below. */
@@ -902,14 +902,14 @@ a {
 
 .acc-item:hover {
   border-color: var(--coral);
-  transform: translateY(-3px);
-  box-shadow: 0 18px 34px -14px rgba(61, 43, 31, 0.35);
+  transform: translateY(calc(-3 * var(--u)));
+  box-shadow: 0 calc(18 * var(--u)) calc(34 * var(--u)) calc(-14 * var(--u)) rgba(61, 43, 31, 0.35);
 }
 
 /* Every other row flips its alignment, so the column zig-zags down the page. */
 
 .acc-item.is-right {
-  border-radius: 24px 6px 6px 6px;
+  border-radius: calc(24 * var(--u)) calc(6 * var(--u)) calc(6 * var(--u)) calc(6 * var(--u));
 }
 
 .acc-item.is-right .acc-trigger {
@@ -944,7 +944,7 @@ a {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: calc(2 * var(--u));
 }
 
 .acc-role {
@@ -975,8 +975,8 @@ a {
 }
 
 .avatar {
-  width: 64px;
-  height: 64px;
+  width: calc(64 * var(--u));
+  height: calc(64 * var(--u));
   flex: none;
   display: grid;
   place-items: center;
@@ -992,7 +992,7 @@ a {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  padding: 8px;
+  padding: calc(8 * var(--u));
 }
 
 .acc-chevron {
@@ -1025,7 +1025,7 @@ a {
   grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
   gap: var(--s4);
   padding: 0 var(--s3) var(--s4);
-  border-top: 1px solid var(--driftwood-15);
+  border-top: calc(1 * var(--u)) solid var(--driftwood-15);
   padding-top: var(--s3);
 }
 
@@ -1044,7 +1044,7 @@ a {
 
 .bullets li {
   position: relative;
-  padding-left: 22px;
+  padding-left: calc(22 * var(--u));
   color: var(--driftwood-70);
 }
 
@@ -1052,9 +1052,9 @@ a {
   content: "";
   position: absolute;
   left: 0;
-  top: 11px;
-  width: 8px;
-  height: 8px;
+  top: calc(11 * var(--u));
+  width: calc(8 * var(--u));
+  height: calc(8 * var(--u));
   background: var(--coral);
   border-radius: 60% 40% 50% 50% / 50% 55% 45% 50%;
 }
@@ -1068,7 +1068,7 @@ a {
 }
 
 .acc-aside {
-  border-left: 1px solid var(--driftwood-15);
+  border-left: calc(1 * var(--u)) solid var(--driftwood-15);
   padding-left: var(--s3);
   align-self: start;
 }
@@ -1076,7 +1076,7 @@ a {
 .aside-block + .aside-block {
   margin-top: var(--s3);
   padding-top: var(--s3);
-  border-top: 1px solid var(--driftwood-15);
+  border-top: calc(1 * var(--u)) solid var(--driftwood-15);
 }
 
 .aside-label {
@@ -1099,8 +1099,8 @@ a {
   color: var(--deep);
   font-weight: 500;
   background: var(--shallow);
-  border-radius: 999px;
-  padding: 4px 14px;
+  border-radius: calc(999 * var(--u));
+  padding: calc(4 * var(--u)) calc(14 * var(--u));
   white-space: nowrap;
 }
 
@@ -1108,8 +1108,8 @@ a {
   font-size: var(--reg);
   font-weight: 600;
   letter-spacing: 0.06em;
-  padding: 8px 16px;
-  border-radius: 999px;
+  padding: calc(8 * var(--u)) calc(16 * var(--u));
+  border-radius: calc(999 * var(--u));
   cursor: pointer;
   color: var(--cream);
   background: var(--ocean);
@@ -1123,7 +1123,7 @@ a {
 .progression {
   list-style: none;
   margin: 0;
-  padding: 0 0 0 22px;
+  padding: 0 0 0 calc(22 * var(--u));
   position: relative;
   display: grid;
   gap: var(--s2);
@@ -1132,10 +1132,10 @@ a {
 .progression::before {
   content: "";
   position: absolute;
-  left: 4px;
-  top: 10px;
-  bottom: 10px;
-  width: 2px;
+  left: calc(4 * var(--u));
+  top: calc(10 * var(--u));
+  bottom: calc(10 * var(--u));
+  width: calc(2 * var(--u));
   background: var(--ocean);
 }
 
@@ -1146,13 +1146,13 @@ a {
 .progression li::before {
   content: "";
   position: absolute;
-  left: -22px;
-  top: 9px;
-  width: 10px;
-  height: 10px;
+  left: calc(-22 * var(--u));
+  top: calc(9 * var(--u));
+  width: calc(10 * var(--u));
+  height: calc(10 * var(--u));
   border-radius: 50%;
   background: var(--sand);
-  border: 2px solid var(--driftwood-15);
+  border: calc(2 * var(--u)) solid var(--driftwood-15);
 }
 
 .progression li.is-current::before {
@@ -1195,7 +1195,7 @@ a {
   color: var(--driftwood);
   /* A coral rule under each block heading, so the page has punctuation. */
   padding-bottom: var(--s2);
-  border-bottom: 4px solid var(--coral);
+  border-bottom: calc(4 * var(--u)) solid var(--coral);
 }
 
 .content-text {
@@ -1234,20 +1234,20 @@ a {
 }
 
 .content-gallery[data-count='4'] {
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(calc(260 * var(--u)), 1fr));
 }
 
 .content-shot {
   margin: 0;
   overflow: hidden;
-  border-radius: 20px;
+  border-radius: calc(20 * var(--u));
   background: var(--shell);
-  box-shadow: 0 10px 30px rgba(61, 43, 31, 0.08);
+  box-shadow: 0 calc(10 * var(--u)) calc(30 * var(--u)) rgba(61, 43, 31, 0.08);
   transition: transform 0.4s var(--ease);
 }
 
 .content-shot:hover {
-  transform: translateY(-6px);
+  transform: translateY(calc(-6 * var(--u)));
 }
 
 .content-shot img {
@@ -1262,10 +1262,10 @@ a {
 .reel,
 .video-reel {
   position: relative;
-  border-radius: 28px;
+  border-radius: calc(28 * var(--u));
   overflow: hidden;
   background: var(--shell);
-  box-shadow: 0 16px 40px rgba(61, 43, 31, 0.1);
+  box-shadow: 0 calc(16 * var(--u)) calc(40 * var(--u)) rgba(61, 43, 31, 0.1);
 }
 
 .reel {
@@ -1302,8 +1302,8 @@ a {
 }
 
 .reel-play .ring {
-  width: 76px;
-  height: 76px;
+  width: calc(76 * var(--u));
+  height: calc(76 * var(--u));
   border-radius: 50%;
   background: var(--cream);
   display: grid;
@@ -1326,8 +1326,8 @@ a {
 }
 
 .connect-btn {
-  width: 60px;
-  height: 60px;
+  width: calc(60 * var(--u));
+  height: calc(60 * var(--u));
   border-radius: 54% 46% 50% 50% / 48% 52% 48% 52%;
   background: var(--sunshine);
   color: var(--deep);
@@ -1340,11 +1340,11 @@ a {
 .connect-btn:hover {
   background: var(--coral);
   color: var(--cream);
-  transform: translateY(-5px);
+  transform: translateY(calc(-5 * var(--u)));
 }
 
 .footer {
-  border-top: 1px solid var(--driftwood-08);
+  border-top: calc(1 * var(--u)) solid var(--driftwood-08);
   padding: var(--s4) 0 var(--s5);
   margin-top: var(--s6);
 }
@@ -1375,8 +1375,8 @@ a {
   text-transform: uppercase;
   color: var(--driftwood-70);
   background: var(--shell);
-  border-radius: 999px;
-  padding: 10px 18px;
+  border-radius: calc(999 * var(--u));
+  padding: calc(10 * var(--u)) calc(18 * var(--u));
   cursor: pointer;
   transition: background-color 0.25s var(--ease);
 }
@@ -1443,21 +1443,21 @@ a {
 
 .fish-body {
   position: absolute;
-  left: -19px;
-  top: -12px;
-  width: 38px;
-  height: 24px;
+  left: calc(-19 * var(--u));
+  top: calc(-12 * var(--u));
+  width: calc(38 * var(--u));
+  height: calc(24 * var(--u));
   transform: rotate(var(--fish-angle, 30deg)) scaleX(var(--fish-flip, 1));
   transform-origin: 50% 50%;
 }
 
 .fish-tail {
-  transform-origin: 27px 12px;
+  transform-origin: calc(27 * var(--u)) calc(12 * var(--u));
   animation: fish-swim 0.62s ease-in-out infinite;
 }
 
 .fish-fin {
-  transform-origin: 18px 14px;
+  transform-origin: calc(18 * var(--u)) calc(14 * var(--u));
   animation: fish-swim 0.62s ease-in-out infinite reverse;
 }
 
@@ -1487,7 +1487,7 @@ body.fish-cursor-on textarea {
 
   .acc-aside {
     border-left: none;
-    border-top: 1px solid var(--driftwood-15);
+    border-top: calc(1 * var(--u)) solid var(--driftwood-15);
     padding-left: 0;
     padding-top: var(--s3);
   }
@@ -1545,12 +1545,12 @@ body.fish-cursor-on textarea {
     min-height: 0;
     gap: var(--s3);
     padding: var(--s4) var(--s3);
-    border-width: 10px;
+    border-width: calc(10 * var(--u));
   }
 
   .sticky {
     width: 100%;
-    max-width: 420px;
+    max-width: calc(420 * var(--u));
     /* Straighten the notes and stop them overlapping: at this width a tilted,
     overlapping stack reads as broken rather than pinned. */
     transform: none;
@@ -1577,12 +1577,12 @@ body.fish-cursor-on textarea {
 
   .nav-drawer.is-open {
     display: flex;
-    max-height: calc(100vh - 72px);
+    max-height: calc(100vh - calc(72 * var(--u)));
     overflow-y: auto;
   }
 
   .page {
-    padding-top: 96px;
+    padding-top: calc(96 * var(--u));
     min-height: 100svh;
   }
 
@@ -1590,7 +1590,7 @@ body.fish-cursor-on textarea {
 
   .acc-item.is-right,
   .acc-item {
-    border-radius: 6px 20px 6px 6px;
+    border-radius: calc(6 * var(--u)) calc(20 * var(--u)) calc(6 * var(--u)) calc(6 * var(--u));
   }
 
   .acc-item.is-right .acc-trigger {
@@ -1608,8 +1608,8 @@ body.fish-cursor-on textarea {
   }
 
   .avatar {
-    width: 48px;
-    height: 48px;
+    width: calc(48 * var(--u));
+    height: calc(48 * var(--u));
   }
 
   .acc-badge {
@@ -1642,12 +1642,12 @@ body.fish-cursor-on textarea {
 
   .sticky {
     aspect-ratio: auto;
-    min-height: 200px;
+    min-height: calc(200 * var(--u));
   }
 
   .folder {
     flex: 1 1 100%;
-    min-height: 240px;
+    min-height: calc(240 * var(--u));
   }
 
   .footer-inner {
@@ -1665,7 +1665,7 @@ body.fish-cursor-on textarea {
   /* A real horizontal gap, because the tilt already overhangs by ~22px. With
   no gap (or a negative margin) neighbours covered each other's titles. The
   messiness comes from the tilt and the vertical offsets, not from crowding. */
-  gap: var(--s3) 18px;
+  gap: var(--s3) calc(18 * var(--u));
   justify-content: flex-start;
   align-items: flex-start;
   align-content: flex-start;
@@ -1687,41 +1687,41 @@ body.fish-cursor-on textarea {
   position: relative;
   /* Centred under the notes, which is what puts it "below and between" them. */
   margin: var(--s2) auto 0;
-  width: min(100%, 248px);
-  padding: 12px 12px 54px;
+  width: min(100%, calc(248 * var(--u)));
+  padding: calc(12 * var(--u)) calc(12 * var(--u)) calc(54 * var(--u));
   background: linear-gradient(170deg, #ffffff 0%, #fdfaf2 68%, #f1e9d8 100%);
-  transform: translate3d(var(--dx, 0px), var(--dy, 0px), 0) rotate(var(--tilt, 0deg));
+  transform: translate3d(var(--dx, 0), var(--dy, 0), 0) rotate(var(--tilt, 0deg));
   transform-origin: 50% 0;
   transition: transform 0.4s var(--ease), box-shadow 0.4s var(--ease);
   box-shadow:
-  0 2px 3px rgba(61, 43, 31, 0.3),
-  0 22px 34px -12px rgba(40, 18, 2, 0.55);
+  0 calc(2 * var(--u)) calc(3 * var(--u)) rgba(61, 43, 31, 0.3),
+  0 calc(22 * var(--u)) calc(34 * var(--u)) calc(-12 * var(--u)) rgba(40, 18, 2, 0.55);
 }
 
 .feature:hover {
-  transform: translate3d(var(--dx, 0px), var(--dy, 0px), 0) rotate(0deg)
-  perspective(900px) rotateX(6deg) translateY(-10px) scale(1.02);
+  transform: translate3d(var(--dx, 0), var(--dy, 0), 0) rotate(0deg)
+  perspective(calc(900 * var(--u))) rotateX(6deg) translateY(calc(-10 * var(--u))) scale(1.02);
   box-shadow:
-  0 3px 4px rgba(61, 43, 31, 0.32),
-  0 40px 54px -14px rgba(40, 18, 2, 0.6);
+  0 calc(3 * var(--u)) calc(4 * var(--u)) rgba(61, 43, 31, 0.32),
+  0 calc(40 * var(--u)) calc(54 * var(--u)) calc(-14 * var(--u)) rgba(40, 18, 2, 0.6);
 }
 
 /* The pin that holds the print up. */
 
 .feature-pin {
   position: absolute;
-  top: -11px;
+  top: calc(-11 * var(--u));
   left: 50%;
-  width: 24px;
-  height: 24px;
-  margin-left: -12px;
+  width: calc(24 * var(--u));
+  height: calc(24 * var(--u));
+  margin-left: calc(-12 * var(--u));
   border-radius: 50%;
   z-index: 3;
   background: radial-gradient(circle at 34% 30%, #b9f0ff 0%, var(--ocean) 46%, #013a49 100%);
   box-shadow:
-  0 3px 4px rgba(40, 18, 2, 0.55),
-  inset -1px -2px 3px rgba(0, 0, 0, 0.3),
-  inset 1px 1px 2px rgba(255, 255, 255, 0.55);
+  0 calc(3 * var(--u)) calc(4 * var(--u)) rgba(40, 18, 2, 0.55),
+  inset calc(-1 * var(--u)) calc(-2 * var(--u)) calc(3 * var(--u)) rgba(0, 0, 0, 0.3),
+  inset calc(1 * var(--u)) calc(1 * var(--u)) calc(2 * var(--u)) rgba(255, 255, 255, 0.55);
   pointer-events: none;
 }
 
@@ -1733,7 +1733,7 @@ body.fish-cursor-on textarea {
   overflow: hidden;
   background: var(--shell);
   /* The slight inner shadow of film sitting below the paper surface. */
-  box-shadow: inset 0 1px 4px rgba(61, 43, 31, 0.35);
+  box-shadow: inset 0 calc(1 * var(--u)) calc(4 * var(--u)) rgba(61, 43, 31, 0.35);
 }
 
 .feature-frame img {
@@ -1746,9 +1746,9 @@ body.fish-cursor-on textarea {
 
 .feature-caption {
   position: absolute;
-  left: 12px;
-  right: 12px;
-  bottom: 12px;
+  left: calc(12 * var(--u));
+  right: calc(12 * var(--u));
+  bottom: calc(12 * var(--u));
   margin: 0;
   font-family: var(--hand);
   font-size: var(--med);
@@ -1773,27 +1773,27 @@ body.fish-cursor-on textarea {
   z-index: 4;
   display: grid;
   justify-items: center;
-  gap: 2px;
-  padding: 6px;
+  gap: calc(2 * var(--u));
+  padding: calc(6 * var(--u));
   cursor: pointer;
-  transform: translate3d(var(--dx, 0px), var(--dy, 0px), 0) rotate(var(--tilt, 0deg));
+  transform: translate3d(var(--dx, 0), var(--dy, 0), 0) rotate(var(--tilt, 0deg));
   transition: transform 0.35s var(--ease);
 }
 
 .board-fish:hover,
 .board-fish:focus-visible {
-  transform: translate3d(var(--dx, 0px), var(--dy, 0px), 0) rotate(0deg) scale(1.18);
+  transform: translate3d(var(--dx, 0), var(--dy, 0), 0) rotate(0deg) scale(1.18);
   z-index: 30;
 }
 
 .fish-shape {
-  width: 56px;
+  width: calc(56 * var(--u));
   height: auto;
-  filter: drop-shadow(0 4px 5px rgba(40, 18, 2, 0.45));
+  filter: drop-shadow(0 calc(4 * var(--u)) calc(5 * var(--u)) rgba(40, 18, 2, 0.45));
 }
 
 .fish-shape-tail {
-  transform-origin: 38px 15px;
+  transform-origin: calc(38 * var(--u)) calc(15 * var(--u));
   animation: fish-swim 0.9s ease-in-out infinite;
 }
 
@@ -1806,8 +1806,8 @@ body.fish-cursor-on textarea {
 
 @keyframes fish-dart {
   0% { transform: translateX(0) rotate(0deg); }
-  30% { transform: translateX(-10px) rotate(-8deg); }
-  70% { transform: translateX(22px) rotate(6deg); }
+  30% { transform: translateX(calc(-10 * var(--u))) rotate(-8deg); }
+  70% { transform: translateX(calc(22 * var(--u))) rotate(6deg); }
   100% { transform: translateX(0) rotate(0deg); }
 }
 
@@ -1822,12 +1822,12 @@ body.fish-cursor-on textarea {
   /* A dark plate behind the text, so it stays readable against the cork
   wherever a fish ends up being dragged. */
   background: rgba(40, 18, 2, 0.42);
-  border-radius: 999px;
-  padding: 1px 9px;
-  text-shadow: 0 1px 2px rgba(40, 18, 2, 0.9);
+  border-radius: calc(999 * var(--u));
+  padding: calc(1 * var(--u)) calc(9 * var(--u));
+  text-shadow: 0 calc(1 * var(--u)) calc(2 * var(--u)) rgba(40, 18, 2, 0.9);
   /* Wrap rather than running wide — "Unreal Engine" on one line pushed the
   fish's box far enough to sit under a note. */
-  max-width: 104px;
+  max-width: calc(104 * var(--u));
   white-space: normal;
   text-align: center;
   line-height: 1.15;
@@ -1847,38 +1847,38 @@ body.fish-cursor-on textarea {
 
 .scrap {
   position: relative;
-  width: min(100%, 360px);
+  width: min(100%, calc(360 * var(--u)));
   /* Deep bottom padding: the torn edge starts eating the box at 96% height,
   so content has to finish well above it. */
-  padding: var(--s4) var(--s3) var(--s5) calc(var(--s3) + 18px);
+  padding: var(--s4) var(--s3) var(--s5) calc(var(--s3) + calc(18 * var(--u)));
   color: var(--driftwood);
   text-align: left;
   /* Ruled lines, plus the red margin rule down the left. */
   background-color: #fdfaf0;
   background-image:
-  linear-gradient(90deg, transparent 0 22px, rgba(217, 4, 43, 0.35) 22px 23px, transparent 23px),
-  repeating-linear-gradient(180deg, transparent 0 30px, rgba(3, 136, 166, 0.28) 30px 31px);
-  background-position: 0 0, 0 12px;
+  linear-gradient(90deg, transparent 0 calc(22 * var(--u)), rgba(217, 4, 43, 0.35) calc(22 * var(--u)) calc(23 * var(--u)), transparent calc(23 * var(--u))),
+  repeating-linear-gradient(180deg, transparent 0 calc(30 * var(--u)), rgba(3, 136, 166, 0.28) calc(30 * var(--u)) calc(31 * var(--u)));
+  background-position: 0 0, 0 calc(12 * var(--u));
   /* A torn bottom edge rather than a clean one. */
   clip-path: polygon(
   0 0, 100% 0, 100% 96%,
   92% 99%, 84% 95%, 75% 99%, 66% 96%, 57% 100%, 48% 96%,
   39% 99%, 30% 95%, 21% 99%, 12% 96%, 4% 99%, 0 96%
   );
-  transform: translate3d(var(--dx, 0px), var(--dy, 0px), 0) rotate(var(--tilt, 0deg));
+  transform: translate3d(var(--dx, 0), var(--dy, 0), 0) rotate(var(--tilt, 0deg));
   transform-origin: 50% 0;
   transition: transform 0.4s var(--ease), box-shadow 0.4s var(--ease);
   box-shadow:
-  0 2px 2px rgba(61, 43, 31, 0.26),
-  0 18px 30px -12px rgba(40, 18, 2, 0.5);
+  0 calc(2 * var(--u)) calc(2 * var(--u)) rgba(61, 43, 31, 0.26),
+  0 calc(18 * var(--u)) calc(30 * var(--u)) calc(-12 * var(--u)) rgba(40, 18, 2, 0.5);
 }
 
 .scrap:hover {
-  transform: translate3d(var(--dx, 0px), var(--dy, 0px), 0) rotate(0deg)
-  perspective(900px) rotateX(6deg) translateY(-8px);
+  transform: translate3d(var(--dx, 0), var(--dy, 0), 0) rotate(0deg)
+  perspective(calc(900 * var(--u))) rotateX(6deg) translateY(calc(-8 * var(--u)));
   box-shadow:
-  0 3px 4px rgba(61, 43, 31, 0.3),
-  0 34px 48px -14px rgba(40, 18, 2, 0.55);
+  0 calc(3 * var(--u)) calc(4 * var(--u)) rgba(61, 43, 31, 0.3),
+  0 calc(34 * var(--u)) calc(48 * var(--u)) calc(-14 * var(--u)) rgba(40, 18, 2, 0.55);
 }
 
 /* A strip of tape across the top, instead of a pin. */
@@ -1925,19 +1925,19 @@ body.fish-cursor-on textarea {
   color: var(--driftwood);
   margin: var(--s3) 0 0;
   padding-top: var(--s2);
-  border-top: 1px dashed rgba(61, 43, 31, 0.3);
+  border-top: calc(1 * var(--u)) dashed rgba(61, 43, 31, 0.3);
 }
 
 /* ── Skill fish ─────────────────────────────────────────────────────────── */
 
 .fish-shape {
-  width: 58px;
+  width: calc(58 * var(--u));
   height: auto;
-  filter: drop-shadow(0 4px 5px rgba(40, 18, 2, 0.4));
+  filter: drop-shadow(0 calc(4 * var(--u)) calc(5 * var(--u)) rgba(40, 18, 2, 0.4));
 }
 
 .fish-shape-tail {
-  transform-origin: 38px 15px;
+  transform-origin: calc(38 * var(--u)) calc(15 * var(--u));
   animation: fish-swim 0.9s ease-in-out infinite;
 }
 
@@ -1946,8 +1946,8 @@ body.fish-cursor-on textarea {
 
 @keyframes fish-dart {
   0% { transform: translateX(0) rotate(0deg); }
-  30% { transform: translateX(-10px) rotate(-8deg); }
-  70% { transform: translateX(22px) rotate(6deg); }
+  30% { transform: translateX(calc(-10 * var(--u))) rotate(-8deg); }
+  70% { transform: translateX(calc(22 * var(--u))) rotate(6deg); }
   100% { transform: translateX(0) rotate(0deg); }
 }
 
@@ -2004,15 +2004,15 @@ body.fish-cursor-on textarea {
 
 .feature {
   position: relative;
-  width: min(100%, 300px);
-  transform: translate3d(var(--dx, 0px), var(--dy, 0px), 0) rotate(var(--tilt, 0deg));
+  width: min(100%, calc(300 * var(--u)));
+  transform: translate3d(var(--dx, 0), var(--dy, 0), 0) rotate(var(--tilt, 0deg));
   transform-origin: 50% 0;
   transition: transform 0.4s var(--ease), box-shadow 0.4s var(--ease);
 }
 
 .feature:hover {
-  transform: translate3d(var(--dx, 0px), var(--dy, 0px), 0) rotate(0deg)
-  perspective(900px) rotateX(6deg) translateY(-10px) scale(1.03);
+  transform: translate3d(var(--dx, 0), var(--dy, 0), 0) rotate(0deg)
+  perspective(calc(900 * var(--u))) rotateX(6deg) translateY(calc(-10 * var(--u))) scale(1.03);
 }
 
 /* A square photo print, white border and all. */
@@ -2021,10 +2021,10 @@ body.fish-cursor-on textarea {
   aspect-ratio: 1;
   overflow: hidden;
   background: var(--cream);
-  border: 10px solid #fffdf8;
+  border: calc(10 * var(--u)) solid #fffdf8;
   box-shadow:
-  0 2px 2px rgba(61, 43, 31, 0.26),
-  0 20px 32px -12px rgba(40, 18, 2, 0.55);
+  0 calc(2 * var(--u)) calc(2 * var(--u)) rgba(61, 43, 31, 0.26),
+  0 calc(20 * var(--u)) calc(32 * var(--u)) calc(-12 * var(--u)) rgba(40, 18, 2, 0.55);
 }
 
 .feature-frame img {
@@ -2039,17 +2039,17 @@ body.fish-cursor-on textarea {
 
 .feature-pin {
   position: absolute;
-  top: -11px;
+  top: calc(-11 * var(--u));
   left: 50%;
-  width: 24px;
-  height: 24px;
-  margin-left: -12px;
+  width: calc(24 * var(--u));
+  height: calc(24 * var(--u));
+  margin-left: calc(-12 * var(--u));
   border-radius: 50%;
   background: radial-gradient(circle at 34% 30%, #b9f0ff 0%, var(--lagoon) 46%, #02616d 100%);
   box-shadow:
-  0 2px 3px rgba(61, 43, 31, 0.5),
-  inset -1px -2px 3px rgba(0, 0, 0, 0.3),
-  inset 1px 1px 2px rgba(255, 255, 255, 0.55);
+  0 calc(2 * var(--u)) calc(3 * var(--u)) rgba(61, 43, 31, 0.5),
+  inset calc(-1 * var(--u)) calc(-2 * var(--u)) calc(3 * var(--u)) rgba(0, 0, 0, 0.3),
+  inset calc(1 * var(--u)) calc(1 * var(--u)) calc(2 * var(--u)) rgba(255, 255, 255, 0.55);
   z-index: 3;
   pointer-events: none;
 }
@@ -2097,9 +2097,9 @@ body.fish-cursor-on textarea {
   top: 0;
   left: 0;
   z-index: 9996;
-  max-width: 260px;
-  padding: 10px 14px;
-  border-radius: 14px;
+  max-width: calc(260 * var(--u));
+  padding: calc(10 * var(--u)) calc(14 * var(--u));
+  border-radius: calc(14 * var(--u));
   background: var(--deep);
   color: var(--cream);
   font-size: var(--reg);
@@ -2107,7 +2107,7 @@ body.fish-cursor-on textarea {
   pointer-events: none;
   opacity: 0;
   transition: opacity 0.18s var(--ease);
-  box-shadow: 0 12px 24px -8px rgba(40, 18, 2, 0.5);
+  box-shadow: 0 calc(12 * var(--u)) calc(24 * var(--u)) calc(-8 * var(--u)) rgba(40, 18, 2, 0.5);
   will-change: transform;
 }
 
@@ -2138,7 +2138,7 @@ body.fish-cursor-on textarea {
 .hanger {
   display: block;
   width: 100%;
-  margin-bottom: -10px;
+  margin-bottom: calc(-10 * var(--u));
   color: var(--driftwood);
 }
 
@@ -2146,17 +2146,17 @@ body.fish-cursor-on textarea {
 
 .board-callout {
   position: absolute;
-  top: 34px;
-  left: 42px;
+  top: calc(34 * var(--u));
+  left: calc(42 * var(--u));
   z-index: 6;
-  padding: 8px 18px;
+  padding: calc(8 * var(--u)) calc(18 * var(--u));
   background: var(--cream);
   color: var(--driftwood);
   font-family: var(--hand);
   font-size: var(--med);
   font-weight: 700;
   transform: rotate(-3deg);
-  box-shadow: 0 6px 12px -4px rgba(40, 18, 2, 0.5);
+  box-shadow: 0 calc(6 * var(--u)) calc(12 * var(--u)) calc(-4 * var(--u)) rgba(40, 18, 2, 0.5);
   pointer-events: none;
 }
 
@@ -2164,9 +2164,9 @@ body.fish-cursor-on textarea {
 
 .board-arrow {
   position: absolute;
-  top: 74px;
-  left: 18px;
-  width: 90px;
+  top: calc(74 * var(--u));
+  left: calc(18 * var(--u));
+  width: calc(90 * var(--u));
   z-index: 6;
   color: var(--coral);
   pointer-events: none;
@@ -2194,7 +2194,7 @@ body.fish-cursor-on textarea {
   left: calc(var(--s5) * -0.5);
   top: 0;
   bottom: 0;
-  width: 2px;
+  width: calc(2 * var(--u));
   background: var(--driftwood-15);
 }
 
@@ -2205,7 +2205,7 @@ body.fish-cursor-on textarea {
    its edge. */
 
 .acc-head {
-  --arrow: 30px;
+  --arrow: calc(30 * var(--u));
   background: var(--driftwood);
   clip-path: polygon(0 0, calc(100% - var(--arrow)) 0, 100% 50%, calc(100% - var(--arrow)) 100%, 0 100%);
   transition: background-color 0.3s var(--ease);
@@ -2217,7 +2217,7 @@ body.fish-cursor-on textarea {
 }
 
 .acc-head .acc-trigger {
-  margin: 2px;
+  margin: calc(2 * var(--u));
   background: var(--cream);
   clip-path: polygon(0 0, calc(100% - var(--arrow)) 0, 100% 50%, calc(100% - var(--arrow)) 100%, 0 100%);
   /* Room for the point, so text never runs into it. */
@@ -2241,14 +2241,14 @@ body.fish-cursor-on textarea {
 .work-split .acc-body {
   border-top: none;
   margin-left: var(--s3);
-  border-left: 2px solid var(--driftwood-15);
+  border-left: calc(2 * var(--u)) solid var(--driftwood-15);
   padding-left: var(--s3);
 }
 
 /* ── Skills as folders, one per category ────────────────────────────────── */
 
 .skills-head {
-  border-bottom: 3px solid var(--driftwood);
+  border-bottom: calc(3 * var(--u)) solid var(--driftwood);
   padding-bottom: var(--s2);
   margin-bottom: var(--s4);
 }
@@ -2270,7 +2270,7 @@ body.fish-cursor-on textarea {
   }
 
   .acc-head {
-    --arrow: 18px;
+    --arrow: calc(18 * var(--u));
   }
 }
 
@@ -2289,14 +2289,14 @@ body.fish-cursor-on textarea {
    column, where the page-level 132px is wider than the column itself. */
 
 .work-split-rule {
-  --big: clamp(40px, 6vw, 88px);
+  --big: clamp(calc(40 * var(--u)), 6vw, calc(88 * var(--u)));
 }
 
 /* The banner's point and the avatar were eating the title's width, pushing
    "Product Management Co-op" onto three lines in a 517px column. */
 
 .work-split .acc-head {
-  --arrow: 22px;
+  --arrow: calc(22 * var(--u));
 }
 
 .work-split .acc-trigger {
@@ -2306,8 +2306,8 @@ body.fish-cursor-on textarea {
 }
 
 .work-split .avatar {
-  width: 46px;
-  height: 46px;
+  width: calc(46 * var(--u));
+  height: calc(46 * var(--u));
 }
 
 /* No room for the kind badge in a narrow column; the group heading above
@@ -2350,13 +2350,13 @@ body.fish-cursor-on textarea {
 
 .reel-pair {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(calc(300 * var(--u)), 1fr));
   gap: var(--s4);
 }
 
 .reel-slot {
   /* Offsets the anchor scroll so the fixed nav doesn't cover the heading. */
-  scroll-margin-top: 96px;
+  scroll-margin-top: calc(96 * var(--u));
 }
 
 .reel-slot-title {
@@ -2365,8 +2365,8 @@ body.fish-cursor-on textarea {
 }
 
 .reel-slot-empty {
-  border: 2px dashed var(--driftwood-15);
-  border-radius: 20px;
+  border: calc(2 * var(--u)) dashed var(--driftwood-15);
+  border-radius: calc(20 * var(--u));
   padding: var(--s4);
   text-align: center;
 }
@@ -2388,8 +2388,8 @@ body.fish-cursor-on textarea {
   display: inline-flex;
   align-items: center;
   gap: var(--s2);
-  padding: 16px 30px;
-  border-radius: 999px;
+  padding: calc(16 * var(--u)) calc(30 * var(--u));
+  border-radius: calc(999 * var(--u));
   cursor: pointer;
   font-weight: 600;
   letter-spacing: 0.08em;
@@ -2401,13 +2401,13 @@ body.fish-cursor-on textarea {
 
 .to-top:hover {
   background: var(--coral);
-  transform: translateY(-4px);
+  transform: translateY(calc(-4 * var(--u)));
 }
 
 /* The experience section is a scroll target for the Resume tab. */
 
 #experience {
-  scroll-margin-top: 96px;
+  scroll-margin-top: calc(96 * var(--u));
 }
 
 /* With ten folders the board's fish labels got longer ("Agile Methodologies",
@@ -2415,13 +2415,13 @@ body.fish-cursor-on textarea {
    the band onto the notes. Wider labels wrap to two, and the band grew to suit. */
 
 .board-fish-label {
-  max-width: 134px;
+  max-width: calc(134 * var(--u));
   overflow-wrap: normal;
 }
 
 .board {
-  padding-top: 144px;
-  padding-bottom: 148px;
+  padding-top: calc(144 * var(--u));
+  padding-bottom: calc(148 * var(--u));
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
@@ -2467,7 +2467,7 @@ body.fish-cursor-on textarea {
 
 .board-wide {
   /* Breaks out of the centred column so the whole board is visible at once. */
-  width: min(1580px, 95vw);
+  width: min(calc(1580 * var(--u)), 95vw);
   margin-inline: auto;
 }
 
@@ -2475,7 +2475,7 @@ body.fish-cursor-on textarea {
   grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.85fr) minmax(0, 0.9fr);
   grid-template-areas: "notes feature paper";
   /* Only three fish now, with short labels, so the bands can be shallow. */
-  padding: 92px var(--s4) 96px;
+  padding: calc(92 * var(--u)) var(--s4) calc(96 * var(--u));
   min-height: 0;
   gap: var(--s3);
 }
@@ -2483,7 +2483,7 @@ body.fish-cursor-on textarea {
 /* Everything shrinks a little so the board fits a laptop screen. */
 
 .board .sticky {
-  width: clamp(150px, 13vw, 178px);
+  width: clamp(calc(150 * var(--u)), 13vw, calc(178 * var(--u)));
   padding: var(--s3) var(--s2) var(--s2);
 }
 
@@ -2492,23 +2492,23 @@ body.fish-cursor-on textarea {
 }
 
 .board-notes {
-  gap: var(--s2) 14px;
+  gap: var(--s2) calc(14 * var(--u));
 }
 
 .board .feature {
-  width: min(100%, 212px);
-  padding: 9px 9px 42px;
+  width: min(100%, calc(212 * var(--u)));
+  padding: calc(9 * var(--u)) calc(9 * var(--u)) calc(42 * var(--u));
 }
 
 .board .feature-caption {
-  left: 9px;
-  right: 9px;
-  bottom: 9px;
+  left: calc(9 * var(--u));
+  right: calc(9 * var(--u));
+  bottom: calc(9 * var(--u));
 }
 
 .board .scrap {
-  width: min(100%, 300px);
-  padding: var(--s3) var(--s2) var(--s4) calc(var(--s2) + 16px);
+  width: min(100%, calc(300 * var(--u)));
+  padding: var(--s3) var(--s2) var(--s4) calc(var(--s2) + calc(16 * var(--u)));
 }
 
 .board-feature {
@@ -2541,12 +2541,12 @@ body.fish-cursor-on textarea {
   color: var(--cat, var(--ocean));
   margin: 0 0 var(--s2);
   padding-bottom: var(--s2);
-  border-bottom: 3px solid var(--cat, var(--ocean));
+  border-bottom: calc(3 * var(--u)) solid var(--cat, var(--ocean));
   line-height: 1.15;
 }
 
 .skill-group-name .fish-shape {
-  width: 34px;
+  width: calc(34 * var(--u));
   flex: none;
   filter: none;
 }
@@ -2561,8 +2561,8 @@ body.fish-cursor-on textarea {
 }
 
 .skill-apps li {
-  padding: 5px 14px;
-  border-radius: 999px;
+  padding: calc(5 * var(--u)) calc(14 * var(--u));
+  border-radius: calc(999 * var(--u));
   background: var(--shell);
   color: var(--driftwood);
   font-weight: 500;
@@ -2571,13 +2571,13 @@ body.fish-cursor-on textarea {
 /* ── Nav icons, larger ──────────────────────────────────────────────────── */
 
 .nav-icon {
-  padding: 8px;
+  padding: calc(8 * var(--u));
   color: var(--ocean);
 }
 
 .nav-icon svg {
-  width: 26px;
-  height: 26px;
+  width: calc(26 * var(--u));
+  height: calc(26 * var(--u));
 }
 
 @media (max-width: 1100px) {
@@ -2610,7 +2610,7 @@ body.fish-cursor-on textarea {
    includes the scrollbar and pushed the board off the right edge. */
 
 .board-wide {
-  width: min(1580px, calc(100% - 2 * var(--gutter)));
+  width: min(calc(1580 * var(--u)), calc(100% - 2 * var(--gutter)));
   margin-inline: auto;
 }
 
@@ -2621,7 +2621,7 @@ body.fish-cursor-on textarea {
 .board-notes {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--s2) 14px;
+  gap: var(--s2) calc(14 * var(--u));
   align-content: start;
   justify-items: center;
 }
@@ -2630,20 +2630,20 @@ body.fish-cursor-on textarea {
    screen rather than needing a scroll. */
 
 .board {
-  padding: 74px var(--s3) 78px;
+  padding: calc(74 * var(--u)) var(--s3) calc(78 * var(--u));
 }
 
 .board .sticky {
   width: 100%;
-  max-width: 168px;
+  max-width: calc(168 * var(--u));
 }
 
 .board .feature {
-  width: min(100%, 196px);
+  width: min(100%, calc(196 * var(--u)));
 }
 
 .board .scrap {
-  width: min(100%, 290px);
+  width: min(100%, calc(290 * var(--u)));
 }
 
 @media (max-width: 860px) {
@@ -2657,7 +2657,7 @@ body.fish-cursor-on textarea {
    be deep enough to hold them — otherwise it rides up over the photo. */
 
 .board .feature {
-  padding-bottom: 58px;
+  padding-bottom: calc(58 * var(--u));
 }
 
 .board .feature-caption {
@@ -2714,10 +2714,10 @@ body.fish-cursor-on textarea {
   background: var(--cat, var(--ocean));
   color: var(--cream);
   border-bottom: none;
-  border-radius: 6px 16px 6px 6px;
-  padding: 12px var(--s3);
+  border-radius: calc(6 * var(--u)) calc(16 * var(--u)) calc(6 * var(--u)) calc(6 * var(--u));
+  padding: calc(12 * var(--u)) var(--s3);
   margin-bottom: var(--s3);
-  box-shadow: 0 10px 18px -10px rgba(61, 43, 31, 0.45);
+  box-shadow: 0 calc(10 * var(--u)) calc(18 * var(--u)) calc(-10 * var(--u)) rgba(61, 43, 31, 0.45);
 }
 
 /* ── Masthead sits higher now the scroll arrow is gone ──────────────────── */
@@ -2725,8 +2725,8 @@ body.fish-cursor-on textarea {
 /* ── Nav brand marks, at full size ──────────────────────────────────────── */
 
 .nav-icon svg {
-  width: 28px;
-  height: 28px;
+  width: calc(28 * var(--u));
+  height: calc(28 * var(--u));
 }
 
 @media (max-width: 1100px) {
@@ -2755,8 +2755,8 @@ body.fish-cursor-on textarea {
    adds a row at the foot. */
 
 .board {
-  padding-top: 64px;
-  padding-bottom: 56px;
+  padding-top: calc(64 * var(--u));
+  padding-bottom: calc(56 * var(--u));
 }
 
 /* ── review round three ──────────────────────────────────────────── */
@@ -2787,29 +2787,29 @@ body.fish-cursor-on textarea {
 
 .sticky {
   box-shadow:
-  0 2px 2px rgba(61, 43, 31, 0.3),
-  0 18px 28px -10px rgba(40, 18, 2, 0.55),
-  inset -10px -22px 30px -26px rgba(104, 76, 12, 0.55);
+  0 calc(2 * var(--u)) calc(2 * var(--u)) rgba(61, 43, 31, 0.3),
+  0 calc(18 * var(--u)) calc(28 * var(--u)) calc(-10 * var(--u)) rgba(40, 18, 2, 0.55),
+  inset calc(-10 * var(--u)) calc(-22 * var(--u)) calc(30 * var(--u)) calc(-26 * var(--u)) rgba(104, 76, 12, 0.55);
 }
 
 /* ── Polaroid, larger ───────────────────────────────────────────────────── */
 
 .board .feature {
-  width: min(100%, 300px);
-  padding: 14px 14px 72px;
+  width: min(100%, calc(300 * var(--u)));
+  padding: calc(14 * var(--u)) calc(14 * var(--u)) calc(72 * var(--u));
 }
 
 .board .feature-caption {
-  left: 14px;
-  right: 14px;
-  bottom: 14px;
+  left: calc(14 * var(--u));
+  right: calc(14 * var(--u));
+  bottom: calc(14 * var(--u));
 }
 
 .board .feature-pin {
-  top: -13px;
-  width: 28px;
-  height: 28px;
-  margin-left: -14px;
+  top: calc(-13 * var(--u));
+  width: calc(28 * var(--u));
+  height: calc(28 * var(--u));
+  margin-left: calc(-14 * var(--u));
 }
 
 /* ── v3.6 ───────────────────────────────────────────────────────────────── */
@@ -2822,21 +2822,21 @@ body.fish-cursor-on textarea {
 .sticky {
   background: var(--sticky);
   box-shadow:
-  0 2px 2px rgba(61, 43, 31, 0.3),
-  0 18px 28px -10px rgba(40, 18, 2, 0.55);
+  0 calc(2 * var(--u)) calc(2 * var(--u)) rgba(61, 43, 31, 0.3),
+  0 calc(18 * var(--u)) calc(28 * var(--u)) calc(-10 * var(--u)) rgba(40, 18, 2, 0.55);
 }
 
 .sticky:hover,
 .sticky:focus-visible {
   box-shadow:
-  0 3px 4px rgba(61, 43, 31, 0.3),
-  0 40px 56px -14px rgba(40, 18, 2, 0.6);
+  0 calc(3 * var(--u)) calc(4 * var(--u)) rgba(61, 43, 31, 0.3),
+  0 calc(40 * var(--u)) calc(56 * var(--u)) calc(-14 * var(--u)) rgba(40, 18, 2, 0.6);
 }
 
 .sticky[data-dragging] {
   box-shadow:
-  0 3px 5px rgba(61, 43, 31, 0.2),
-  0 44px 60px -14px rgba(61, 43, 31, 0.45);
+  0 calc(3 * var(--u)) calc(5 * var(--u)) rgba(61, 43, 31, 0.2),
+  0 calc(44 * var(--u)) calc(60 * var(--u)) calc(-14 * var(--u)) rgba(61, 43, 31, 0.45);
 }
 
 /* The corner curl keeps only its fold line, with no shading across the face. */
@@ -2866,7 +2866,7 @@ body.fish-cursor-on textarea {
    occupies that edge. */
 
 .board {
-  padding-bottom: 20px;
+  padding-bottom: calc(20 * var(--u));
 }
 
 /* ── the cutout returns, beside the name ─────────────────────────── */
@@ -2895,9 +2895,9 @@ body.fish-cursor-on textarea {
        tighten up rather than the content shrinking. */
 
   .board {
-    padding: 52px var(--s3) 64px;
+    padding: calc(52 * var(--u)) var(--s3) calc(64 * var(--u));
     gap: var(--s3);
-    border-width: 10px;
+    border-width: calc(10 * var(--u));
   }
 
   .board .sticky {
@@ -2908,7 +2908,7 @@ body.fish-cursor-on textarea {
   .board .feature,
   .board .scrap {
     width: 100%;
-    max-width: 320px;
+    max-width: calc(320 * var(--u));
     margin-inline: auto;
   }
 
@@ -2916,10 +2916,10 @@ body.fish-cursor-on textarea {
        once the board stacks, so they step out of the way. */
 
   .board-callout {
-    top: 12px;
-    left: 14px;
+    top: calc(12 * var(--u));
+    left: calc(14 * var(--u));
     font-size: var(--reg);
-    padding: 6px 12px;
+    padding: calc(6 * var(--u)) calc(12 * var(--u));
   }
 
   .board-arrow {
@@ -2946,13 +2946,13 @@ body.fish-cursor-on textarea {
 
 @media (max-width: 1100px) {
   .board-notes {
-    padding-inline: 44px;
+    padding-inline: calc(44 * var(--u));
   }
 }
 
 @media (max-width: 520px) {
   .board-notes {
-    padding-inline: 26px;
+    padding-inline: calc(26 * var(--u));
   }
 }
 
@@ -2999,7 +2999,7 @@ body.fish-cursor-on textarea {
   url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23c)' opacity='0.5'/%3E%3C/svg%3E"),
   radial-gradient(ellipse at 22% 28%, rgba(146, 88, 34, 0.42), transparent 62%),
   radial-gradient(ellipse at 78% 74%, rgba(228, 178, 118, 0.38), transparent 58%);
-  background-size: cover, 220px 220px, auto, auto;
+  background-size: cover, calc(220 * var(--u)) calc(220 * var(--u)), auto, auto;
   background-position: center, 0 0, 0 0, 0 0;
   background-blend-mode: normal, multiply, normal, normal;
 }
@@ -3037,8 +3037,8 @@ body.fish-cursor-on textarea {
 
 .star {
   position: absolute;
-  width: var(--star-size, 14px);
-  height: var(--star-size, 14px);
+  width: var(--star-size, calc(14 * var(--u)));
+  height: var(--star-size, calc(14 * var(--u)));
   /* Two animations on one element: a slow vertical drift, and a twinkle that
   runs on its own shorter cycle, so no two stars stay in step. */
   animation:
@@ -3056,7 +3056,7 @@ body.fish-cursor-on textarea {
 
 @keyframes star-drift {
   0%, 100% { transform: translate3d(0, 0, 0); }
-  50% { transform: translate3d(6px, -16px, 0); }
+  50% { transform: translate3d(calc(6 * var(--u)), calc(-16 * var(--u)), 0); }
 }
 
 @keyframes star-twinkle {
@@ -3088,8 +3088,8 @@ body.fish-cursor-on textarea {
 
 .star {
   position: absolute;
-  width: var(--star-size, 14px);
-  height: var(--star-size, 14px);
+  width: var(--star-size, calc(14 * var(--u)));
+  height: var(--star-size, calc(14 * var(--u)));
   /* Two animations on one element: a long vertical drift and a shorter
   twinkle, with different periods so they never fall into lockstep. */
   animation:
@@ -3107,7 +3107,7 @@ body.fish-cursor-on textarea {
 
 @keyframes star-drift {
   0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
-  50% { transform: translate3d(6px, -16px, 0) rotate(22deg); }
+  50% { transform: translate3d(calc(6 * var(--u)), calc(-16 * var(--u)), 0) rotate(22deg); }
 }
 
 @keyframes star-twinkle {
@@ -3167,14 +3167,14 @@ body.fish-cursor-on textarea {
 
 @keyframes star-drift {
   0%, 100% { transform: rotate(var(--star-spin, 0deg)) translate3d(0, 0, 0); }
-  50% { transform: rotate(calc(var(--star-spin, 0deg) + 14deg)) translate3d(5px, -18px, 0); }
+  50% { transform: rotate(calc(var(--star-spin, 0deg) + 14deg)) translate3d(calc(5 * var(--u)), calc(-18 * var(--u)), 0); }
 }
 
 /* Each piece casts a small shadow, as cut paper lying on a surface does. */
 
 .star svg,
 .star-dot {
-  filter: drop-shadow(0 2px 2px rgba(61, 43, 31, 0.22));
+  filter: drop-shadow(0 calc(2 * var(--u)) calc(2 * var(--u)) rgba(61, 43, 31, 0.22));
 }
 
 /* ── backdrop rebuilt from the sketch, with parallax ─────────────── */
@@ -3188,7 +3188,7 @@ body.fish-cursor-on textarea {
   top: 0;
   left: 0;
   right: 0;
-  height: calc(100% + 900px);
+  height: calc(100% + calc(900 * var(--u)));
   will-change: transform;
 }
 
@@ -3230,7 +3230,7 @@ body.fish-cursor-on textarea {
 /* A plain ruled list, as in the reference — the titles do the work. */
 
 .case-list li + li .case-link {
-  border-top: 1px solid var(--driftwood-15);
+  border-top: calc(1 * var(--u)) solid var(--driftwood-15);
 }
 
 .case-link {
@@ -3251,11 +3251,11 @@ body.fish-cursor-on textarea {
 }
 
 .case-thumb {
-  width: 84px;
-  height: 64px;
+  width: calc(84 * var(--u));
+  height: calc(64 * var(--u));
   flex: none;
   overflow: hidden;
-  border-radius: 4px;
+  border-radius: calc(4 * var(--u));
   background: var(--shell);
 }
 
@@ -3270,7 +3270,7 @@ body.fish-cursor-on textarea {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: calc(2 * var(--u));
 }
 
 .case-link-title {
@@ -3347,7 +3347,7 @@ body.fish-cursor-on textarea {
   color: var(--driftwood);
   margin: 0 0 var(--s3);
   padding-bottom: var(--s2);
-  border-bottom: 3px solid var(--coral);
+  border-bottom: calc(3 * var(--u)) solid var(--coral);
 }
 
 /* Imagery runs wider than the text column, which is what gives the page its
@@ -3365,8 +3365,8 @@ body.fish-cursor-on textarea {
   }
 
   .case-thumb {
-    width: 64px;
-    height: 48px;
+    width: calc(64 * var(--u));
+    height: calc(48 * var(--u));
   }
 }
 
@@ -3375,8 +3375,8 @@ body.fish-cursor-on textarea {
    plus glyph size adding up. */
 
 .nav-icon {
-  min-width: 44px;
-  min-height: 44px;
+  min-width: calc(44 * var(--u));
+  min-height: calc(44 * var(--u));
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -3387,7 +3387,7 @@ body.fish-cursor-on textarea {
    re-scoped for this one block. */
 
 .case-head {
-  --big: clamp(32px, 4.6vw, 64px);
+  --big: clamp(calc(32 * var(--u)), 4.6vw, calc(64 * var(--u)));
 }
 
 .case-head .t-big {
@@ -3401,7 +3401,7 @@ body.fish-cursor-on textarea {
    improved. A pixel cap lets the smaller type actually use the room. */
 
 .case-head {
-  max-width: min(100%, 940px);
+  max-width: min(100%, calc(940 * var(--u)));
 }
 
 /* ── the masthead is one graphic ─────────────────────────────────── */
@@ -3431,8 +3431,8 @@ body.fish-cursor-on textarea {
   align-items: center;
   gap: var(--s2);
   margin-top: var(--s3);
-  padding: 13px 24px;
-  border-radius: 999px;
+  padding: calc(13 * var(--u)) calc(24 * var(--u));
+  border-radius: calc(999 * var(--u));
   text-decoration: none;
   font-weight: 600;
   letter-spacing: 0.04em;
@@ -3443,14 +3443,14 @@ body.fish-cursor-on textarea {
 
 .case-visit:hover {
   background: var(--coral);
-  transform: translateY(-3px);
+  transform: translateY(calc(-3 * var(--u)));
 }
 
 /* The reel sits at the same width as the stills, which is wider than the
    text column — that contrast is what gives the page its editorial rhythm. */
 
 .case-video {
-  width: min(1180px, calc(100% - 2 * var(--gutter)));
+  width: min(calc(1180 * var(--u)), calc(100% - 2 * var(--gutter)));
   margin: var(--s4) auto 0;
 }
 
@@ -3466,7 +3466,7 @@ body.fish-cursor-on textarea {
   place-items: center;
   /* Tall enough to feel like an opening shot, short enough that the board
   below still signals there's more to scroll to. */
-  min-height: clamp(460px, 76vh, 820px);
+  min-height: clamp(calc(460 * var(--u)), 76vh, calc(820 * var(--u)));
   padding: var(--s6) 0 var(--s5);
   overflow: hidden;
 }
@@ -3518,20 +3518,20 @@ body.fish-cursor-on textarea {
 
 .hero.is-lit .hero-role {
   color: var(--cream);
-  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.7), 0 1px 3px rgba(0, 0, 0, 0.6);
+  text-shadow: 0 calc(2 * var(--u)) calc(12 * var(--u)) rgba(0, 0, 0, 0.7), 0 calc(1 * var(--u)) calc(3 * var(--u)) rgba(0, 0, 0, 0.6);
 }
 
 /* ── The headshot in the top bar ────────────────────────────────────────── */
 
 .nav-avatar {
-  width: 36px;
-  height: 36px;
+  width: calc(36 * var(--u));
+  height: calc(36 * var(--u));
   flex: none;
   border-radius: 50%;
   object-fit: cover;
   /* A thin ring in the brand blue, which is also this photo's own backdrop,
   so the circle reads as deliberate rather than cropped. */
-  box-shadow: 0 0 0 2px var(--bg-blue), 0 2px 6px rgba(61, 43, 31, 0.25);
+  box-shadow: 0 0 0 calc(2 * var(--u)) var(--bg-blue), 0 calc(2 * var(--u)) calc(6 * var(--u)) rgba(61, 43, 31, 0.25);
 }
 
 /* ── Background: a dropped image covers the painted SVG ─────────────────── */
@@ -3544,12 +3544,12 @@ body.fish-cursor-on textarea {
 
 @media (max-width: 860px) {
   .hero {
-    min-height: clamp(380px, 62vh, 560px);
+    min-height: clamp(calc(380 * var(--u)), 62vh, calc(560 * var(--u)));
   }
 
   .nav-avatar {
-    width: 32px;
-    height: 32px;
+    width: calc(32 * var(--u));
+    height: calc(32 * var(--u));
   }
 }
 
@@ -3569,9 +3569,9 @@ body.fish-cursor-on textarea {
   /* Nearly the full viewport, like the reference — tall enough to be an
   opening shot, short enough that the board below peeks in and signals
   there's more. */
-  min-height: min(88vh, 860px);
+  min-height: min(88vh, calc(860 * var(--u)));
   /* Clears the fixed nav, which now floats transparently on top. */
-  padding: calc(72px + var(--s5)) 0 var(--s6);
+  padding: calc(calc(72 * var(--u)) + var(--s5)) 0 var(--s6);
 }
 
 /* ── The nav floats over the hero, then returns to solid ────────────────── */
@@ -3589,11 +3589,11 @@ body.hero-at-top .nav-mark,
 body.hero-at-top .nav-link,
 body.hero-at-top .nav-icon {
   color: var(--cream);
-  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.55);
+  text-shadow: 0 calc(1 * var(--u)) calc(8 * var(--u)) rgba(0, 0, 0, 0.55);
 }
 
 body.hero-at-top .nav-icon svg {
-  filter: drop-shadow(0 1px 6px rgba(0, 0, 0, 0.6));
+  filter: drop-shadow(0 calc(1 * var(--u)) calc(6 * var(--u)) rgba(0, 0, 0, 0.6));
 }
 
 body.hero-at-top .nav-link.is-active {
@@ -3601,7 +3601,7 @@ body.hero-at-top .nav-link.is-active {
 }
 
 body.hero-at-top .nav-avatar {
-  box-shadow: 0 0 0 2px rgba(255, 253, 248, 0.9), 0 2px 10px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 0 0 calc(2 * var(--u)) rgba(255, 253, 248, 0.9), 0 calc(2 * var(--u)) calc(10 * var(--u)) rgba(0, 0, 0, 0.45);
 }
 
 /* The bar fades between the two states rather than snapping. */
@@ -3620,8 +3620,8 @@ body.hero-at-top .nav-avatar {
 
 @media (max-width: 860px) {
   .hero.is-lit {
-    min-height: min(76vh, 620px);
-    padding: calc(72px + var(--s4)) 0 var(--s5);
+    min-height: min(76vh, calc(620 * var(--u)));
+    padding: calc(calc(72 * var(--u)) + var(--s4)) 0 var(--s5);
   }
 }
 
@@ -3631,7 +3631,7 @@ body.hero-at-top .nav-avatar {
 
 @supports not selector(:has(*)) {
   .hero.is-lit {
-    margin-top: -96px;
+    margin-top: calc(-96 * var(--u));
   }
 }
 
@@ -3668,7 +3668,7 @@ body {
   position: relative;
   display: grid;
   /* Name on the left, photo on the right, as on the section headers. */
-  grid-template-columns: minmax(0, 1fr) clamp(190px, 26vw, 330px);
+  grid-template-columns: minmax(0, 1fr) clamp(calc(190 * var(--u)), 26vw, calc(330 * var(--u)));
   align-items: center;
   gap: clamp(var(--s3), 4vw, var(--s5));
   text-align: left;
@@ -3677,7 +3677,7 @@ body {
 .hero-name {
   /* The wordmark is live text now, not a picture: it scales to any screen,
   is selectable, and carries the heading for search engines by itself. */
-  font-size: clamp(56px, 11vw, 150px);
+  font-size: clamp(calc(56 * var(--u)), 11vw, calc(150 * var(--u)));
   font-weight: 800;
   letter-spacing: 0.04em;
   line-height: 0.9;
@@ -3718,7 +3718,7 @@ body {
 
 .hero-blurb {
   position: absolute;
-  top: -8px;
+  top: calc(-8 * var(--u));
   right: 0;
   max-width: 19ch;
   margin: 0;
@@ -3737,13 +3737,13 @@ body {
 
 .hero.is-lit .hero-name {
   color: var(--cream);
-  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.55), 0 1px 4px rgba(0, 0, 0, 0.5);
+  text-shadow: 0 calc(2 * var(--u)) calc(14 * var(--u)) rgba(0, 0, 0, 0.55), 0 calc(1 * var(--u)) calc(4 * var(--u)) rgba(0, 0, 0, 0.5);
 }
 
 .hero.is-lit .hero-role,
 .hero.is-lit .hero-blurb {
   color: var(--cream);
-  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.7);
+  text-shadow: 0 calc(2 * var(--u)) calc(12 * var(--u)) rgba(0, 0, 0, 0.7);
 }
 
 @media (max-width: 860px) {
@@ -3768,7 +3768,7 @@ body {
 
   .hero-blob {
     order: 1;
-    width: min(56vw, 240px);
+    width: min(56vw, calc(240 * var(--u)));
   }
 
   .hero-blurb {
@@ -3841,11 +3841,11 @@ body {
    beside the text without the reading line getting long. */
 
 .case-shell {
-  max-width: 1120px;
+  max-width: calc(1120 * var(--u));
 }
 
 .case-page {
-  padding-top: 112px;
+  padding-top: calc(112 * var(--u));
 }
 
 /* ── Masthead ───────────────────────────────────────────────────────────── */
@@ -3871,8 +3871,8 @@ body {
 /* Sentence case and a tight measure, as on an article rather than a poster. */
 
 .case-title {
-  max-width: 740px;
-  font-size: clamp(34px, 4.4vw, 60px);
+  max-width: calc(740 * var(--u));
+  font-size: clamp(calc(34 * var(--u)), 4.4vw, calc(60 * var(--u)));
   font-weight: 800;
   line-height: 1.04;
   letter-spacing: 0;
@@ -3906,7 +3906,7 @@ body {
 }
 
 .case-standfirst {
-  max-width: 620px;
+  max-width: calc(620 * var(--u));
   margin: var(--s3) 0 0;
   font-size: var(--med);
   line-height: 1.45;
@@ -3916,7 +3916,7 @@ body {
 .case-cover {
   margin: var(--s3) 0 var(--s5);
   overflow: hidden;
-  border-radius: 10px;
+  border-radius: calc(10 * var(--u));
   background: var(--shell);
 }
 
@@ -3933,7 +3933,7 @@ body {
   gap: var(--s4);
   padding: var(--s5) 0;
   align-items: start;
-  border-top: 1px solid var(--driftwood-15);
+  border-top: calc(1 * var(--u)) solid var(--driftwood-15);
   /* The old case-study block left a margin here; the border + padding above
   is the whole rhythm now, so cancel it or every section carries a gap. */
   margin-bottom: 0;
@@ -3982,15 +3982,15 @@ body {
   display: grid;
   gap: var(--s3);
   position: sticky;
-  top: 104px;
+  top: calc(104 * var(--u));
 }
 
 .case-art figure {
   margin: 0;
   overflow: hidden;
-  border-radius: 10px;
+  border-radius: calc(10 * var(--u));
   background: var(--shell);
-  box-shadow: 0 10px 26px -16px rgba(16, 71, 79, 0.4);
+  box-shadow: 0 calc(10 * var(--u)) calc(26 * var(--u)) calc(-16 * var(--u)) rgba(16, 71, 79, 0.4);
 }
 
 .case-art img {
@@ -4006,7 +4006,7 @@ body {
 
 .case-foot {
   padding: var(--s5) 0 var(--s6);
-  border-top: 1px solid var(--driftwood-15);
+  border-top: calc(1 * var(--u)) solid var(--driftwood-15);
   margin-top: var(--s4);
 }
 
@@ -4053,12 +4053,12 @@ body {
 
 .hero.is-lit {
   position: relative;
-  min-height: min(76vh, 760px);
+  min-height: min(76vh, calc(760 * var(--u)));
   display: grid;
   place-items: center;
   overflow: hidden;
   /* Runs up behind the fixed bar, so the footage starts at the very top. */
-  padding: calc(72px + var(--s5)) 0 var(--s5);
+  padding: calc(calc(72 * var(--u)) + var(--s5)) 0 var(--s5);
 }
 
 .page:has(.hero.is-lit) {
@@ -4067,7 +4067,7 @@ body {
 
 @supports not selector(:has(*)) {
   .hero.is-lit {
-    margin-top: -112px;
+    margin-top: calc(-112 * var(--u));
   }
 }
 
@@ -4103,7 +4103,7 @@ body {
    footage behind it rather than floating in it. */
 
 .hero.is-lit .hero-blob {
-  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.85), 0 18px 40px -16px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 0 0 calc(4 * var(--u)) rgba(255, 255, 255, 0.85), 0 calc(18 * var(--u)) calc(40 * var(--u)) calc(-16 * var(--u)) rgba(0, 0, 0, 0.6);
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
@@ -4124,14 +4124,14 @@ body {
   background-blend-mode: normal, normal;
 
   /* Aluminium tray frame rather than stained wood. */
-  border: 14px solid #cfd8dc;
-  border-radius: 8px;
+  border: calc(14 * var(--u)) solid #cfd8dc;
+  border-radius: calc(8 * var(--u));
   box-shadow:
-  inset 0 0 0 2px rgba(255, 255, 255, 0.9),
-  inset 0 1px 0 rgba(255, 255, 255, 1),
-  inset 0 -18px 30px -24px rgba(16, 71, 79, 0.28),
-  0 1px 0 rgba(255, 255, 255, 0.8),
-  0 22px 44px -18px rgba(16, 71, 79, 0.3);
+  inset 0 0 0 calc(2 * var(--u)) rgba(255, 255, 255, 0.9),
+  inset 0 calc(1 * var(--u)) 0 rgba(255, 255, 255, 1),
+  inset 0 calc(-18 * var(--u)) calc(30 * var(--u)) calc(-24 * var(--u)) rgba(16, 71, 79, 0.28),
+  0 calc(1 * var(--u)) 0 rgba(255, 255, 255, 0.8),
+  0 calc(22 * var(--u)) calc(44 * var(--u)) calc(-18 * var(--u)) rgba(16, 71, 79, 0.3);
 }
 
 /* The curled corner shows the surface behind the note, so it has to change
@@ -4161,7 +4161,7 @@ body {
 .board-fish-label {
   color: var(--driftwood);
   background: rgba(255, 255, 255, 0.86);
-  box-shadow: 0 1px 3px rgba(16, 71, 79, 0.18);
+  box-shadow: 0 calc(1 * var(--u)) calc(3 * var(--u)) rgba(16, 71, 79, 0.18);
   text-shadow: none;
 }
 
@@ -4173,8 +4173,8 @@ body {
    letting fitStickyText() shrink the type is what actually makes them match. */
 
 .board .sticky {
-  width: 168px;
-  height: 168px;
+  width: calc(168 * var(--u));
+  height: calc(168 * var(--u));
   aspect-ratio: auto;
   flex: 0 0 auto;
   min-height: 0;
@@ -4183,7 +4183,7 @@ body {
 
 .board .sticky-title {
   /* The JS fit steps down from here; this is the ceiling, not a fixed size. */
-  font-size: 17px;
+  font-size: calc(17 * var(--u));
   line-height: 1.22;
   overflow-wrap: break-word;
 }
@@ -4204,58 +4204,58 @@ body {
   -webkit-mask-size: 100% 100%;
   mask-size: 100% 100%;
   box-shadow: none;
-  filter: drop-shadow(0 2px 2px rgba(16, 71, 79, 0.38));
+  filter: drop-shadow(0 calc(2 * var(--u)) calc(2 * var(--u)) rgba(16, 71, 79, 0.38));
 }
 
 /* 54:30 is the fish's own ratio; a square box would squash it. */
 
 .sticky::before {
-  top: 4px;
-  width: 38px;
-  height: 21px;
-  margin-left: -19px;
+  top: calc(4 * var(--u));
+  width: calc(38 * var(--u));
+  height: calc(21 * var(--u));
+  margin-left: calc(-19 * var(--u));
   background:
-  radial-gradient(circle at 20% 40%, var(--driftwood) 0 1.2px, transparent 1.3px),
-  radial-gradient(circle at 20% 40%, #ffffff 0 2.8px, transparent 2.9px),
+  radial-gradient(circle at 20% 40%, var(--driftwood) 0 calc(1.2 * var(--u)), transparent calc(1.3 * var(--u))),
+  radial-gradient(circle at 20% 40%, #ffffff 0 calc(2.8 * var(--u)), transparent calc(2.9 * var(--u))),
   linear-gradient(150deg, #ff9a7c 0%, var(--coral) 52%, #9c0f26 100%);
 }
 
 .sticky:nth-child(2)::before {
   background:
-  radial-gradient(circle at 20% 40%, var(--driftwood) 0 1.2px, transparent 1.3px),
-  radial-gradient(circle at 20% 40%, #ffffff 0 2.8px, transparent 2.9px),
+  radial-gradient(circle at 20% 40%, var(--driftwood) 0 calc(1.2 * var(--u)), transparent calc(1.3 * var(--u))),
+  radial-gradient(circle at 20% 40%, #ffffff 0 calc(2.8 * var(--u)), transparent calc(2.9 * var(--u))),
   linear-gradient(150deg, #8fe8f8 0%, var(--ocean) 52%, #014655 100%);
 }
 
 .sticky:nth-child(3)::before {
   background:
-  radial-gradient(circle at 20% 40%, var(--driftwood) 0 1.2px, transparent 1.3px),
-  radial-gradient(circle at 20% 40%, #ffffff 0 2.8px, transparent 2.9px),
+  radial-gradient(circle at 20% 40%, var(--driftwood) 0 calc(1.2 * var(--u)), transparent calc(1.3 * var(--u))),
+  radial-gradient(circle at 20% 40%, #ffffff 0 calc(2.8 * var(--u)), transparent calc(2.9 * var(--u))),
   linear-gradient(150deg, #ffcf9c 0%, var(--mango) 52%, #8c3200 100%);
 }
 
 .sticky:nth-child(4)::before {
   background:
-  radial-gradient(circle at 20% 40%, var(--driftwood) 0 1.2px, transparent 1.3px),
-  radial-gradient(circle at 20% 40%, #ffffff 0 2.8px, transparent 2.9px),
+  radial-gradient(circle at 20% 40%, var(--driftwood) 0 calc(1.2 * var(--u)), transparent calc(1.3 * var(--u))),
+  radial-gradient(circle at 20% 40%, #ffffff 0 calc(2.8 * var(--u)), transparent calc(2.9 * var(--u))),
   linear-gradient(150deg, #c6f3ff 0%, var(--lagoon) 52%, #02616d 100%);
 }
 
 .sticky:nth-child(5)::before {
   background:
-  radial-gradient(circle at 20% 40%, var(--driftwood) 0 1.2px, transparent 1.3px),
-  radial-gradient(circle at 20% 40%, #ffffff 0 2.8px, transparent 2.9px),
+  radial-gradient(circle at 20% 40%, var(--driftwood) 0 calc(1.2 * var(--u)), transparent calc(1.3 * var(--u))),
+  radial-gradient(circle at 20% 40%, #ffffff 0 calc(2.8 * var(--u)), transparent calc(2.9 * var(--u))),
   linear-gradient(150deg, #ffeeab 0%, var(--sunshine) 52%, #a07c00 100%);
 }
 
 .feature-pin {
-  top: -9px;
-  width: 42px;
-  height: 23px;
-  margin-left: -21px;
+  top: calc(-9 * var(--u));
+  width: calc(42 * var(--u));
+  height: calc(23 * var(--u));
+  margin-left: calc(-21 * var(--u));
   background:
-  radial-gradient(circle at 20% 40%, var(--driftwood) 0 1.2px, transparent 1.3px),
-  radial-gradient(circle at 20% 40%, #ffffff 0 2.8px, transparent 2.9px),
+  radial-gradient(circle at 20% 40%, var(--driftwood) 0 calc(1.2 * var(--u)), transparent calc(1.3 * var(--u))),
+  radial-gradient(circle at 20% 40%, #ffffff 0 calc(2.8 * var(--u)), transparent calc(2.9 * var(--u))),
   linear-gradient(150deg, #c6f3ff 0%, var(--lagoon) 52%, #02616d 100%);
 }
 
@@ -4296,11 +4296,11 @@ body {
   .board .sticky,
   .sticky {
     width: 100%;
-    max-width: 420px;
+    max-width: calc(420 * var(--u));
     /* On touch there is no hover and so no cursor tip: the blurb goes back
     inline, which means the note cannot stay a fixed square. */
     height: auto;
-    min-height: 200px;
+    min-height: calc(200 * var(--u));
     aspect-ratio: auto;
     overflow: visible;
   }
@@ -4318,13 +4318,13 @@ body {
    left and up to clear it. The arrow follows. */
 
 .board-callout {
-  top: 22px;
-  left: 14px;
+  top: calc(22 * var(--u));
+  left: calc(14 * var(--u));
 }
 
 .board-arrow {
-  top: 64px;
-  left: 2px;
+  top: calc(64 * var(--u));
+  left: calc(2 * var(--u));
 }
 
 /* The "Click me" arrow points at the first note, so that note's magnet sits
@@ -4332,7 +4332,7 @@ body {
    real board anyway. */
 
 .sticky:first-child::before {
-  margin-left: 6px;
+  margin-left: calc(6 * var(--u));
 }
 
 /* ── Logo chips ──────────────────────────────────────────────────────────── */
@@ -4345,14 +4345,14 @@ body {
 
 .avatar:has(img) {
   background: #ffffff;
-  box-shadow: inset 0 0 0 1px var(--driftwood-15);
+  box-shadow: inset 0 0 0 calc(1 * var(--u)) var(--driftwood-15);
 }
 
 /* No :has() in older Safari — the padding below keeps the mark off the edge
    either way, so the fallback is just the teal chip, which still works. */
 
 .avatar img {
-  padding: 7px;
+  padding: calc(7 * var(--u));
 }
 
 /* ── The hero blurb is a mailto link ─────────────────────────────────────── */
@@ -4388,9 +4388,9 @@ body {
 }
 
 .hero-blurb:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 4px;
-  border-radius: 3px;
+  outline: calc(2 * var(--u)) solid currentColor;
+  outline-offset: calc(4 * var(--u));
+  border-radius: calc(3 * var(--u));
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
@@ -4405,15 +4405,15 @@ body {
    shadow tightens to the thin contact line a 3mm tile actually casts. */
 
 .board .sticky {
-  border-radius: 10px;
+  border-radius: calc(10 * var(--u));
   background-image:
   linear-gradient(177deg, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0) 38%),
   linear-gradient(to top, rgba(16, 71, 79, 0.1) 0%, rgba(16, 71, 79, 0) 24%);
   box-shadow:
-  inset 0 1px 0 rgba(255, 255, 255, 0.75),
-  inset 0 -1px 0 rgba(16, 71, 79, 0.16),
-  0 1px 1px rgba(16, 71, 79, 0.16),
-  0 4px 9px -3px rgba(16, 71, 79, 0.34);
+  inset 0 calc(1 * var(--u)) 0 rgba(255, 255, 255, 0.75),
+  inset 0 calc(-1 * var(--u)) 0 rgba(16, 71, 79, 0.16),
+  0 calc(1 * var(--u)) calc(1 * var(--u)) rgba(16, 71, 79, 0.16),
+  0 calc(4 * var(--u)) calc(9 * var(--u)) calc(-3 * var(--u)) rgba(16, 71, 79, 0.34);
 }
 
 /* The curled corner was the paper tell. */
@@ -4431,12 +4431,12 @@ body {
 
 .board .sticky:hover,
 .board .sticky:focus-visible {
-  transform: translate3d(var(--dx, 0px), var(--dy, 0px), 0) rotate(var(--tilt, 0deg));
+  transform: translate3d(var(--dx, 0), var(--dy, 0), 0) rotate(var(--tilt, 0deg));
   box-shadow:
-  inset 0 1px 0 rgba(255, 255, 255, 0.75),
-  inset 0 -1px 0 rgba(16, 71, 79, 0.16),
-  0 1px 1px rgba(16, 71, 79, 0.16),
-  0 4px 9px -3px rgba(16, 71, 79, 0.34);
+  inset 0 calc(1 * var(--u)) 0 rgba(255, 255, 255, 0.75),
+  inset 0 calc(-1 * var(--u)) 0 rgba(16, 71, 79, 0.16),
+  0 calc(1 * var(--u)) calc(1 * var(--u)) rgba(16, 71, 79, 0.16),
+  0 calc(4 * var(--u)) calc(9 * var(--u)) calc(-3 * var(--u)) rgba(16, 71, 79, 0.34);
   z-index: 20;
 }
 
@@ -4495,7 +4495,7 @@ body {
   position: relative;
   display: inline-block;
   margin: 0 0 var(--s3);
-  padding: 0 2px 6px;
+  padding: 0 calc(2 * var(--u)) calc(6 * var(--u));
   color: var(--coral);
   font-family: var(--hand);
   font-size: var(--med);
@@ -4507,9 +4507,9 @@ body {
 .scrap-underline {
   position: absolute;
   left: 0;
-  bottom: -2px;
+  bottom: calc(-2 * var(--u));
   width: 100%;
-  height: 10px;
+  height: calc(10 * var(--u));
   overflow: visible;
 }
 
@@ -4533,10 +4533,10 @@ body {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: calc(2 * var(--u));
   margin: 0;
   /* Room for the drawn box to sit around the words rather than through them. */
-  padding: 12px 16px 13px;
+  padding: calc(12 * var(--u)) calc(16 * var(--u)) calc(13 * var(--u));
   background: none;
   border: 0;
 }
@@ -4585,7 +4585,7 @@ body {
 
 .board .scrap-credits {
   margin: var(--s3) 0 0;
-  padding: 0 2px;
+  padding: 0 calc(2 * var(--u));
   font-family: var(--hand);
   font-size: var(--sm);
   line-height: 1.35;
@@ -4603,7 +4603,7 @@ body {
    at every width. */
 
 .hanger {
-  width: min(1580px, calc(100% - 2 * var(--gutter)));
+  width: min(calc(1580 * var(--u)), calc(100% - 2 * var(--gutter)));
   margin-inline: auto;
 }
 
@@ -4630,7 +4630,7 @@ body {
 .board .sticky {
   width: auto;
   height: auto;
-  max-width: 260px;
+  max-width: calc(260 * var(--u));
   min-height: 0;
   padding: var(--s2);
   background: none;
@@ -4654,7 +4654,7 @@ body {
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: flex-start;
-  gap: 1px;
+  gap: calc(1 * var(--u));
   font-size: inherit;
 }
 
@@ -4671,15 +4671,15 @@ body {
   background: none;
   border-radius: 0;
   font-family: var(--magnet);
-  font-size: 30px;
+  font-size: calc(30 * var(--u));
   font-weight: 400;
   line-height: 1.02;
-  transform: rotate(var(--mt, 0deg)) translateY(var(--ml, 0px));
+  transform: rotate(var(--mt, 0deg)) translateY(var(--ml, 0));
   /* A touch of lift under each letter, which is what the photo's letters have
   from sitting a few millimetres off the surface. No glow, no outline. */
   text-shadow:
-  0 1px 0 rgba(255, 255, 255, 0.8),
-  0 2px 2px rgba(16, 71, 79, 0.22);
+  0 calc(1 * var(--u)) 0 rgba(255, 255, 255, 0.8),
+  0 calc(2 * var(--u)) calc(2 * var(--u)) rgba(16, 71, 79, 0.22);
   box-shadow: none;
 }
 
@@ -4728,14 +4728,14 @@ body {
 
 .mag-space {
   flex-basis: 100%;
-  height: 4px;
+  height: calc(4 * var(--u));
 }
 
 .sr-only {
   position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
+  width: calc(1 * var(--u));
+  height: calc(1 * var(--u));
+  margin: calc(-1 * var(--u));
   padding: 0;
   overflow: hidden;
   clip-path: inset(50%);
@@ -4757,7 +4757,7 @@ body {
 .board .feature:focus-visible,
 .board .scrap:hover,
 .board .scrap:focus-visible {
-  transform: translate3d(var(--dx, 0px), var(--dy, 0px), 0) rotate(var(--tilt, 0deg));
+  transform: translate3d(var(--dx, 0), var(--dy, 0), 0) rotate(var(--tilt, 0deg));
 }
 
 /* The flyer rests at -1deg from a rule of its own rather than from --tilt, so
@@ -4766,8 +4766,8 @@ body {
 .board .feature:hover,
 .board .feature:focus-visible {
   box-shadow:
-  0 2px 3px rgba(16, 71, 79, 0.26),
-  0 18px 28px -14px rgba(16, 71, 79, 0.42);
+  0 calc(2 * var(--u)) calc(3 * var(--u)) rgba(16, 71, 79, 0.26),
+  0 calc(18 * var(--u)) calc(28 * var(--u)) calc(-14 * var(--u)) rgba(16, 71, 79, 0.42);
 }
 
 .board .scrap:hover,
@@ -4785,9 +4785,9 @@ body {
 
 .draw-outline {
   position: absolute;
-  inset: -14px;
-  width: calc(100% + 28px);
-  height: calc(100% + 28px);
+  inset: calc(-14 * var(--u));
+  width: calc(100% + calc(28 * var(--u)));
+  height: calc(100% + calc(28 * var(--u)));
   pointer-events: none;
   overflow: visible;
   z-index: 3;
@@ -4839,22 +4839,22 @@ body {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  gap: 5px 3px;
+  gap: calc(5 * var(--u)) calc(3 * var(--u));
 }
 
 .mag-word {
   display: inline-flex;
   flex-wrap: nowrap;
-  gap: 1px;
+  gap: calc(1 * var(--u));
 }
 
 /* Sized so the longest word on the board, "Marketing", fits the column. */
 
 .mag {
-  min-width: 19px;
-  height: 26px;
-  padding: 0 2px;
-  font-size: 17px;
+  min-width: calc(19 * var(--u));
+  height: calc(26 * var(--u));
+  padding: 0 calc(2 * var(--u));
+  font-size: calc(17 * var(--u));
 }
 
 /* A round cap still paints a dot where the dash begins, so at rest each box
@@ -4867,7 +4867,7 @@ body {
 /* Letters, not chips: the gaps close up and the words sit together. */
 
 .mag-line {
-  gap: 2px 0;
+  gap: calc(2 * var(--u)) 0;
   align-items: baseline;
 }
 
@@ -4876,37 +4876,37 @@ body {
 }
 
 .board .sticky {
-  max-width: 230px;
+  max-width: calc(230 * var(--u));
 }
 
 /* Chunkier: at 30px these read as small coloured text rather than a set of
    letters someone put up by hand. */
 
 .mag {
-  font-size: 36px;
+  font-size: calc(36 * var(--u));
   line-height: 1.0;
 }
 
 .board .sticky {
-  max-width: 272px;
+  max-width: calc(272 * var(--u));
 }
 
 .mag-line {
-  gap: 4px 0;
+  gap: calc(4 * var(--u)) 0;
 }
 
 /* Row gap only left words butted together as "CGIand"; the second value is
    the space between words that share a line. */
 
 .mag-line {
-  gap: 4px 11px;
+  gap: calc(4 * var(--u)) calc(11 * var(--u));
 }
 
 /* ── The rope's hook ─────────────────────────────────────────────────────── */
 
 .hanger-wrap {
   position: relative;
-  width: min(1580px, calc(100% - 2 * var(--gutter)));
+  width: min(calc(1580 * var(--u)), calc(100% - 2 * var(--gutter)));
   margin-inline: auto;
 }
 
@@ -4918,7 +4918,7 @@ body {
 
 .hanger-fish {
   position: absolute;
-  top: -12px;
+  top: calc(-12 * var(--u));
   left: 50%;
   transform: translateX(-50%) rotate(-4deg);
   line-height: 0;
@@ -4930,20 +4930,20 @@ body {
    column they were still reading as a tight block of type. */
 
 .mag {
-  font-size: 46px;
+  font-size: calc(46 * var(--u));
   letter-spacing: 0.02em;
 }
 
 .mag-line {
-  gap: 10px 18px;
+  gap: calc(10 * var(--u)) calc(18 * var(--u));
 }
 
 .mag-word {
-  gap: 3px;
+  gap: calc(3 * var(--u));
 }
 
 .board .sticky {
-  max-width: 360px;
+  max-width: calc(360 * var(--u));
   padding: var(--s3);
   cursor: pointer;
 }
@@ -4971,9 +4971,9 @@ body {
 .chip {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 9px 15px;
-  border-radius: 9px;
+  gap: calc(7 * var(--u));
+  padding: calc(9 * var(--u)) calc(15 * var(--u));
+  border-radius: calc(9 * var(--u));
   font-family: var(--hand);
   font-size: var(--reg);
   font-weight: 700;
@@ -4982,10 +4982,10 @@ body {
   text-decoration: none;
   transform: rotate(var(--ct, 0deg));
   box-shadow:
-  inset 0 1.5px 0 rgba(255, 255, 255, 0.5),
-  inset 0 -2px 0 rgba(0, 0, 0, 0.18),
-  0 1px 1px rgba(16, 71, 79, 0.18),
-  0 4px 7px -3px rgba(16, 71, 79, 0.34);
+  inset 0 calc(1.5 * var(--u)) 0 rgba(255, 255, 255, 0.5),
+  inset 0 calc(-2 * var(--u)) 0 rgba(0, 0, 0, 0.18),
+  0 calc(1 * var(--u)) calc(1 * var(--u)) rgba(16, 71, 79, 0.18),
+  0 calc(4 * var(--u)) calc(7 * var(--u)) calc(-3 * var(--u)) rgba(16, 71, 79, 0.34);
   transition: filter 0.2s var(--ease);
 }
 
@@ -5033,13 +5033,13 @@ body {
    a single file with real space between them. */
 
 .board {
-  grid-template-columns: minmax(260px, 1fr) minmax(0, 1.05fr) minmax(0, 0.95fr);
+  grid-template-columns: minmax(calc(260 * var(--u)), 1fr) minmax(0, 1.05fr) minmax(0, 0.95fr);
   grid-template-areas:
   "notes feature paper"
   "chips chips  chips";
   gap: var(--s4) var(--s5);
   align-items: start;
-  padding: 104px var(--s5) var(--s4);
+  padding: calc(104 * var(--u)) var(--s5) var(--s4);
 }
 
 /* One per row. Wrapping is what let them overlap; a column cannot. */
@@ -5094,7 +5094,7 @@ body {
     not declare makes the browser invent tracks for it, which is what left
     three phantom columns and squeezed every magnet to one letter wide. */
     grid-template-areas: "notes" "feature" "paper" "chips" "shoal";
-    padding: 88px var(--s3) var(--s3);
+    padding: calc(88 * var(--u)) var(--s3) var(--s3);
   }
 }
 
@@ -5148,7 +5148,7 @@ body {
    gutters. Matching widths alone leaves it inset by one gutter. */
 
 .wrap.is-wide {
-  max-width: calc(min(1580px, 95vw) + 2 * var(--gutter));
+  max-width: calc(min(calc(1580 * var(--u)), 95vw) + 2 * var(--gutter));
 }
 
 /* The reel pair had its own narrower cap on top of the wrap. */
@@ -5161,7 +5161,7 @@ body {
 
 .toc-row {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(calc(260 * var(--u)), 1fr));
   gap: var(--s4);
   margin-top: var(--s3);
 }
@@ -5171,9 +5171,9 @@ body {
   flex-direction: column;
   gap: var(--s3);
   padding: var(--s3);
-  border-radius: 14px;
+  border-radius: calc(14 * var(--u));
   background: var(--panel);
-  box-shadow: inset 0 0 0 1px var(--driftwood-15);
+  box-shadow: inset 0 0 0 calc(1 * var(--u)) var(--driftwood-15);
   color: inherit;
   text-decoration: none;
   transition: box-shadow 0.22s var(--ease), background 0.22s var(--ease);
@@ -5183,15 +5183,15 @@ body {
 .toc-card:focus-visible {
   background: #ffffff;
   box-shadow:
-  inset 0 0 0 1px var(--driftwood-30),
-  0 12px 24px -16px rgba(16, 71, 79, 0.5);
+  inset 0 0 0 calc(1 * var(--u)) var(--driftwood-30),
+  0 calc(12 * var(--u)) calc(24 * var(--u)) calc(-16 * var(--u)) rgba(16, 71, 79, 0.5);
 }
 
 .toc-art {
   display: block;
   aspect-ratio: 16 / 10;
   overflow: hidden;
-  border-radius: 9px;
+  border-radius: calc(9 * var(--u));
   background: var(--driftwood-15);
 }
 
@@ -5215,7 +5215,7 @@ body {
 .toc-body {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: calc(5 * var(--u));
 }
 
 .toc-title {
@@ -5239,7 +5239,7 @@ body {
 
 .study {
   padding: var(--s6) 0 var(--s5);
-  border-top: 2px solid var(--driftwood-15);
+  border-top: calc(2 * var(--u)) solid var(--driftwood-15);
 }
 
 .study:first-child {
@@ -5251,11 +5251,11 @@ body {
 
 .study,
 #study-toc {
-  scroll-margin-top: 96px;
+  scroll-margin-top: calc(96 * var(--u));
 }
 
 .study-title {
-  font-size: clamp(30px, 3.6vw, 48px);
+  font-size: clamp(calc(30 * var(--u)), 3.6vw, calc(48 * var(--u)));
   line-height: 1.04;
   letter-spacing: -0.01em;
   margin: 0;
@@ -5269,7 +5269,7 @@ body {
 .study-foot a {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: calc(7 * var(--u));
   font-size: var(--sm);
   color: var(--driftwood-70);
   text-decoration: none;
@@ -5283,15 +5283,15 @@ body {
    how someone actually contacts her. */
 
 .chip {
-  min-height: 44px;
-  padding: 12px 18px;
+  min-height: calc(44 * var(--u));
+  padding: calc(12 * var(--u)) calc(18 * var(--u));
 }
 
 /* ── Videos inside a project block ──────────────────────────────────────── */
 
 .content-videos {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(calc(340 * var(--u)), 1fr));
   gap: var(--s4);
   margin: var(--s4) 0;
 }
@@ -5314,21 +5314,21 @@ body {
 
 .stat-row {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(calc(190 * var(--u)), 1fr));
   gap: var(--s3);
   margin: var(--s4) 0;
 }
 
 .stat-tile {
   padding: var(--s3) var(--s4);
-  border-radius: 12px;
+  border-radius: calc(12 * var(--u));
   background: var(--panel);
-  box-shadow: inset 0 0 0 1px var(--driftwood-15);
+  box-shadow: inset 0 0 0 calc(1 * var(--u)) var(--driftwood-15);
 }
 
 .stat-value {
   margin: 0;
-  font-size: clamp(26px, 3vw, 38px);
+  font-size: clamp(calc(26 * var(--u)), 3vw, calc(38 * var(--u)));
   font-weight: 700;
   line-height: 1.05;
   letter-spacing: -0.01em;
@@ -5336,14 +5336,14 @@ body {
 }
 
 .stat-label {
-  margin: 6px 0 0;
+  margin: calc(6 * var(--u)) 0 0;
   font-size: var(--sm);
   font-weight: 600;
   color: var(--driftwood);
 }
 
 .stat-note {
-  margin: 3px 0 0;
+  margin: calc(3 * var(--u)) 0 0;
   font-size: var(--sm);
   line-height: 1.35;
   color: var(--driftwood-70);
@@ -5355,9 +5355,9 @@ body {
   position: relative;
   margin: var(--s4) 0;
   padding: var(--s3) var(--s3) var(--s2);
-  border-radius: 14px;
+  border-radius: calc(14 * var(--u));
   background: var(--panel);
-  box-shadow: inset 0 0 0 1px var(--driftwood-15);
+  box-shadow: inset 0 0 0 calc(1 * var(--u)) var(--driftwood-15);
 }
 
 .chart svg {
@@ -5376,13 +5376,13 @@ body {
 
 .chart-grid text {
   fill: var(--driftwood-70);
-  font-size: 13px;
+  font-size: calc(13 * var(--u));
   font-weight: 600;
 }
 
 .chart-axis {
   fill: var(--driftwood-70);
-  font-size: 13px;
+  font-size: calc(13 * var(--u));
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -5449,16 +5449,16 @@ body {
 .chart-tip {
   position: absolute;
   z-index: 4;
-  transform: translate(-50%, calc(-100% - 14px));
-  padding: 9px 12px;
-  border-radius: 9px;
+  transform: translate(-50%, calc(-100% - calc(14 * var(--u))));
+  padding: calc(9 * var(--u)) calc(12 * var(--u));
+  border-radius: calc(9 * var(--u));
   background: var(--driftwood);
   color: #ffffff;
   font-size: var(--sm);
   line-height: 1.35;
   white-space: nowrap;
   pointer-events: none;
-  box-shadow: 0 10px 22px -12px rgba(16, 71, 79, 0.7);
+  box-shadow: 0 calc(10 * var(--u)) calc(22 * var(--u)) calc(-12 * var(--u)) rgba(16, 71, 79, 0.7);
 }
 
 .chart-tip strong {
@@ -5467,9 +5467,9 @@ body {
 
 .chart-tip-when {
   display: block;
-  margin-top: 3px;
+  margin-top: calc(3 * var(--u));
   opacity: 0.72;
-  font-size: 12px;
+  font-size: calc(12 * var(--u));
 }
 
 .chart-note {
@@ -5497,7 +5497,7 @@ body {
 
 @keyframes dot-pulse {
   0%, 100% { opacity: 1; filter: drop-shadow(0 0 0 rgba(222, 46, 70, 0)); }
-  50% { opacity: 0.92; filter: drop-shadow(0 0 7px rgba(222, 46, 70, 0.75)); }
+  50% { opacity: 0.92; filter: drop-shadow(0 0 calc(7 * var(--u)) rgba(222, 46, 70, 0.75)); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -5517,9 +5517,9 @@ body {
   grid-template-columns: repeat(var(--panels, 3), 1fr);
   gap: 0;
   margin: 0 0 var(--s4);
-  border-radius: 10px;
+  border-radius: calc(10 * var(--u));
   overflow: hidden;
-  box-shadow: 0 14px 30px -20px rgba(16, 71, 79, 0.55);
+  box-shadow: 0 calc(14 * var(--u)) calc(30 * var(--u)) calc(-20 * var(--u)) rgba(16, 71, 79, 0.55);
 }
 
 .case-triptych[data-panels="2"] {
@@ -5588,7 +5588,7 @@ body {
 /* A dot of shadow under it reads as the fish sitting above the page. */
 
 .fish-body {
-  filter: drop-shadow(0 2px 3px rgba(16, 71, 79, 0.35));
+  filter: drop-shadow(0 calc(2 * var(--u)) calc(3 * var(--u)) rgba(16, 71, 79, 0.35));
 }
 
 /* ── Lane page rhythm ────────────────────────────────────────────────────── */
@@ -5615,7 +5615,7 @@ body {
    type grows rather than the box. */
 
 .board .scrap {
-  max-width: 420px;
+  max-width: calc(420 * var(--u));
 }
 
 .board .scrap-head {
@@ -5636,7 +5636,7 @@ body {
 }
 
 .board .scrap-list li {
-  padding: 16px 20px 17px;
+  padding: calc(16 * var(--u)) calc(20 * var(--u)) calc(17 * var(--u));
 }
 
 /* ── v6.15 · Feature piece: photo only ───────────────────────────────────
@@ -5647,7 +5647,7 @@ body {
    shadow replaces the two that were stacked (paper + frame). */
 
 .board .feature {
-  width: min(100%, 300px);
+  width: min(100%, calc(300 * var(--u)));
   padding: 0;
   background: none;
   box-shadow: none;
@@ -5658,7 +5658,7 @@ body {
   background: var(--shell);
   /* Was two shadows at 0.26/0.55 alpha; one at 0.16 reads as a photo resting
   on the board rather than a card floating above it. */
-  box-shadow: 0 4px 10px -4px rgba(16, 71, 79, 0.16);
+  box-shadow: 0 calc(4 * var(--u)) calc(10 * var(--u)) calc(-4 * var(--u)) rgba(16, 71, 79, 0.16);
 }
 
 /* Out of the absolute chin slot and into normal flow under the photo. */
@@ -5668,7 +5668,7 @@ body {
   left: auto;
   right: auto;
   bottom: auto;
-  margin: 10px 0 0;
+  margin: calc(10 * var(--u)) 0 0;
   font-family: var(--hand);
   font-size: var(--reg);
   font-weight: 600;
@@ -5682,7 +5682,7 @@ body {
    sit on the photo's own top edge. */
 
 .board .feature-pin {
-  top: -11px;
+  top: calc(-11 * var(--u));
 }
 
 /* No lift on hover — the drawn border is the whole animation. The paper
@@ -5695,13 +5695,13 @@ body {
 
 .board .feature:hover .feature-frame,
 .board .feature:focus-visible .feature-frame {
-  box-shadow: 0 4px 10px -4px rgba(16, 71, 79, 0.16);
+  box-shadow: 0 calc(4 * var(--u)) calc(10 * var(--u)) calc(-4 * var(--u)) rgba(16, 71, 79, 0.16);
 }
 
 @media (max-width: 860px) {
   .board .feature {
     width: 100%;
-    max-width: 320px;
+    max-width: calc(320 * var(--u));
     margin-inline: auto;
   }
 }
@@ -5712,8 +5712,8 @@ body {
 
 @keyframes fish-dart {
   0% { transform: translateX(0) rotate(0deg); }
-  30% { transform: translateX(-4px) rotate(-6deg); }
-  70% { transform: translateX(8px) rotate(5deg); }
+  30% { transform: translateX(calc(-4 * var(--u))) rotate(-6deg); }
+  70% { transform: translateX(calc(8 * var(--u))) rotate(5deg); }
   100% { transform: translateX(0) rotate(0deg); }
 }
 
@@ -5725,16 +5725,16 @@ body {
    along with it. Bigger than before, but at marker scale. */
 
 .board .scrap {
-  width: min(100%, 380px);
-  max-width: 380px;
+  width: min(100%, calc(380 * var(--u)));
+  max-width: calc(380 * var(--u));
 }
 
 .board .scrap-head {
-  font-size: clamp(26px, 2.7vw, 36px);
+  font-size: clamp(calc(26 * var(--u)), 2.7vw, calc(36 * var(--u)));
 }
 
 .board .scrap-role {
-  font-size: clamp(19px, 1.6vw, 23px);
+  font-size: clamp(calc(19 * var(--u)), 1.6vw, calc(23 * var(--u)));
 }
 
 /* ── replaceables/Brand ── */
@@ -5767,7 +5767,7 @@ body {
 
 @keyframes dot-glow {
   0%, 100% { filter: drop-shadow(0 0 0 rgba(255, 200, 33, 0)); }
-  50% { filter: drop-shadow(0 0 7px rgba(255, 200, 33, 0.9)); }
+  50% { filter: drop-shadow(0 0 calc(7 * var(--u)) rgba(255, 200, 33, 0.9)); }
 }
 
 .chart-band {
@@ -5786,12 +5786,12 @@ body {
 
 .chart-key {
   display: inline-block;
-  width: 10px;
-  height: 10px;
-  margin-right: 8px;
+  width: calc(10 * var(--u));
+  height: calc(10 * var(--u));
+  margin-right: calc(8 * var(--u));
   border-radius: 50%;
   background: var(--sunshine);
-  box-shadow: 0 0 0 2px var(--chart-mine-edge);
+  box-shadow: 0 0 0 calc(2 * var(--u)) var(--chart-mine-edge);
   vertical-align: 0;
 }
 
@@ -5831,7 +5831,7 @@ body {
 }
 
 .reel.has-thumb .reel-play .ring {
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 calc(8 * var(--u)) calc(24 * var(--u)) rgba(0, 0, 0, 0.35);
 }
 
 
@@ -5843,8 +5843,8 @@ body {
 }
 
 .reel.is-short .reel-play .ring {
-  width: 60px;
-  height: 60px;
+  width: calc(60 * var(--u));
+  height: calc(60 * var(--u));
 }
 
 /* Shorts sit side by side at phone-screen size; a wide video takes the row. */
@@ -5905,7 +5905,7 @@ body {
 .jelly-wrap {
   display: flex;
   justify-content: center;
-  max-height: 420px;
+  max-height: calc(420 * var(--u));
   margin: var(--s3) 0 var(--s4);
   /* The jellyfish swims above everything else on its way out. */
   position: relative;
@@ -5948,7 +5948,7 @@ body {
 .jelly-shade {
   stroke: var(--jelly-fill);
   stroke-width: 7;
-  transform: translate(5px, 2px);
+  transform: translate(calc(5 * var(--u)), calc(2 * var(--u)));
 }
 
 .jelly-label {
@@ -5963,14 +5963,14 @@ body {
 }
 
 .jelly-btn:focus-visible {
-  outline: 3px solid var(--ocean);
-  outline-offset: 6px;
-  border-radius: 18px;
+  outline: calc(3 * var(--u)) solid var(--ocean);
+  outline-offset: calc(6 * var(--u));
+  border-radius: calc(18 * var(--u));
 }
 
 @keyframes jelly-bob {
   0%, 100% { transform: translateY(0) scale(1, 1); }
-  50% { transform: translateY(-10px) scale(1.03, 0.97); }
+  50% { transform: translateY(calc(-10 * var(--u))) scale(1.03, 0.97); }
 }
 
 @keyframes jelly-sway {
@@ -5994,7 +5994,7 @@ body {
 
 @keyframes jelly-swim {
   0%   { transform: translateY(0) scale(1, 1); opacity: 1; }
-  12%  { transform: translateY(8px) scale(1.14, 0.82); }
+  12%  { transform: translateY(calc(8 * var(--u))) scale(1.14, 0.82); }
   30%  { transform: translateY(-16vh) scale(0.9, 1.16); }
   45%  { transform: translateY(-24vh) scale(1.1, 0.88); }
   70%  { transform: translateY(-70vh) scale(0.86, 1.2); opacity: 1; }
@@ -6012,7 +6012,7 @@ body {
 }
 
 @keyframes jelly-arrive {
-  0%   { transform: translateY(-120px) scale(0.9, 1.15); opacity: 0; filter: blur(3px); }
+  0%   { transform: translateY(calc(-120 * var(--u))) scale(0.9, 1.15); opacity: 0; filter: blur(calc(3 * var(--u))); }
   60%  { opacity: 1; filter: blur(0); }
   100% { transform: translateY(0) scale(1, 1); }
 }
@@ -6032,8 +6032,8 @@ body {
 .acc-more .acc-item,
 .acc-more .acc-group-head {
   opacity: 0;
-  transform: translateY(56px);
-  filter: blur(4px);
+  transform: translateY(calc(56 * var(--u)));
+  filter: blur(calc(4 * var(--u)));
   transition: opacity 0.6s var(--ease), transform 0.8s var(--ease), filter 0.6s var(--ease);
   transition-delay: calc(var(--i, 0) * 45ms);
 }
@@ -6090,19 +6090,19 @@ body {
   display: grid;
   justify-items: start;
   gap: var(--s2);
-  max-width: 560px;
+  max-width: calc(560 * var(--u));
   margin: var(--s4) 0;
   padding: var(--s4);
-  border-radius: 18px;
+  border-radius: calc(18 * var(--u));
   background: var(--shell);
-  box-shadow: inset 0 0 0 1px var(--driftwood-15);
+  box-shadow: inset 0 0 0 calc(1 * var(--u)) var(--driftwood-15);
 }
 
 .lock-icon {
   display: grid;
   place-items: center;
-  width: 52px;
-  height: 52px;
+  width: calc(52 * var(--u));
+  height: calc(52 * var(--u));
   border-radius: 50%;
   background: var(--cream);
   color: var(--ocean);
@@ -6127,26 +6127,26 @@ body {
 }
 
 .lock-input {
-  flex: 1 1 200px;
-  min-height: 48px;
-  padding: 0 16px;
-  border: 1px solid var(--driftwood-45);
-  border-radius: 10px;
+  flex: 1 1 calc(200 * var(--u));
+  min-height: calc(48 * var(--u));
+  padding: 0 calc(16 * var(--u));
+  border: calc(1 * var(--u)) solid var(--driftwood-45);
+  border-radius: calc(10 * var(--u));
   background: var(--cream);
   color: var(--driftwood);
   font: inherit;
 }
 
 .lock-input:focus-visible {
-  outline: 3px solid var(--ocean);
-  outline-offset: 2px;
+  outline: calc(3 * var(--u)) solid var(--ocean);
+  outline-offset: calc(2 * var(--u));
 }
 
 .lock-button {
-  min-height: 48px;
-  padding: 0 24px;
+  min-height: calc(48 * var(--u));
+  padding: 0 calc(24 * var(--u));
   border: 0;
-  border-radius: 10px;
+  border-radius: calc(10 * var(--u));
   background: var(--ocean);
   color: #ffffff;
   font: inherit;
@@ -6169,7 +6169,7 @@ body {
 
 .lock-mark {
   display: inline-flex;
-  vertical-align: -1px;
+  vertical-align: calc(-1 * var(--u));
   color: var(--ocean);
 }
 
@@ -6184,10 +6184,10 @@ body {
 .slideshow-stage {
   position: relative;
   aspect-ratio: 16 / 9;
-  border-radius: 14px;
+  border-radius: calc(14 * var(--u));
   overflow: hidden;
   background: #000000;
-  box-shadow: 0 16px 40px rgba(16, 71, 79, 0.18);
+  box-shadow: 0 calc(16 * var(--u)) calc(40 * var(--u)) rgba(16, 71, 79, 0.18);
 }
 
 .slideshow-img {
@@ -6222,8 +6222,8 @@ body {
 .slideshow-btn {
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: calc(44 * var(--u));
+  height: calc(44 * var(--u));
   border: 0;
   border-radius: 50%;
   background: var(--shell);
@@ -6248,8 +6248,8 @@ body {
 }
 
 .slideshow:focus-visible .slideshow-stage {
-  outline: 3px solid var(--ocean);
-  outline-offset: 4px;
+  outline: calc(3 * var(--u)) solid var(--ocean);
+  outline-offset: calc(4 * var(--u));
 }
 
 /* Full screen: the slide fills the screen, the controls stay underneath. */
@@ -6271,4 +6271,98 @@ body {
 
 .slideshow:fullscreen .slideshow-count {
   color: #ffffff;
+}
+
+
+/* ── Jump buttons: square tiles that jump to a section of the page ──────── */
+
+.jump-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--jump-gap);
+  margin: 0 0 var(--s6);
+}
+
+.jump-tile {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1 / 1;
+  padding: var(--s2);
+  overflow: hidden;
+  border-radius: var(--jump-radius);
+  background: var(--deep);
+  color: #ffffff;
+  text-decoration: none;
+  isolation: isolate;
+  container-type: inline-size;   /* lets the words size themselves to the tile */
+}
+
+/* Without a picture, the tiles take turns through the accent colours. */
+.jump-tile:nth-child(4n + 2) { background: var(--coral); }
+.jump-tile:nth-child(4n + 3) { background: var(--ocean); }
+.jump-tile:nth-child(4n + 4) { background: var(--accent-deep); }
+
+.jump-art {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s var(--ease);
+}
+
+/* A shade over the picture so the white words always read. */
+.jump-tile:has(.jump-art)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: rgba(0, 0, 0, var(--jump-shade));
+}
+
+.jump-label {
+  /* The longest word (NORTHEASTERN) always fits on one line of the tile. */
+  font-size: min(var(--jump-text), 9cqi);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 0.04em;
+  text-align: center;
+  text-transform: uppercase;
+  text-shadow: 0 calc(2 * var(--u)) calc(10 * var(--u)) rgba(0, 0, 0, 0.35);
+}
+
+.jump-tile:hover .jump-label,
+.jump-tile:focus-visible .jump-label {
+  text-decoration: underline;
+  text-decoration-thickness: calc(3 * var(--u));
+  text-underline-offset: calc(6 * var(--u));
+}
+
+.jump-tile:hover .jump-art {
+  transform: scale(1.06);
+}
+
+.jump-tile:focus-visible {
+  outline: calc(3 * var(--u)) solid var(--ocean);
+  outline-offset: calc(4 * var(--u));
+}
+
+/* Sections land below the top bar, not under it. */
+.content-block {
+  scroll-margin-top: calc(var(--nav-height) + var(--s3));
+}
+
+@media (max-width: 720px) {
+  .jump-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Icons grow with the rest of the page on big screens. Any rule that sizes an
+   icon on purpose still wins, because :where() adds no weight. */
+:where(svg[data-icon]) {
+  width: calc(var(--icon) * var(--u));
+  height: calc(var(--icon) * var(--u));
 }
