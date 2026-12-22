@@ -553,87 +553,6 @@ const artColumn = (sec) => {
 };
 
 /** One case study's sections. `level` is h2 on its own page, h3 when stacked. */
-const caseSections = (c, level) => c.sections.map((sec) => {
-  const hasArt = sec.images.length > 0 || (sec.video && sec.video.src);
-  return `<section class="case-section${hasArt ? ' has-art' : ''}" data-reveal>
-    <div class="case-copy">
-      ${sec.heading ? `<${level} class="case-heading">${esc(sec.heading)}</${level}>` : ''}
-      ${sec.body.map((b) => `<p>${esc(b)}</p>`).join('')}
-    </div>
-    ${hasArt ? `<div class="case-art">
-      ${sec.video && sec.video.src ? `<div class="case-video">${reelBlock(sec.video.src, 'Play ' + (sec.heading || c.title))}</div>` : ''}
-      ${artColumn(sec)}
-    </div>` : ''}
-  </section>`;
-}).join('');
-
-const caseHeadBits = (c) => {
-  const meta = [c.client, c.role, c.year].filter(Boolean);
-  return `${c.tags.length ? `<p class="case-kicker">${esc(c.tags[0])}</p>` : ''}`
-    + `@@TITLE@@`
-    + `${meta.length ? `<p class="case-meta">${meta.map((m) => `<span>${esc(m)}</span>`).join('')}</p>` : ''}`
-    + `${c.summary ? `<p class="case-standfirst">${esc(c.summary)}</p>` : ''}`
-    + `${c.link ? `<a class="case-visit" href="${esc(c.link)}" target="_blank" rel="noreferrer noopener"
-        data-tip="Open the live site in a new tab">${esc(SITE.labels.visit)} ${icon('arrowRight', 16)}</a>` : ''}`;
-};
-
-/** Where "All case studies" goes back to: the page that lists them. */
-const casesHome = () => {
-  const host = portfolio.lanes.find((l) => l.showsCaseStudies);
-  return host ? host.key : 'home';
-};
-
-const casePage = (c) => `<main id="main" class="page case-page">
-  <div class="wrap case-shell">
-    <a class="lane-back" href="${pageHref(casesHome())}" data-nav="${casesHome()}" data-tip="Back to all case studies">
-      ${icon('arrowLeft', 16)} ${esc(SITE.labels.allCases)}</a>
-    <header class="case-head">
-      ${caseHeadBits(c).replace('@@TITLE@@', `<h1 class="case-title fit-title">${breakable(c.title)}</h1>`)}
-    </header>
-    ${c.cover ? `<figure class="case-cover"><img src="${esc(c.cover.src)}" alt="" loading="lazy"></figure>` : ''}
-    ${studyBody(c, 'h2')}
-    <div class="case-foot">
-      <a class="to-top" href="${pageHref(casesHome())}" data-nav="${casesHome()}" data-tip="Back to all case studies">
-        ${icon('arrowLeft', 18)} ${esc(SITE.labels.allCases)}</a>
-    </div>
-  </div>
-</main>`;
-
-/* The page that lists case studies leads with a row of picture cards, then
-   each study in full, one after another. A card jumps to its study. */
-function laneStudies(lane) {
-  const list = portfolio.caseStudies;
-  if (!lane.showsCaseStudies || !list.length) return '';
-
-  const toc = list.map((c, i) => {
-    const art = c.cover || (c.sections.find((s) => s.images.length) || { images: [] }).images[0];
-    return `<a class="toc-card" href="#study-${esc(c.id)}" data-anchor="study-${esc(c.id)}"
-      data-tip="Jump to ${esc(c.title)}">
-      <span class="toc-art">${art
-        ? `<img src="${esc(art.src)}" alt="" loading="lazy">`
-        : `<span class="toc-art-empty">${esc(String(i + 1).padStart(2, '0'))}</span>`}</span>
-      <span class="toc-body">
-        <span class="toc-title">${esc(c.title)} ${lockMark(c)}</span>
-        ${c.summary ? `<span class="toc-desc">${esc(c.summary)}</span>` : ''}
-      </span></a>`;
-  }).join('');
-
-  const studies = list.map((c) => `<article class="study" id="study-${esc(c.id)}">
-    <header class="study-head">
-      ${caseHeadBits(c).replace('@@TITLE@@', `<h2 class="study-title">${esc(c.title)}</h2>`)}
-    </header>
-    ${studyBody(c, 'h3')}
-    <p class="study-foot"><a href="#study-toc" data-anchor="study-toc">${icon('arrowLeft', 14)} ${esc(SITE.labels.backToList)}</a></p>
-  </article>`).join('');
-
-  return `<section class="section" id="study-toc">
-    <p class="label">${esc(SITE.home.casesLabel)}</p>
-    <div class="toc-row">${toc}</div>
-  </section>
-  <div class="study-stack">${studies}</div>`;
-}
-
-
 /* ── Password-protected case studies ──────────────────────────────────────
    The public part (title, client, summary) comes from the master text. The
    text and slides are encrypted in locked-study.js, so the repo never holds
@@ -679,15 +598,180 @@ const slideshow = (c, slides) => !slides.length ? '' : `
     </figcaption>
   </figure>`;
 
-/** A case study's body: open, locked, or just unlocked. */
-const studyBody = (c, level) => {
-  if (!c.locked) return caseSections(c, level);
-  const open = LOCKED_OPEN[c.id];
-  if (!open) return lockPanel(c);
-  return caseSections(Object.assign({}, c, { sections: open.sections }), level) + slideshow(c, open.slides);
+const lockMark = (c) => c.locked ? `<span class="lock-mark" title="Password protected">${icon('lock', 14)}</span>` : '';
+
+
+/* ── Case study layout ─────────────────────────────────────────────────────
+   Big title and italic subtitle; the main picture or video front and centre
+   with the first section beside it; then the rest of the sections swapping
+   sides, each heading on a teal line that runs off the edge of the page.
+   Painted ribbons, squiggles, stars and fish float behind. */
+
+/** **bold** in case-study text becomes bold. */
+const boldText = (s) => esc(s).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+
+/* The painted shapes. Each call gets its own gradient id. */
+let decoCount = 0;
+
+const decoRibbon = (cls) => {
+  const id = 'ribbon' + (++decoCount);
+  const d = 'M-30,205 C70,95 150,255 255,170 S440,45 670,125';
+  return `<svg class="deco deco-ribbon ${cls}" viewBox="0 0 640 260" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    <defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="0.3">
+      <stop offset="0" stop-color="var(--ribbon-1)"/><stop offset="0.5" stop-color="var(--ribbon-2)"/>
+      <stop offset="0.8" stop-color="var(--ribbon-3)"/><stop offset="1" stop-color="var(--ribbon-4)"/></linearGradient></defs>
+    <path d="${d}" fill="none" stroke="url(#${id})" stroke-width="66" stroke-linecap="round"/>
+    <path d="${d}" fill="none" stroke="var(--ribbon-3)" stroke-width="30" stroke-linecap="round" opacity="0.75"/>
+    <path d="${d}" fill="none" stroke="var(--ribbon-4)" stroke-width="10" stroke-linecap="round" opacity="0.8"/>
+  </svg>`;
 };
 
-const lockMark = (c) => c.locked ? `<span class="lock-mark" title="Password protected">${icon('lock', 14)}</span>` : '';
+const decoSquiggle = (cls, tone) => `<svg class="deco deco-squiggle ${cls}" viewBox="0 0 200 270" aria-hidden="true" focusable="false">
+    <path d="M150,12 C60,42 172,112 92,142 S18,232 122,256" fill="none" stroke="var(--${tone}-dark)" stroke-width="40" stroke-linecap="round"/>
+    <path d="M150,12 C60,42 172,112 92,142 S18,232 122,256" fill="none" stroke="var(--${tone}-light)" stroke-width="14" stroke-linecap="round" transform="translate(-7,-5)"/>
+  </svg>`;
+
+const decoStar = (cls) => {
+  const id = 'star' + (++decoCount);
+  return `<svg class="deco deco-star ${cls}" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+    <defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="var(--squiggle-teal-light)"/><stop offset="1" stop-color="var(--squiggle-teal-dark)"/></linearGradient></defs>
+    <path d="M100,4 Q113,87 196,100 Q113,113 100,196 Q87,113 4,100 Q87,87 100,4 Z" fill="url(#${id})"/>
+  </svg>`;
+};
+
+const decoFish = (cls) => `<span class="deco deco-fish ${cls}" aria-hidden="true">
+    <span style="--r:-18deg">${fishShape('var(--coral)', { still: true })}</span>
+    <span style="--r:12deg">${fishShape('var(--lagoon)', { still: true })}</span>
+    <span style="--r:-30deg">${fishShape('var(--mango)', { still: true })}</span>
+  </span>`;
+
+/* Five arrangements of shapes, taken in turn so no two studies look stamped out. */
+const DECO_SETS = [
+  () => decoRibbon('at-title') + decoFish('at-title') + decoSquiggle('at-right', 'squiggle-teal') + decoSquiggle('at-left-low', 'squiggle-yellow'),
+  () => decoSquiggle('at-left', 'squiggle-yellow') + decoFish('at-title') + decoStar('at-right-low'),
+  () => decoRibbon('at-title') + decoFish('at-title') + decoSquiggle('at-right', 'squiggle-teal') + decoStar('at-left-low'),
+  () => decoFish('at-title') + decoSquiggle('at-right', 'squiggle-yellow') + decoRibbon('at-bottom'),
+  () => decoStar('at-right') + decoSquiggle('at-left-low', 'squiggle-teal') + decoFish('at-title'),
+];
+
+/** Pulls the big picture out of a study: a video, the cover, a triptych, or the first picture. */
+function splitHero(c, sections) {
+  const secs = sections.map((s) => Object.assign({}, s, { images: s.images.slice() }));
+  let hero = null;
+  for (const s of secs) {
+    if (s.video && s.video.src) { hero = { kind: 'video', src: s.video.src }; s.video = null; break; }
+  }
+  if (!hero && c.cover) hero = { kind: 'image', img: c.cover };
+  if (!hero) {
+    for (const s of secs) {
+      const trip = s.images.filter((im) => im.triptych);
+      if (trip.length) { hero = { kind: 'triptych', imgs: trip }; s.images = s.images.filter((im) => !im.triptych); break; }
+      if (s.images.length) { hero = { kind: 'image', img: s.images.shift() }; break; }
+    }
+  }
+  const kept = secs.filter((s) => s.heading || s.body.length || s.images.length || (s.video && s.video.src));
+  return { hero, secs: kept };
+}
+
+const heroMedia = (c, hero, slides) => {
+  if (slides && slides.length) return slideshow(c, slides);
+  if (!hero) return '';
+  if (hero.kind === 'video') return `<div class="studio-video">${reelBlock(hero.src, 'Play ' + c.title)}</div>`;
+  if (hero.kind === 'triptych') return artColumn({ images: hero.imgs });
+  return `<figure class="studio-hero-img"><img src="${esc(hero.img.src)}" alt="${esc(hero.img.alt || c.title)}" loading="lazy"></figure>`;
+};
+
+const sectionText = (sec, level) => `
+  ${sec.heading ? `<${level} class="studio-heading">${esc(sec.heading)}</${level}>` : ''}
+  <div class="studio-text">${sec.body.map((b) => `<p>${boldText(b)}</p>`).join('')}</div>`;
+
+const sectionArt = (sec) => {
+  const vid = sec.video && sec.video.src ? `<div class="studio-video">${reelBlock(sec.video.src, 'Play ' + (sec.heading || 'video'))}</div>` : '';
+  const trip = sec.images.filter((im) => im.triptych);
+  const rest = sec.images.filter((im) => !im.triptych);
+  if (!vid && !trip.length && !rest.length) return '';
+  return `<div class="studio-art">${vid}${trip.length ? artColumn({ images: trip }) : ''}
+    ${rest.map((im, i) => `<figure class="studio-shot" style="--tilt:${[-1.6, 1.2, -0.8, 1.8][i % 4]}deg">
+      <img src="${esc(im.src)}" alt="${esc(im.alt)}" loading="lazy"></figure>`).join('')}</div>`;
+};
+
+/** One case study, in full. `level` is h2 on its own page, h3 when stacked. */
+function studioStudy(c, level, index) {
+  const open = c.locked ? LOCKED_OPEN[c.id] : null;
+  const sections = open ? open.sections : c.sections;
+  const { hero, secs } = splitHero(c, sections);
+  const first = secs[0] && (secs[0].heading || secs[0].body.length) ? secs[0] : null;
+  const rest = first ? secs.slice(1) : secs;
+  const locked = c.locked && !open;
+  const titleTag = level === 'h2' ? 'h1' : 'h2';
+  const subTag = level === 'h2' ? 'h2' : 'h3';
+
+  return `<div class="studio-deco" aria-hidden="true">${DECO_SETS[index % DECO_SETS.length]()}</div>
+    <header class="studio-title-block" data-reveal>
+      <${titleTag} class="studio-title fit-title">${breakable(c.title)} ${lockMark(c)}</${titleTag}>
+      ${c.subtitle ? `<p class="studio-subtitle">${esc(c.subtitle)}</p>` : ''}
+    </header>
+    ${locked ? lockPanel(c) : `
+    <div class="studio-hero${first ? '' : ' is-solo'}" data-reveal>
+      <div class="studio-hero-media">${heroMedia(c, hero, open && open.slides)}</div>
+      ${first ? `<div class="studio-hero-text">${sectionText(first, subTag)}${first.images.length || first.video ? sectionArt(first) : ''}</div>` : ''}
+    </div>
+    ${c.link ? `<p class="studio-actions"><a class="case-visit" href="${esc(c.link)}" target="_blank" rel="noreferrer noopener"
+        data-tip="Open the live site in a new tab">${esc(SITE.labels.visit)} ${icon('arrowRight', 16)}</a>
+        <span class="studio-action-fish" aria-hidden="true">${fishShape('var(--coral)', { still: true })}</span></p>` : ''}
+    ${rest.map((sec, i) => {
+      const art = sectionArt(sec);
+      return `<section class="studio-section ${i % 2 === 0 ? 'is-right' : 'is-left'}${art ? ' has-art' : ''}" data-reveal>
+        <div class="studio-section-text">${sectionText(sec, subTag)}</div>${art}</section>`;
+    }).join('')}`}`;
+}
+
+/** Where "All case studies" goes back to: the page that lists them. */
+const casesHome = () => {
+  const host = portfolio.lanes.find((l) => l.showsCaseStudies);
+  return host ? host.key : 'home';
+};
+
+const casePage = (c) => `<main id="main" class="page case-page studio-page">
+  <div class="wrap">
+    <a class="lane-back" href="${pageHref(casesHome())}" data-nav="${casesHome()}" data-tip="Back to all case studies">
+      ${icon('arrowLeft', 16)} ${esc(SITE.labels.allCases)}</a>
+  </div>
+  <article class="study studio-study" id="study-${esc(c.id)}">${studioStudy(c, 'h2', portfolio.caseStudies.indexOf(c))}</article>
+  <div class="wrap case-foot">
+    <a class="to-top" href="${pageHref(casesHome())}" data-nav="${casesHome()}" data-tip="Back to all case studies">
+      ${icon('arrowLeft', 18)} ${esc(SITE.labels.allCases)}</a>
+  </div>
+</main>`;
+
+/* A card for each study at the top of the page that lists them. */
+const studioCard = (c, i) => {
+  const vid = c.sections.map((s) => s.video && parseVideoLink(s.video.src)).find((v) => v && v.thumb);
+  const firstImg = (c.sections.find((s) => s.images.length) || { images: [] }).images[0];
+  const art = (c.cover && c.cover.src) || (firstImg && firstImg.src) || (vid && vid.thumb) || '';
+  return `<a class="studio-card tone-${i % 4}" href="#study-${esc(c.id)}" data-anchor="study-${esc(c.id)}"
+    data-tip="Jump to ${esc(c.title)}" data-reveal data-delay="${Math.min(i, 4)}">
+    <span class="studio-card-art">${art
+      ? `<img src="${esc(art)}" alt="" loading="lazy" onerror="this.remove()">`
+      : ''}<span class="studio-card-num">${String(i + 1).padStart(2, '0')}</span></span>
+    <span class="studio-card-title">${esc(c.title)} ${lockMark(c)}</span>
+    ${c.subtitle ? `<span class="studio-card-sub">${esc(c.subtitle)}</span>` : ''}
+    ${c.cardNote ? `<span class="studio-card-note">${esc(c.cardNote)}</span>` : ''}
+  </a>`;
+};
+
+/* The page that lists case studies: cards, a red band, then every study in full. */
+function laneStudies(lane) {
+  const list = portfolio.caseStudies;
+  if (!lane.showsCaseStudies || !list.length) return '';
+  return `<section class="studio-cards" id="study-toc" aria-label="Case studies">${list.map(studioCard).join('')}</section>
+  <div class="studio-band" data-reveal><p class="studio-band-text">${esc(SITE.labels.casesBand)}</p></div>
+  <div class="studio-stack">${list.map((c, i) => `<article class="study studio-study" id="study-${esc(c.id)}">
+    ${studioStudy(c, 'h3', i)}
+    <p class="study-foot"><a href="#study-toc" data-anchor="study-toc">${icon('arrowLeft', 14)} ${esc(SITE.labels.backToList)}</a></p>
+  </article>`).join('')}</div>`;
+}
 
 
 /* ── Pages ────────────────────────────────────────────────────────────────── */
@@ -782,6 +866,27 @@ function homePage() {
 function lanePage(lane) {
   const groups = portfolio.groupsForLane(lane.key);
   const hasProjects = lane.projects.length > 0;
+  const related = groups.length ? `<section class="section" style="margin-bottom:0">
+      <p class="label">${esc(SITE.labels.related)}</p>${accordion(groups)}</section>` : '';
+
+  /* The page that lists case studies has its own, looser layout. */
+  if (lane.showsCaseStudies) {
+    return `
+  <main id="main" class="page studio-page">
+    <header class="studio-lane-head">
+      <div class="studio-deco" aria-hidden="true">${decoRibbon('at-header')}${decoSquiggle('at-header-right', 'squiggle-teal')}</div>
+      <div class="wrap studio-lane-inner">
+        <a class="back-link" href="${pageHref('home')}" data-nav="home">${icon('arrowLeft', 16)} ${esc(SITE.labels.allWork)}</a>
+        ${lane.headerArt ? `<img class="studio-header-art" src="${esc(lane.headerArt)}" alt="" onerror="this.remove()">` : ''}
+        <h1 class="studio-page-title fit-title" data-reveal>${breakable(lane.label.replace(/\s*\/\s*/g, ' / '))}</h1>
+        <p class="studio-tagline" data-reveal data-delay="1">${esc(lane.tagline)}</p>
+      </div>
+    </header>
+    ${laneStudies(lane)}
+    <div class="wrap">${related}</div>
+  </main>`;
+  }
+
   return `
   <main id="main" class="page"><div class="wrap">
     <a class="back-link" href="${pageHref('home')}" data-nav="home">${icon('arrowLeft', 16)} ${esc(SITE.labels.allWork)}</a>
@@ -791,12 +896,10 @@ function lanePage(lane) {
       <p class="t-med" data-reveal data-delay="1">${esc(lane.tagline)}</p>
       ${!hasProjects && lane.intro.length ? `<p class="t-reg lane-blurb" data-reveal data-delay="2">${esc(lane.intro.join(' '))}</p>` : ''}
     </header>
-    ${laneStudies(lane)}
     ${hasProjects && lane.intro.length ? `<section class="section">${textBlock(lane.intro, 'content-intro')}</section>` : ''}
     ${jumpTiles(lane)}
     ${lane.projects.map(contentBlock).join('')}
-    ${groups.length ? `<section class="section" style="margin-bottom:0">
-      <p class="label">${esc(SITE.labels.related)}</p>${accordion(groups)}</section>` : ''}
+    ${related}
   </div></main>`;
 }
 

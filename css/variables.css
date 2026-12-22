@@ -82,6 +82,24 @@
   --short-radius:    calc(20 * var(--u));            /* corner rounding on Shorts */
   --chart-mine-edge: #c99700;         /* the ring round my yellow points on the chart */
 
+  /* ---- CASE STUDIES (the Product page and every case study page) ------ */
+  --studio-title: #3b1a0b;            /* the brown page title */
+  --studio-ink:   #24150d;            /* case-study text: near-black brown */
+  --studio-rule:  #6fb8b5;            /* the teal lines under section headings */
+  --study-band:   var(--coral);       /* the red "Case Studies:" band */
+  --ribbon-1: #d9042b;                /* the painted ribbon, from its outer colour */
+  --ribbon-2: #ef4a2e;
+  --ribbon-3: #f8b48a;
+  --ribbon-4: #fbe3a6;                /* ...to its pale centre */
+  --squiggle-teal-dark:    #5fb3ae;
+  --squiggle-teal-light:   #9ad8d3;
+  --squiggle-yellow-dark:  #f2c94c;
+  --squiggle-yellow-light: #f9e39a;
+  --card-radius: calc(26 * var(--u)); /* corner rounding on the case-study cards */
+
+  /* ---- TOP BAR ----------------------------------------------------------- */
+  --nav-name-gap: clamp(calc(32 * var(--u)), 8vw, calc(220 * var(--u)));  /* space between your name and the menu */
+
   /* ---- JUMP BUTTONS (square tiles at the top of a page) --------------- */
   --jump-text:   calc(30 * var(--u));  /* largest size of the words (long names shrink to fit) */
   --jump-gap:    calc(16 * var(--u));  /* space between tiles */

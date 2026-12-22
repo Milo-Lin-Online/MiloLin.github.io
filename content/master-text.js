@@ -71,7 +71,11 @@
 
    [CASE STUDY: Title]   a case study, in the order they appear.
                          address, folder, tags, client, role, year, link,
-                         cover (a picture), summary.
+                         cover (a picture), summary,
+                         subtitle (the italic line under the big title),
+                         card note (the small line on its card).
+                         The first picture, video or cover is shown big at
+                         the top. **bold** makes words bold.
                          == Section heading  starts each section. Inside one:
                            image:     one picture
                            triptych:  three pictures side by side, no gaps
@@ -174,6 +178,7 @@ back to list: Back to the list
 related work: Related work
 tools: Tools & methods
 progression: Progression
+case studies band: Case Studies:
 locked heading: This case study is password protected
 locked note: It covers confidential work at WB Games. Ask me for the password.
 unlock: Unlock
@@ -643,6 +648,8 @@ Created the safety signage and marketing packets, painted the physical ride, and
 Moved the SolidWorks files to USDz so the proposal could be shown to anyone, on anything.
 
 [CASE STUDY: Wuthering Heights EPK]
+subtitle: a travelling tea party to bring a film back into the conversation
+card note: Marketing pitch · Electronic press kit
 address: wuthering-heights-epk
 folder: case-studies/1-wuthering-heights-epk
 tags: Marketing, Campaign, Press kit
@@ -673,6 +680,8 @@ Though I had very little time for this quick turn around challenge, the target w
 Locations were chosen where the audience already is - Melborn Gardens, Hyde Park, Central Park - and the run of show was built to 1.5 weeks.
 
 [CASE STUDY: Packs Studio Tool]
+subtitle: an internal hub for live game monetization data
+card note: Product tooling · WB Games
 address: packs-studio-tool
 folder: case-studies/2-packs-studio-tool
 tags: Product tooling, Airtable, Monetization, Live ops
@@ -706,6 +715,8 @@ Packs and bundles were shipped faster and on time, fewer mistakes were made, and
 This helped us get on a better playing field for future monetization opportunities.
 
 [CASE STUDY: Way of Boats]
+subtitle: a community oriented productivity site
+card note: Atomic Habits Principles
 address: way-of-boats
 folder: case-studies/3-way-of-boats
 tags: Supabase, Web build, Game design, Habit tracking
@@ -715,37 +726,28 @@ year: 2025
 link: https://milo-lin-online.github.io/Productivity_WayOfBoats/
 summary: A productivity site built for four friends trying to get their lives together, with streaks, shared goals and a fish economy.
 
-== Audience
+== Audience & Assumptions
+video: https://youtu.be/9dj5PFNpn-c
 
 Users and groups collaborating on productive good habit building, task tracking, and long-term projects.
 
+Study groups may work for one 2-hour session, but long-term goal planning takes precise task tracking and consistent encouragement, rather than impending deadlines as motivation. People work better in groups, where productivity and progress become competitive or have an individual reward or prize.
+
 == What and why
-image: 02-placeholder-replace-me.webp
 
 One summer, I decided I wanted to get my life together, and I forced 3 of my good friends to join a weekly call to list out our tasks for the week and our progress on summer goals. After realizing that Notion, Jira, Trello, shared-emails-to-one-Notion-page, Sheets, Docs, would work for us, I decided to custom-make something fun.
 
 Then this site was born, a site that linked task tracking, calendar planning, streak goals and habits, and my own personal 3-2-1 style of individual updates: 3 things that went well or are looking forward to, 2 high-priority tasks, and 1 easy task to get started.
 
-== Assumptions
+== Pain Points and Features
 
-Study groups may work for one 2-hour session, but long-term goal planning takes precise task tracking and consistent encouragement, rather than impending deadlines as motivation.
+**Pain point:** needing to use multiple sites, sheets and documents to do goal planning, tracking and resource management.
 
-People work better in groups, where productivity and progress become competitive or have an individual reward or prize.
+**Feature:** the site is a collaboration for all three, which links data in multiple visual styles customizable by user groups.
 
-== Pain points and features
-image: 04-placeholder-replace-me.webp
+**Pain point:** productivity stopping from lack of motivation.
 
-Pain point: needing to use multiple sites, sheets and documents to do goal planning, tracking and resource management.
-
-Feature: the site is a collaboration for all three, which links data in multiple visual styles customizable by user groups.
-
-Pain point: productivity stopping from lack of motivation.
-
-Feature: collaborative sites where you can see and interact with your friends, knowing when they are getting things done, and having a buddy to check in with or share resources for likeminded goals.
-
-== Demo
-
-A walkthrough of the site in use — task tracking, streaks and the shared room.
+**Feature:** collaborative sites where you can see and interact with your friends, knowing when they are getting things done, and having a buddy to check in with or share resources for likeminded goals.
 
 == Monetization
 
@@ -756,6 +758,8 @@ Free-to-play aspect: items can be earned, and packs are limited on a cycle to en
 Streak resets give players the ability to patch up missed streak days, one day per reset, which can be used ahead of time like sick days. Fish food allows the ability to steal fish from others, bought in groups for retaliation. Data can be transferred to another group or room.
 
 [CASE STUDY: Hop or Croak]
+subtitle: a kids and family board game for Board
+card note: A Generate Product Studio project for the hardware games device Board
 address: hop-or-croak
 folder: case-studies/4-hop-or-croak
 tags: Product, Game design, Client work
@@ -856,6 +860,8 @@ image: 07-three-laptops-deep.webp
 Three laptops deep in the lab, fall 2026.
 
 [CASE STUDY: Garden Society]
+subtitle: a VR productivity app that grows a garden with your friends
+card note: MIT Reality Hack 2026
 address: garden-society
 folder: case-studies/5-garden-society
 tags: VR, Product design, Hackathon
@@ -956,6 +962,8 @@ video: https://youtu.be/jPPpALCOZT4
 # locked-study.js in each folder. To change them, open tools/lock.html.
 
 [CASE STUDY: NPE Tournament Grounds]
+subtitle: testing a competitive event in a new player experience
+card note: Password protected
 address: tournament-grounds
 folder: case-studies/6-tournament-grounds
 locked: yes
@@ -966,6 +974,8 @@ year: 2026
 summary: An A/B test of adding a competitive event to a mobile game's new player experience, and what it did to spend, conversion and retention.
 
 [CASE STUDY: Crafting Flashbacks]
+subtitle: what regrouping crafting packs did to revenue per player
+card note: Password protected
 address: crafting-flashbacks
 folder: case-studies/7-crafting-flashbacks
 locked: yes

@@ -18,12 +18,14 @@ var MASTER_KEYS = {
                  'credits', 'current tip', 'button', 'fish tip'],
   'buttons and labels': ['all work', 'related experience', 'reel', 'all case studies',
                          'visit live site', 'back to list', 'related work', 'tools', 'progression',
-                         'locked heading', 'locked note', 'unlock', 'wrong password', 'unlocking'],
+                         'locked heading', 'locked note', 'unlock', 'wrong password', 'unlocking',
+                         'case studies band'],
   'roles': ['id', 'role', 'org', 'short', 'when', 'location', 'mode', 'client', 'badge', 'logo',
             'pages', 'summary', 'tools', 'step', 'note'],
-  'page': ['address', 'tagline', 'case studies', 'jump to'],
+  'page': ['address', 'tagline', 'case studies', 'jump to', 'header art'],
   'project': ['folder', 'image', 'video', 'stat', 'view'],
-  'case study': ['address', 'folder', 'tags', 'client', 'role', 'year', 'link', 'cover', 'summary', 'locked'],
+  'case study': ['address', 'folder', 'tags', 'client', 'role', 'year', 'link', 'cover', 'summary', 'locked',
+                 'subtitle', 'card note'],
   'case section': ['image', 'triptych', 'video'],
 };
 
@@ -201,6 +203,7 @@ function readMasterText(text) {
         allCases: get(lb, 'all case studies'), visit: get(lb, 'visit live site'),
         backToList: get(lb, 'back to list'), relatedWork: get(lb, 'related work'),
         tools: get(lb, 'tools'), progression: get(lb, 'progression'),
+        casesBand: get(lb, 'case studies band', 'Case Studies:'),
         lockedHeading: get(lb, 'locked heading', 'This case study is password protected'),
         lockedNote: get(lb, 'locked note', 'It covers confidential work.'),
         unlock: get(lb, 'unlock', 'Unlock'),
@@ -222,6 +225,7 @@ function readMasterText(text) {
         intro: pg.paragraphs,
         showsCaseStudies: /^y/i.test(get(pg.fields, 'case studies')),
         jumpTo: splitCommas(get(pg.fields, 'jump to')),
+        headerArt: pg.fields['header art'] ? imagePath('', pg.fields['header art']) : '',
         projects: [],
       };
       data.pages.push(page);
@@ -269,6 +273,8 @@ function readMasterText(text) {
         client: get(cf, 'client'), role: get(cf, 'role'), year: get(cf, 'year'), link: get(cf, 'link'),
         tags: splitCommas(get(cf, 'tags')),
         summary: get(cf, 'summary'),
+        subtitle: get(cf, 'subtitle'),
+        cardNote: get(cf, 'card note'),
         cover: cf.cover ? { src: imagePath(cfolder, cf.cover), file: cf.cover } : null,
         folder: cfolder,
         /* locked: yes -> the text and slides are encrypted in locked-study.js in its folder */

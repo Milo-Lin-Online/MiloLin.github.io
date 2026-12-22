@@ -6366,3 +6366,523 @@ body {
   width: calc(var(--icon) * var(--u));
   height: calc(var(--icon) * var(--u));
 }
+
+
+/* ── Top bar: room between the name and the menu ─────────────────────────── */
+
+.nav-inner {
+  max-width: none;
+  justify-content: flex-start;
+}
+
+.nav-mark {
+  margin-right: auto;
+  padding-right: var(--nav-name-gap);
+}
+
+
+/* ── Case studies: the Product page and each case study page ─────────────── */
+
+.studio-page {
+  overflow-x: clip;
+  color: var(--studio-ink);
+}
+
+/* Painted shapes float behind everything and never catch a click. */
+.studio-deco {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.deco {
+  position: absolute;
+  display: block;
+  overflow: visible;
+}
+
+.deco-ribbon.at-header {
+  left: -6vw;
+  top: 58%;
+  width: 82vw;
+  height: calc(330 * var(--u));
+  transform: rotate(-4deg);
+}
+
+.deco-squiggle.at-header-right {
+  right: calc(-30 * var(--u));
+  top: 64%;
+  width: calc(150 * var(--u));
+  transform: rotate(80deg);
+}
+
+.deco-ribbon.at-title {
+  left: calc(-1 * var(--gutter) - 150 * var(--u));
+  top: calc(-60 * var(--u));
+  width: calc(360 * var(--u));
+  height: calc(220 * var(--u));
+  transform: rotate(-58deg);
+}
+
+.deco-ribbon.at-bottom {
+  left: -4%;
+  bottom: calc(-120 * var(--u));
+  width: 46%;
+  height: calc(200 * var(--u));
+}
+
+.deco-squiggle.at-right {
+  right: calc(-1 * var(--gutter) - 30 * var(--u));
+  top: calc(-40 * var(--u));
+  width: calc(130 * var(--u));
+}
+
+.deco-squiggle.at-left,
+.deco-squiggle.at-left-low {
+  left: calc(-1 * var(--gutter) - 40 * var(--u));
+  width: calc(120 * var(--u));
+  transform: rotate(-12deg);
+}
+
+.deco-squiggle.at-left { top: calc(120 * var(--u)); }
+.deco-squiggle.at-left-low { top: 42%; }
+
+.deco-star {
+  width: calc(190 * var(--u));
+  transform: rotate(14deg);
+}
+
+.deco-star.at-right { right: calc(-1 * var(--gutter)); top: calc(-30 * var(--u)); }
+.deco-star.at-right-low { right: calc(-1 * var(--gutter) + 10 * var(--u)); bottom: 8%; }
+.deco-star.at-left-low { left: calc(-1 * var(--gutter)); bottom: 12%; transform: rotate(-20deg); }
+
+/* Three small fish beside the title. */
+.deco-fish.at-title {
+  left: min(64%, calc(640 * var(--u)));
+  top: calc(-30 * var(--u));
+  width: calc(170 * var(--u));
+  height: calc(140 * var(--u));
+}
+
+.deco-fish > span {
+  position: absolute;
+  width: calc(64 * var(--u));
+  transform: rotate(var(--r));
+}
+
+.deco-fish > span:nth-child(1) { left: 20%; top: 0; }
+.deco-fish > span:nth-child(2) { left: 62%; top: 28%; }
+.deco-fish > span:nth-child(3) { left: 0; top: 60%; }
+.deco-fish .fish-shape { width: 100%; height: auto; }
+
+
+/* Page header: brown title, tagline tucked in under it. */
+.studio-lane-head {
+  position: relative;
+  padding-bottom: calc(60 * var(--u));
+}
+
+.studio-lane-inner {
+  position: relative;
+  z-index: 1;
+}
+
+.studio-page-title {
+  margin: var(--s2) 0 var(--s1);
+  font-size: clamp(calc(40 * var(--u)), 6.2vw, calc(96 * var(--u)));
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.01em;
+  color: var(--studio-title);
+}
+
+.studio-tagline {
+  margin: 0;
+  padding-left: clamp(0px, 12vw, calc(170 * var(--u)));
+  font-size: clamp(calc(18 * var(--u)), 2vw, calc(28 * var(--u)));
+  font-weight: 400;
+  color: var(--studio-ink);
+}
+
+.studio-header-art {
+  position: absolute;
+  right: calc(-1 * var(--gutter));
+  top: calc(-20 * var(--u));
+  width: clamp(calc(150 * var(--u)), 24vw, calc(360 * var(--u)));
+  height: auto;
+  z-index: -1;
+}
+
+
+/* Case-study cards: soft, thick-edged, a little playful. */
+.studio-cards {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--s3);
+  width: min(var(--study-width), 100vw - 2 * var(--gutter));
+  margin: calc(-20 * var(--u)) auto var(--s5);
+}
+
+.studio-card {
+  --card-border: #f6c79e;
+  --card-bg: #fff6ec;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(6 * var(--u));
+  width: clamp(calc(170 * var(--u)), 16vw, calc(230 * var(--u)));
+  padding: calc(14 * var(--u)) calc(14 * var(--u)) calc(18 * var(--u));
+  border: calc(7 * var(--u)) solid var(--card-border);
+  border-radius: var(--card-radius);
+  background: var(--card-bg);
+  color: var(--studio-ink);
+  text-align: center;
+  text-decoration: none;
+  box-shadow: 0 calc(10 * var(--u)) calc(24 * var(--u)) rgba(59, 26, 11, 0.08);
+  transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease);
+}
+
+.studio-card.tone-1 { --card-border: #8fd0c8; --card-bg: #ecf8f6; }
+.studio-card.tone-2 { --card-border: #f5d77a; --card-bg: #fffbe8; }
+.studio-card.tone-3 { --card-border: #f4a7a0; --card-bg: #fff0ee; }
+
+.studio-card:hover,
+.studio-card:focus-visible {
+  transform: translateY(calc(-6 * var(--u))) rotate(-1.2deg);
+  box-shadow: 0 calc(16 * var(--u)) calc(30 * var(--u)) rgba(59, 26, 11, 0.14);
+}
+
+.studio-card:focus-visible {
+  outline: calc(3 * var(--u)) solid var(--ocean);
+  outline-offset: calc(4 * var(--u));
+}
+
+.studio-card-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  margin-bottom: calc(4 * var(--u));
+  overflow: hidden;
+  border-radius: calc(16 * var(--u));
+  background: #1f3d42;
+}
+
+.studio-card-art img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.studio-card-num {
+  font-size: calc(40 * var(--u));
+  font-weight: 800;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.studio-card-art img + .studio-card-num { display: none; }
+
+.studio-card-title {
+  font-size: calc(20 * var(--u));
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.studio-card-sub {
+  font-size: calc(13 * var(--u));
+  line-height: 1.35;
+}
+
+.studio-card-note {
+  margin-top: calc(6 * var(--u));
+  font-size: calc(12 * var(--u));
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+
+/* The red band that opens the studies, sliding in as it arrives. */
+.studio-band {
+  position: relative;
+  z-index: 1;
+  padding: calc(18 * var(--u)) var(--gutter);
+  background: var(--study-band);
+}
+
+.studio-band[data-reveal] {
+  transform: translateX(-8%);
+}
+
+.studio-band[data-reveal].is-visible {
+  transform: none;
+}
+
+.studio-band-text {
+  margin: 0;
+  font-size: clamp(calc(24 * var(--u)), 3vw, calc(42 * var(--u)));
+  font-weight: 800;
+  font-style: italic;
+  color: #ffffff;
+}
+
+
+/* One study. */
+.studio-study {
+  position: relative;
+  width: min(var(--study-width), 100vw - 2 * var(--gutter));
+  margin: var(--s6) auto;
+}
+
+.studio-study > :not(.studio-deco) {
+  position: relative;
+  z-index: 1;
+}
+
+.studio-title-block {
+  margin-bottom: var(--s3);
+  padding-left: var(--s4);
+}
+
+.studio-title {
+  margin: 0;
+  font-size: clamp(calc(36 * var(--u)), 5.2vw, calc(78 * var(--u)));
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  color: var(--studio-ink);
+}
+
+.studio-subtitle {
+  margin: calc(4 * var(--u)) 0 0;
+  font-size: clamp(calc(18 * var(--u)), 2vw, calc(28 * var(--u)));
+  font-style: italic;
+  font-weight: 400;
+  color: var(--studio-ink);
+}
+
+/* The big picture or video, front and centre, with the first section beside it. */
+.studio-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: var(--s4);
+  align-items: start;
+}
+
+.studio-hero.is-solo {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.studio-hero-media .reel,
+.studio-hero-media .studio-hero-img img,
+.studio-hero-media .case-triptych {
+  border-radius: calc(6 * var(--u));
+  box-shadow: 0 calc(18 * var(--u)) calc(40 * var(--u)) rgba(36, 21, 13, 0.16);
+}
+
+.studio-hero-img {
+  margin: 0;
+}
+
+.studio-hero-img img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.studio-hero-media .slideshow {
+  margin: 0;
+}
+
+.studio-heading {
+  margin: 0 0 var(--s2);
+  font-size: clamp(calc(22 * var(--u)), 2.3vw, calc(32 * var(--u)));
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  color: var(--studio-ink);
+}
+
+.studio-text p {
+  margin: 0 0 var(--s2);
+  font-size: var(--reg);
+  line-height: 1.6;
+  color: var(--studio-ink);
+}
+
+.studio-text strong {
+  font-weight: 700;
+}
+
+.studio-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--s2);
+  width: 60%;
+  margin: var(--s2) 0 0;
+}
+
+.studio-actions .case-visit {
+  margin-top: 0;
+}
+
+.studio-action-fish {
+  width: calc(76 * var(--u));
+  transform: rotate(-14deg) scaleX(-1);
+}
+
+.studio-action-fish .fish-shape {
+  width: 100%;
+  height: auto;
+}
+
+/* The rest of the sections swap sides, each heading on a teal line that
+   runs off the page on its open side. */
+.studio-section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s4);
+  align-items: start;
+  margin: var(--s6) 0 0;
+}
+
+.studio-section.has-art {
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+}
+
+.studio-section .studio-heading {
+  position: relative;
+  padding-bottom: calc(14 * var(--u));
+  margin-bottom: var(--s3);
+}
+
+.studio-section .studio-heading::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  height: calc(3 * var(--u));
+  background: var(--studio-rule);
+}
+
+.studio-section.is-left .studio-heading::after {
+  left: 0;
+  right: -100vw;
+}
+
+.studio-section.is-right .studio-heading::after {
+  left: -100vw;
+  right: calc(-20 * var(--u));
+}
+
+.studio-section.is-right .studio-section-text {
+  text-align: right;
+}
+
+.studio-section.is-right .studio-text p {
+  margin-left: auto;
+}
+
+.studio-text p {
+  max-width: calc(780 * var(--u));
+}
+
+.studio-section.is-right.has-art .studio-art {
+  order: -1;
+}
+
+.studio-art {
+  display: grid;
+  gap: var(--s3);
+}
+
+.studio-shot {
+  margin: 0;
+  transform: rotate(var(--tilt));
+}
+
+.studio-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: calc(14 * var(--u));
+  box-shadow: 0 calc(12 * var(--u)) calc(28 * var(--u)) rgba(36, 21, 13, 0.14);
+}
+
+.studio-hero-text .studio-art {
+  margin-top: var(--s3);
+}
+
+.studio-study .study-foot {
+  margin-top: var(--s5);
+}
+
+.studio-study .lock-panel {
+  margin-left: var(--s4);
+}
+
+@media (max-width: 860px) {
+  .studio-hero,
+  .studio-section.has-art {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .studio-section.is-right .studio-section-text {
+    text-align: left;
+  }
+
+  .studio-section.is-right.has-art .studio-art {
+    order: 0;
+  }
+
+  .studio-section .studio-heading::after {
+    left: calc(-1 * var(--gutter));
+    right: calc(-1 * var(--gutter));
+  }
+
+  .studio-actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .studio-title-block,
+  .studio-study .lock-panel {
+    padding-left: 0;
+    margin-left: 0;
+  }
+
+  .deco-ribbon.at-title,
+  .deco-squiggle.at-left,
+  .deco-squiggle.at-left-low,
+  .deco-squiggle.at-right,
+  .deco-star {
+    opacity: 0.35;
+  }
+
+  .deco-fish.at-title {
+    left: auto;
+    right: 0;
+    top: calc(-95 * var(--u));
+    width: calc(110 * var(--u));
+  }
+}
+
+/* The studio layout draws its own edges, so the older study divider goes. */
+.studio-study.study {
+  border-top: 0;
+  padding-top: 0;
+}
+
+/* The page title gets the full width, so it sits on one line where it can. */
+.studio-lane-inner.wrap {
+  max-width: none;
+  width: min(var(--study-width), 100vw - 2 * var(--gutter));
+  padding-inline: 0;
+}
