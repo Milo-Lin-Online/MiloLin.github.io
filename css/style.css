@@ -6402,79 +6402,7 @@ body {
   overflow: visible;
 }
 
-.deco-ribbon.at-header {
-  left: -6vw;
-  top: 58%;
-  width: 82vw;
-  height: calc(330 * var(--u));
-  transform: rotate(-4deg);
-}
-
-.deco-squiggle.at-header-right {
-  right: calc(-30 * var(--u));
-  top: 64%;
-  width: calc(150 * var(--u));
-  transform: rotate(80deg);
-}
-
-.deco-ribbon.at-title {
-  left: calc(-1 * var(--gutter) - 150 * var(--u));
-  top: calc(-60 * var(--u));
-  width: calc(360 * var(--u));
-  height: calc(220 * var(--u));
-  transform: rotate(-58deg);
-}
-
-.deco-ribbon.at-bottom {
-  left: -4%;
-  bottom: calc(-120 * var(--u));
-  width: 46%;
-  height: calc(200 * var(--u));
-}
-
-.deco-squiggle.at-right {
-  right: calc(-1 * var(--gutter) - 30 * var(--u));
-  top: calc(-40 * var(--u));
-  width: calc(130 * var(--u));
-}
-
-.deco-squiggle.at-left,
-.deco-squiggle.at-left-low {
-  left: calc(-1 * var(--gutter) - 40 * var(--u));
-  width: calc(120 * var(--u));
-  transform: rotate(-12deg);
-}
-
-.deco-squiggle.at-left { top: calc(120 * var(--u)); }
-.deco-squiggle.at-left-low { top: 42%; }
-
-.deco-star {
-  width: calc(190 * var(--u));
-  transform: rotate(14deg);
-}
-
-.deco-star.at-right { right: calc(-1 * var(--gutter)); top: calc(-30 * var(--u)); }
-.deco-star.at-right-low { right: calc(-1 * var(--gutter) + 10 * var(--u)); bottom: 8%; }
-.deco-star.at-left-low { left: calc(-1 * var(--gutter)); bottom: 12%; transform: rotate(-20deg); }
-
-/* Three small fish beside the title. */
-.deco-fish.at-title {
-  left: min(64%, calc(640 * var(--u)));
-  top: calc(-30 * var(--u));
-  width: calc(170 * var(--u));
-  height: calc(140 * var(--u));
-}
-
-.deco-fish > span {
-  position: absolute;
-  width: calc(64 * var(--u));
-  transform: rotate(var(--r));
-}
-
-.deco-fish > span:nth-child(1) { left: 20%; top: 0; }
-.deco-fish > span:nth-child(2) { left: 62%; top: 28%; }
-.deco-fish > span:nth-child(3) { left: 0; top: 60%; }
-.deco-fish .fish-shape { width: 100%; height: auto; }
+/* Positions for each shape are under "Painted shapes from the design" at the end. */
 
 
 /* Page header: brown title, tagline tucked in under it. */
@@ -6537,7 +6465,7 @@ body {
   width: clamp(calc(170 * var(--u)), 16vw, calc(230 * var(--u)));
   padding: calc(14 * var(--u)) calc(14 * var(--u)) calc(18 * var(--u));
   border: calc(7 * var(--u)) solid var(--card-border);
-  border-radius: var(--card-radius);
+
   background: var(--card-bg);
   color: var(--studio-ink);
   text-align: center;
@@ -6735,12 +6663,7 @@ body {
 }
 
 .studio-action-fish {
-  width: calc(76 * var(--u));
-  transform: rotate(-14deg) scaleX(-1);
-}
-
-.studio-action-fish .fish-shape {
-  width: 100%;
+  width: calc(110 * var(--u));
   height: auto;
 }
 
@@ -6858,20 +6781,6 @@ body {
     margin-left: 0;
   }
 
-  .deco-ribbon.at-title,
-  .deco-squiggle.at-left,
-  .deco-squiggle.at-left-low,
-  .deco-squiggle.at-right,
-  .deco-star {
-    opacity: 0.35;
-  }
-
-  .deco-fish.at-title {
-    left: auto;
-    right: 0;
-    top: calc(-95 * var(--u));
-    width: calc(110 * var(--u));
-  }
 }
 
 /* The studio layout draws its own edges, so the older study divider goes. */
@@ -6885,4 +6794,481 @@ body {
   max-width: none;
   width: min(var(--study-width), 100vw - 2 * var(--gutter));
   padding-inline: 0;
+}
+
+
+/* ── Product page header: the painted picture, with live text on top ──────
+   The picture (img/site/product-header.webp) is the whole background. The
+   title, tagline and cards sit on it in the same places as the design, and
+   everything scales with the picture's width. */
+
+.studio-hero-head {
+  position: relative;
+  container-type: inline-size;
+  color: var(--studio-ink);
+}
+
+.hdr-box {
+  position: relative;
+  aspect-ratio: var(--hdr-ratio);
+  background: var(--hdr) center top / 100% 100% no-repeat;
+}
+
+.hdr-back {
+  position: absolute;
+  left: 1.6cqi;
+  top: 2.6cqi;
+  margin: 0;
+  font-size: max(calc(13 * var(--u)), 1.35cqi);
+}
+
+.hdr-title.studio-page-title {
+  position: absolute;
+  left: 4.8cqi;
+  top: 5.6cqi;
+  margin: 0;
+  font-size: 6.6cqi;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.hdr-tagline.studio-tagline {
+  position: absolute;
+  right: 14.2cqi;
+  top: 12.9cqi;
+  margin: 0;
+  padding: 0;
+  font-size: 2.45cqi;
+  white-space: nowrap;
+}
+
+/* The cards sit in the lower half of the picture, over its painted ribbons. */
+.hdr-cards {
+  position: absolute;
+  left: 3.5cqi;
+  right: 3.5cqi;
+  top: 22cqi;
+  bottom: 2.4cqi;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  gap: 1.1cqi;
+}
+
+.hdr-cards .studio-card {
+  flex: 1 1 0;
+  max-width: 16cqi;
+  width: auto;
+  gap: 0.4cqi;
+  padding: 1.1cqi 1cqi 1.3cqi;
+}
+
+.hdr-cards .studio-card-art {
+  margin-bottom: 0.3cqi;
+}
+
+.hdr-cards .studio-card-title { font-size: 1.3cqi; }
+.hdr-cards .studio-card-sub   { font-size: 0.86cqi; }
+.hdr-cards .studio-card-note  { font-size: 0.8cqi; margin-top: 0.3cqi; }
+.hdr-cards .studio-card-num   { font-size: 2.6cqi; }
+
+/* Below 1000px the cards would be too small to read, so the picture keeps
+   only its top strip (behind the title) and the cards scroll sideways under it. */
+@media (max-width: 999px) {
+  .hdr-box {
+    aspect-ratio: var(--hdr-phone-ratio);
+    background-image: var(--hdr-phone);
+  }
+
+  .hdr-back { top: 1.2cqi; font-size: calc(13 * var(--u)); }
+  .hdr-title.studio-page-title { top: 6cqi; font-size: 6.4cqi; }
+  .hdr-tagline.studio-tagline { top: 14.5cqi; right: auto; left: 4.8cqi; max-width: 66cqi; font-size: max(calc(13 * var(--u)), 2.6cqi); white-space: normal; }
+
+  .hdr-cards {
+    position: static;
+    justify-content: flex-start;
+    gap: var(--s2);
+    padding: var(--s3) var(--gutter) var(--s4);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+  }
+
+  .hdr-cards .studio-card {
+    flex: 0 0 auto;
+    width: calc(190 * var(--u));
+    max-width: none;
+    gap: calc(6 * var(--u));
+    padding: calc(14 * var(--u)) calc(14 * var(--u)) calc(18 * var(--u));
+    scroll-snap-align: start;
+  }
+
+  .hdr-cards .studio-card-title { font-size: calc(18 * var(--u)); }
+  .hdr-cards .studio-card-sub   { font-size: calc(13 * var(--u)); }
+  .hdr-cards .studio-card-note  { font-size: calc(12 * var(--u)); }
+  .hdr-cards .studio-card-num   { font-size: calc(36 * var(--u)); }
+}
+
+
+/* ── Painted shapes from the design ────────────────────────────────────────
+   Cut straight from the Way of Boats design, in img/shapes/. Positions are
+   measured from the study's own box; calc((100% - 100vw) / 2) is the edge
+   of the screen, so edge shapes bleed off the side as in the design. */
+
+img.deco {
+  height: auto;
+  max-width: none;
+}
+
+.deco-red-blob.at-title-left {
+  left: calc((100% - 100vw) / 2);
+  top: calc(-40 * var(--u));
+  width: calc(125 * var(--u));
+}
+
+/* The title block is only as wide as the title, so the fish always follow its end. */
+.studio-title-block {
+  position: relative;
+  display: inline-block;
+  max-width: calc(100% - 220 * var(--u));
+}
+
+.deco-fish-trio.at-title-end {
+  left: calc(100% + 24 * var(--u));
+  top: calc(-34 * var(--u));
+  width: calc(205 * var(--u));
+}
+
+/* The fish beside the live-site button sits in line, not floating. */
+img.deco.studio-action-fish {
+  position: static;
+}
+
+.deco-teal-squiggle.at-right {
+  right: calc((100% - 100vw) / 2);
+  top: calc(-60 * var(--u));
+  width: calc(165 * var(--u));
+}
+
+.deco-yellow-squiggle.at-left,
+.deco-yellow-squiggle.at-left-low {
+  left: calc((100% - 100vw) / 2);
+  width: calc(285 * var(--u));
+}
+
+.deco-yellow-squiggle.at-left { top: calc(180 * var(--u)); }
+.deco-yellow-squiggle.at-left-low { top: calc(560 * var(--u)); }
+
+.deco-teal-star {
+  width: calc(300 * var(--u));
+}
+
+.deco-teal-star.at-right-low { right: calc((100% - 100vw) / 2 + 40 * var(--u)); bottom: 6%; }
+.deco-teal-star.at-left-low { left: calc((100% - 100vw) / 2 + 30 * var(--u)); bottom: 10%; transform: rotate(-16deg); }
+
+/* The page header without a picture behind it. */
+.deco-ribbon-swirl.at-header { left: -2vw; top: 48%; width: min(48vw, calc(560 * var(--u))); }
+.deco-teal-squiggle.at-header-right { right: 0; top: 62%; width: calc(165 * var(--u)); }
+
+/* The swirl and star that close a page. */
+.studio-end {
+  position: relative;
+  height: calc(440 * var(--u));
+  margin-top: var(--s5);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.deco-ribbon-swirl.at-end-left { left: 2vw; top: 0; width: min(46vw, calc(600 * var(--u))); }
+.deco-teal-star.at-end-right { right: 8vw; top: calc(60 * var(--u)); width: min(30vw, calc(400 * var(--u))); }
+
+
+/* ── Case-study cards: the hand-drawn frames from the design ─────────────── */
+
+.studio-card {
+  --frame: url('../img/shapes/card-frame-peach.webp');
+  position: relative;
+  border: var(--frame-edge) solid transparent;
+  border-image: var(--frame) 64 fill / var(--frame-edge) stretch;
+  background: none;
+  box-shadow: none;
+  padding: calc(4 * var(--u)) calc(2 * var(--u)) calc(6 * var(--u));
+}
+
+.studio-card.tone-0 { --frame: url('../img/shapes/card-frame-teal.webp'); }
+.studio-card.tone-1 { --frame: url('../img/shapes/card-frame-sky.webp'); }
+.studio-card.tone-2 { --frame: url('../img/shapes/card-frame-peach.webp'); }
+
+.studio-card:hover,
+.studio-card:focus-visible {
+  box-shadow: none;
+  filter: drop-shadow(0 calc(10 * var(--u)) calc(16 * var(--u)) rgba(59, 26, 11, 0.14));
+}
+
+/* Card pictures take the soft blob shapes of the pictures in the design. */
+.studio-card-art {
+  border-radius: 0;
+  -webkit-mask: var(--art-mask) center / 100% 100% no-repeat;
+  mask: var(--art-mask) center / 100% 100% no-repeat;
+  --art-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 120' preserveAspectRatio='none'%3E%3Cpath d='M14,6 C60,0 140,2 186,8 C198,30 198,80 194,104 C170,96 150,118 120,116 C90,114 70,104 40,112 C20,118 8,110 6,96 C2,70 2,30 14,6 Z'/%3E%3C/svg%3E");
+}
+
+.studio-card.tone-1 .studio-card-art,
+.studio-card.tone-2 .studio-card-art {
+  --art-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 120' preserveAspectRatio='none'%3E%3Cpath d='M20,4 C70,0 150,0 184,10 C200,40 198,80 186,96 C150,108 100,104 60,114 C30,120 10,116 6,96 C0,60 4,24 20,4 Z'/%3E%3C/svg%3E");
+}
+
+.hdr-cards .studio-card {
+  padding: 0.2cqi 0.1cqi 0.4cqi;
+}
+
+@media (max-width: 860px) {
+  img.deco {
+    opacity: 0.5;
+  }
+
+  .studio-title-block {
+    display: block;
+    max-width: none;
+  }
+
+  .deco-fish-trio.at-title-end {
+    left: auto;
+    right: 0;
+    top: calc(-110 * var(--u));
+    width: calc(130 * var(--u));
+    opacity: 1;
+  }
+
+  img.deco.studio-action-fish {
+    opacity: 1;
+  }
+
+  .studio-end {
+    height: calc(260 * var(--u));
+  }
+}
+
+
+/* ── Name banner: your lettering, white, on the video ─────────────────────── */
+
+.hero-name.has-wordmark {
+  line-height: 0;
+}
+
+.hero-wordmark {
+  display: block;
+  width: clamp(calc(220 * var(--u)), 30vw, calc(470 * var(--u)));
+  height: auto;
+  filter: drop-shadow(0 calc(4 * var(--u)) calc(18 * var(--u)) rgba(0, 0, 0, 0.45));
+}
+
+/* The line under the name reads as written: "Product · Marketing · CGI". */
+.hero-role,
+.hero.is-lit .hero-role {
+  margin-top: var(--s2);
+  font-size: clamp(calc(18 * var(--u)), 1.9vw, calc(28 * var(--u)));
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  text-transform: none;
+}
+
+
+/* ── Rivers behind every page ────────────────────────────────────────────── */
+
+.page > .page-rivers {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.river {
+  position: absolute;
+  width: min(var(--river-w), calc(760 * var(--u)));
+  height: auto;
+  max-width: none;
+  opacity: var(--river-opacity);
+  pointer-events: auto;
+  transition: filter 0.5s var(--ease), opacity 0.5s var(--ease);
+}
+
+/* Down the side margins: about two thirds off the screen, so only the part
+   in the margin shows and the text column stays clear. */
+.river.is-left  { left: 0;  transform: translateX(-62%); }
+.river.is-right { right: 0; transform: translateX(62%); }
+.river.is-small { transform: none; }
+.river.is-left.is-small { left: var(--gutter); }
+.river.is-right.is-small { right: var(--gutter); }
+
+/* A soft glow at the edges when the mouse is over a river. */
+.river:hover,
+img.deco:hover {
+  filter: drop-shadow(0 0 calc(3 * var(--u)) var(--glow)) drop-shadow(0 0 calc(10 * var(--u)) var(--glow));
+}
+
+.river,
+img.deco {
+  --glow: rgba(120, 214, 255, 0.55);
+}
+
+.river-river-red,
+.river-river-coral,
+img.deco-ribbon-swirl,
+img.deco-red-blob,
+img.deco-red-squiggle {
+  --glow: rgba(255, 140, 100, 0.55);
+}
+
+/* The painted shapes on case studies can glow too. */
+.studio-deco img.deco,
+.studio-end img.deco {
+  pointer-events: auto;
+  transition: filter 0.5s var(--ease);
+}
+
+/* Home page: each river sits in an empty spot, behind everything else in
+   its section. The edge of the screen is calc((100% - 100vw) / 2). */
+.page {
+  overflow-x: clip;
+}
+
+.river[class*='spot-'] {
+  z-index: -1;
+}
+
+.river.spot-board {
+  left: calc((100% - 100vw) / 2);
+  top: calc(60 * var(--u));
+  width: min(34vw, calc(520 * var(--u)));
+  transform: translateX(-28%);
+}
+
+.river.spot-skills-below {
+  right: calc((100% - 100vw) / 2);
+  bottom: calc(-40 * var(--u));
+  width: min(32vw, calc(480 * var(--u)));
+  transform: translateX(22%);
+}
+
+.river.spot-cases {
+  right: calc((100% - 100vw) / 2);
+  top: calc(-200 * var(--u));
+  width: min(22vw, calc(330 * var(--u)));
+  transform: translateX(30%);
+}
+
+.river.spot-end {
+  left: calc((100% - 100vw) / 2);
+  top: calc(-30 * var(--u));
+  width: min(64vw, calc(980 * var(--u)));
+  transform: translateX(-6%);
+}
+
+.to-top-wrap {
+  min-height: calc(320 * var(--u));
+  align-items: center;
+}
+
+.to-top-wrap .to-top {
+  align-self: center;
+  height: auto;
+}
+
+@media (max-width: 860px) {
+  .river { opacity: calc(var(--river-opacity) * 0.55); }
+  .river.is-left  { transform: translateX(-70%); }
+  .river.is-right { transform: translateX(70%); }
+  .river.spot-board,
+  .river.spot-skills-below,
+  .river.spot-cases { display: none; }
+}
+
+
+/* ── "All work": slides in, and the arrow leads the way on hover ─────────── */
+
+.back-link,
+.hdr-back,
+.lane-back {
+  color: var(--ocean);
+  animation: back-in 0.8s var(--ease) both;
+}
+
+.back-link svg,
+.lane-back svg {
+  transition: transform 0.35s var(--ease);
+}
+
+.back-link::after,
+.lane-back::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(-4 * var(--u));
+  height: calc(2 * var(--u));
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.4s var(--ease);
+}
+
+.back-link:not(.hdr-back),
+.lane-back {
+  position: relative;
+}
+
+.back-link:hover svg,
+.back-link:focus-visible svg,
+.lane-back:hover svg,
+.lane-back:focus-visible svg {
+  transform: translateX(calc(-6 * var(--u)));
+}
+
+.back-link:hover::after,
+.back-link:focus-visible::after,
+.lane-back:hover::after,
+.lane-back:focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+@keyframes back-in {
+  from { opacity: 0; transform: translateX(calc(-24 * var(--u))); }
+  to   { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .back-link, .hdr-back, .lane-back { animation: none; }
+}
+
+
+/* ── Jump tiles: the same colours and grain as the painted shapes ────────── */
+
+.jump-tile                  { background: linear-gradient(135deg, #5fb3ae, #9ad8d3); }
+.jump-tile:nth-child(4n + 2) { background: linear-gradient(135deg, #e85a4f, #f6b59a); }
+.jump-tile:nth-child(4n + 3) { background: linear-gradient(135deg, #4cc6e6, #b9ecf7); }
+.jump-tile:nth-child(4n + 4) { background: linear-gradient(135deg, #f2b24c, #f9dc8e); }
+
+/* Paper grain over each tile. */
+.jump-tile::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.35;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+.jump-label {
+  text-shadow: 0 calc(2 * var(--u)) calc(10 * var(--u)) rgba(0, 0, 0, 0.35), 0 0 calc(2 * var(--u)) rgba(0, 0, 0, 0.25);
+}
+
+.deco-red-squiggle.at-title-left {
+  left: calc((100% - 100vw) / 2 - 40 * var(--u));
+  top: calc(-60 * var(--u));
+  width: calc(190 * var(--u));
+  transform: rotate(-8deg);
 }

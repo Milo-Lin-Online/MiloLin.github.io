@@ -521,6 +521,7 @@ const caseIndex = () => {
   const list = portfolio.caseStudies;
   return !list.length ? '' : `
   <section class="section wrap is-wide" id="case-studies">
+    ${river('river-red', 'cases')}
     <div class="section-head" data-reveal>
       <p class="label">${esc(H.casesLabel)}</p>
       <h2 class="t-med">${esc(H.casesHeading)}</h2>
@@ -610,50 +611,50 @@ const lockMark = (c) => c.locked ? `<span class="lock-mark" title="Password prot
 /** **bold** in case-study text becomes bold. */
 const boldText = (s) => esc(s).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
 
-/* The painted shapes. Each call gets its own gradient id. */
-let decoCount = 0;
+/* The painted shapes, cut straight from the design and kept in img/shapes/. */
+const SHAPE_FOLDER = 'img/shapes/';
+const shape = (name, cls) => `<img class="deco deco-${name} ${cls || ''}" src="${SITE_ROOT + SHAPE_FOLDER + name}.webp" alt="" aria-hidden="true">`;
 
-const decoRibbon = (cls) => {
-  const id = 'ribbon' + (++decoCount);
-  const d = 'M-30,205 C70,95 150,255 255,170 S440,45 670,125';
-  return `<svg class="deco deco-ribbon ${cls}" viewBox="0 0 640 260" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-    <defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="0.3">
-      <stop offset="0" stop-color="var(--ribbon-1)"/><stop offset="0.5" stop-color="var(--ribbon-2)"/>
-      <stop offset="0.8" stop-color="var(--ribbon-3)"/><stop offset="1" stop-color="var(--ribbon-4)"/></linearGradient></defs>
-    <path d="${d}" fill="none" stroke="url(#${id})" stroke-width="66" stroke-linecap="round"/>
-    <path d="${d}" fill="none" stroke="var(--ribbon-3)" stroke-width="30" stroke-linecap="round" opacity="0.75"/>
-    <path d="${d}" fill="none" stroke="var(--ribbon-4)" stroke-width="10" stroke-linecap="round" opacity="0.8"/>
-  </svg>`;
-};
-
-const decoSquiggle = (cls, tone) => `<svg class="deco deco-squiggle ${cls}" viewBox="0 0 200 270" aria-hidden="true" focusable="false">
-    <path d="M150,12 C60,42 172,112 92,142 S18,232 122,256" fill="none" stroke="var(--${tone}-dark)" stroke-width="40" stroke-linecap="round"/>
-    <path d="M150,12 C60,42 172,112 92,142 S18,232 122,256" fill="none" stroke="var(--${tone}-light)" stroke-width="14" stroke-linecap="round" transform="translate(-7,-5)"/>
-  </svg>`;
-
-const decoStar = (cls) => {
-  const id = 'star' + (++decoCount);
-  return `<svg class="deco deco-star ${cls}" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
-    <defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="var(--squiggle-teal-light)"/><stop offset="1" stop-color="var(--squiggle-teal-dark)"/></linearGradient></defs>
-    <path d="M100,4 Q113,87 196,100 Q113,113 100,196 Q87,113 4,100 Q87,87 100,4 Z" fill="url(#${id})"/>
-  </svg>`;
-};
-
-const decoFish = (cls) => `<span class="deco deco-fish ${cls}" aria-hidden="true">
-    <span style="--r:-18deg">${fishShape('var(--coral)', { still: true })}</span>
-    <span style="--r:12deg">${fishShape('var(--lagoon)', { still: true })}</span>
-    <span style="--r:-30deg">${fishShape('var(--mango)', { still: true })}</span>
-  </span>`;
-
-/* Five arrangements of shapes, taken in turn so no two studies look stamped out. */
+/* Five arrangements of shapes, taken in turn so no two studies look stamped out.
+   The third (Way of Boats, the third study) is the design exactly. The fish
+   trio always swims just after the title. */
 const DECO_SETS = [
-  () => decoRibbon('at-title') + decoFish('at-title') + decoSquiggle('at-right', 'squiggle-teal') + decoSquiggle('at-left-low', 'squiggle-yellow'),
-  () => decoSquiggle('at-left', 'squiggle-yellow') + decoFish('at-title') + decoStar('at-right-low'),
-  () => decoRibbon('at-title') + decoFish('at-title') + decoSquiggle('at-right', 'squiggle-teal') + decoStar('at-left-low'),
-  () => decoFish('at-title') + decoSquiggle('at-right', 'squiggle-yellow') + decoRibbon('at-bottom'),
-  () => decoStar('at-right') + decoSquiggle('at-left-low', 'squiggle-teal') + decoFish('at-title'),
+  () => shape('yellow-squiggle', 'at-left') + shape('teal-star', 'at-right-low'),
+  () => shape('red-blob', 'at-title-left') + shape('teal-squiggle', 'at-right') + shape('teal-star', 'at-left-low'),
+  () => shape('red-blob', 'at-title-left') + shape('teal-squiggle', 'at-right') + shape('yellow-squiggle', 'at-left-low'),
+  () => shape('red-squiggle', 'at-title-left') + shape('teal-squiggle', 'at-right') + shape('yellow-squiggle', 'at-left-low'),
+  () => shape('red-blob', 'at-title-left') + shape('teal-star', 'at-right-low') + shape('yellow-squiggle', 'at-left'),
 ];
+
+/* Flowing rivers behind a whole page. Each is placed down the page by
+   percentage and tucked against one edge, so text stays clear. They glow
+   slightly when the mouse passes over a bit that isn't under text. */
+const RIVER_LAYOUTS = {
+  lane: [
+    ['river-blue-long', 'is-right', 3, 34],
+    ['river-coral', 'is-left', 24, 40],
+    ['river-blue', 'is-right', 46, 30],
+    ['river-red', 'is-left', 66, 26],
+    ['river-blue-long', 'is-right', 86, 32],
+  ],
+  case: [
+    ['river-blue-long', 'is-right', 24, 32],
+    ['river-coral', 'is-left', 56, 40],
+    ['river-blue', 'is-right', 80, 28],
+  ],
+};
+
+/* Rivers down the side margins of a page, mostly off the edge so the text
+   column stays clear. */
+const pageRivers = (layout) => `<div class="page-rivers" aria-hidden="true">${(RIVER_LAYOUTS[layout] || []).map(([name, cls, top, width]) =>
+  `<img class="river river-${name} ${cls}" src="${SITE_ROOT + SHAPE_FOLDER + name}.webp" alt=""
+    style="top:${top}%;--river-w:${width}vw" loading="lazy">`).join('')}</div>`;
+
+/* One river tucked into a particular empty spot of the home page. */
+const river = (name, spot) => `<img class="river river-${name} spot-${spot}" src="${SITE_ROOT + SHAPE_FOLDER + name}.webp" alt="" aria-hidden="true" loading="lazy">`;
+
+/* The swirl and star that close a page, as at the bottom of the design. */
+const pageEnd = () => `<div class="studio-end" aria-hidden="true">${shape('ribbon-swirl', 'at-end-left')}${shape('teal-star', 'at-end-right')}</div>`;
 
 /** Pulls the big picture out of a study: a video, the cover, a triptych, or the first picture. */
 function splitHero(c, sections) {
@@ -711,6 +712,7 @@ function studioStudy(c, level, index) {
     <header class="studio-title-block" data-reveal>
       <${titleTag} class="studio-title fit-title">${breakable(c.title)} ${lockMark(c)}</${titleTag}>
       ${c.subtitle ? `<p class="studio-subtitle">${esc(c.subtitle)}</p>` : ''}
+      ${shape('fish-trio', 'at-title-end')}
     </header>
     ${locked ? lockPanel(c) : `
     <div class="studio-hero${first ? '' : ' is-solo'}" data-reveal>
@@ -719,7 +721,7 @@ function studioStudy(c, level, index) {
     </div>
     ${c.link ? `<p class="studio-actions"><a class="case-visit" href="${esc(c.link)}" target="_blank" rel="noreferrer noopener"
         data-tip="Open the live site in a new tab">${esc(SITE.labels.visit)} ${icon('arrowRight', 16)}</a>
-        <span class="studio-action-fish" aria-hidden="true">${fishShape('var(--coral)', { still: true })}</span></p>` : ''}
+        ${shape('red-fish', 'studio-action-fish')}</p>` : ''}
     ${rest.map((sec, i) => {
       const art = sectionArt(sec);
       return `<section class="studio-section ${i % 2 === 0 ? 'is-right' : 'is-left'}${art ? ' has-art' : ''}" data-reveal>
@@ -734,6 +736,7 @@ const casesHome = () => {
 };
 
 const casePage = (c) => `<main id="main" class="page case-page studio-page">
+  ${pageRivers('case')}
   <div class="wrap">
     <a class="lane-back" href="${pageHref(casesHome())}" data-nav="${casesHome()}" data-tip="Back to all case studies">
       ${icon('arrowLeft', 16)} ${esc(SITE.labels.allCases)}</a>
@@ -743,14 +746,16 @@ const casePage = (c) => `<main id="main" class="page case-page studio-page">
     <a class="to-top" href="${pageHref(casesHome())}" data-nav="${casesHome()}" data-tip="Back to all case studies">
       ${icon('arrowLeft', 18)} ${esc(SITE.labels.allCases)}</a>
   </div>
+  ${pageEnd()}
 </main>`;
 
-/* A card for each study at the top of the page that lists them. */
+/* A card for each study. Its frame is one of the hand-drawn cards from the
+   design (img/shapes/card-frame-*.webp): teal, sky and peach, taken in turn. */
 const studioCard = (c, i) => {
   const vid = c.sections.map((s) => s.video && parseVideoLink(s.video.src)).find((v) => v && v.thumb);
   const firstImg = (c.sections.find((s) => s.images.length) || { images: [] }).images[0];
   const art = (c.cover && c.cover.src) || (firstImg && firstImg.src) || (vid && vid.thumb) || '';
-  return `<a class="studio-card tone-${i % 4}" href="#study-${esc(c.id)}" data-anchor="study-${esc(c.id)}"
+  return `<a class="studio-card tone-${i % 3}" href="#study-${esc(c.id)}" data-anchor="study-${esc(c.id)}"
     data-tip="Jump to ${esc(c.title)}" data-reveal data-delay="${Math.min(i, 4)}">
     <span class="studio-card-art">${art
       ? `<img src="${esc(art)}" alt="" loading="lazy" onerror="this.remove()">`
@@ -765,12 +770,14 @@ const studioCard = (c, i) => {
 function laneStudies(lane) {
   const list = portfolio.caseStudies;
   if (!lane.showsCaseStudies || !list.length) return '';
-  return `<section class="studio-cards" id="study-toc" aria-label="Case studies">${list.map(studioCard).join('')}</section>
+  const cards = lane.headerImage ? '' : `<section class="studio-cards" id="study-toc" aria-label="Case studies">${list.map(studioCard).join('')}</section>`;
+  return `${cards}
   <div class="studio-band" data-reveal><p class="studio-band-text">${esc(SITE.labels.casesBand)}</p></div>
   <div class="studio-stack">${list.map((c, i) => `<article class="study studio-study" id="study-${esc(c.id)}">
     ${studioStudy(c, 'h3', i)}
     <p class="study-foot"><a href="#study-toc" data-anchor="study-toc">${icon('arrowLeft', 14)} ${esc(SITE.labels.backToList)}</a></p>
-  </article>`).join('')}</div>`;
+  </article>`).join('')}</div>
+  ${pageEnd()}`;
 }
 
 
@@ -792,7 +799,9 @@ function homePage() {
         ? `<video src="${SITE_ROOT + HERO_VIDEO}" autoplay loop muted playsinline></video>` : ''}<span class="hero-screen"></span></div>
       <div class="hero-inner wrap">
         <div class="hero-text">
-          <h1 class="hero-name">${esc(S.heroName)}</h1>
+          <h1 class="hero-name${WORDMARK ? ' has-wordmark' : ''}">${WORDMARK
+            ? `<img class="hero-wordmark" src="${SITE_ROOT + WORDMARK}" alt="${esc(S.name)}">`
+            : esc(S.heroName)}</h1>
           <p class="hero-role">${esc(S.heroLine)}</p>
         </div>
         <figure class="hero-blob">
@@ -803,6 +812,7 @@ function homePage() {
     </header>
 
     <section class="section">
+      ${river('river-blue-long', 'board')}
       ${hanger()}
       <div class="board-wide" style="position:relative">
         <span class="board-callout">${esc(B.clickMe)}</span>
@@ -815,6 +825,7 @@ function homePage() {
     </section>
 
     <section class="section wrap is-wide" id="experience">
+      ${river('river-blue', 'skills-below')}
       <div class="work-split">
         <div>
           <div class="section-head" data-reveal>
@@ -858,6 +869,7 @@ function homePage() {
         </div>` })}
 
     <div class="wrap to-top-wrap">
+      ${river('river-coral', 'end')}
       <button type="button" class="to-top" id="toTop" data-tip="Back to the top of the page">${icon('arrowUp', 18)} ${esc(H.backToTop)}</button>
     </div>
   </main>`;
@@ -873,22 +885,30 @@ function lanePage(lane) {
   if (lane.showsCaseStudies) {
     return `
   <main id="main" class="page studio-page">
+    ${lane.headerImage ? `
+    <header class="studio-hero-head" style="--hdr:url('${esc(lane.headerImage)}');--hdr-phone:url('${esc(lane.headerImagePhone)}')">
+      <div class="hdr-box">
+        <a class="back-link hdr-back" href="${pageHref('home')}" data-nav="home">${icon('arrowLeft', 16)} ${esc(SITE.labels.allWork)}</a>
+        <h1 class="studio-page-title hdr-title" data-reveal>${esc(lane.label.replace(/\s*\/\s*/g, ' / '))}</h1>
+        <p class="studio-tagline hdr-tagline" data-reveal data-delay="1">${esc(lane.tagline)}</p>
+      </div>
+      <nav class="hdr-cards" id="study-toc" aria-label="Case studies">${portfolio.caseStudies.map(studioCard).join('')}</nav>
+    </header>` : `
     <header class="studio-lane-head">
-      <div class="studio-deco" aria-hidden="true">${decoRibbon('at-header')}${decoSquiggle('at-header-right', 'squiggle-teal')}</div>
+      <div class="studio-deco" aria-hidden="true">${shape('ribbon-swirl', 'at-header')}${shape('teal-squiggle', 'at-header-right')}</div>
       <div class="wrap studio-lane-inner">
         <a class="back-link" href="${pageHref('home')}" data-nav="home">${icon('arrowLeft', 16)} ${esc(SITE.labels.allWork)}</a>
-        ${lane.headerArt ? `<img class="studio-header-art" src="${esc(lane.headerArt)}" alt="" onerror="this.remove()">` : ''}
         <h1 class="studio-page-title fit-title" data-reveal>${breakable(lane.label.replace(/\s*\/\s*/g, ' / '))}</h1>
         <p class="studio-tagline" data-reveal data-delay="1">${esc(lane.tagline)}</p>
       </div>
-    </header>
+    </header>`}
     ${laneStudies(lane)}
     <div class="wrap">${related}</div>
   </main>`;
   }
 
   return `
-  <main id="main" class="page"><div class="wrap">
+  <main id="main" class="page">${pageRivers('lane')}<div class="wrap">
     <a class="back-link" href="${pageHref('home')}" data-nav="home">${icon('arrowLeft', 16)} ${esc(SITE.labels.allWork)}</a>
     <header class="lane-head section">
       <span class="blob blob-ocean" data-parallax="0.22" style="width:300px;height:280px;top:-40px;right:-6%"></span>

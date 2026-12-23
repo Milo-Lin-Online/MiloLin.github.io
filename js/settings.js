@@ -17,6 +17,9 @@ var HERO_VIDEO = 'video/hero.mp4';
 var AVATAR    = 'img/site/avatar.webp';
 var AVATAR_2X = 'img/site/avatar@2x.webp';
 
+/* Your name in the banner, as lettering. Leave '' to use plain text instead. */
+var WORDMARK = 'img/site/wordmark-white.webp';
+
 /* Start-up state of the switches in the footer. Visitors can flip them. */
 var FISH_CURSOR_ON = true;   /* also off on touch screens and for reduced motion */
 var STARS_ON       = true;   /* also off for reduced motion */

@@ -87,15 +87,10 @@
   --studio-ink:   #24150d;            /* case-study text: near-black brown */
   --studio-rule:  #6fb8b5;            /* the teal lines under section headings */
   --study-band:   var(--coral);       /* the red "Case Studies:" band */
-  --ribbon-1: #d9042b;                /* the painted ribbon, from its outer colour */
-  --ribbon-2: #ef4a2e;
-  --ribbon-3: #f8b48a;
-  --ribbon-4: #fbe3a6;                /* ...to its pale centre */
-  --squiggle-teal-dark:    #5fb3ae;
-  --squiggle-teal-light:   #9ad8d3;
-  --squiggle-yellow-dark:  #f2c94c;
-  --squiggle-yellow-light: #f9e39a;
-  --card-radius: calc(26 * var(--u)); /* corner rounding on the case-study cards */
+  --frame-edge: calc(22 * var(--u));  /* how thick the hand-drawn card edge is drawn */
+  --river-opacity: 0.9;                 /* how strong the rivers behind the pages are (0-1) */
+  --hdr-ratio: 1366 / 657;            /* width / height of img/site/product-header.webp */
+  --hdr-phone-ratio: 1366 / 307;      /* width / height of the phone version */
 
   /* ---- TOP BAR ----------------------------------------------------------- */
   --nav-name-gap: clamp(calc(32 * var(--u)), 8vw, calc(220 * var(--u)));  /* space between your name and the menu */
