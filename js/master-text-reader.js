@@ -25,7 +25,7 @@ var MASTER_KEYS = {
   'page': ['address', 'tagline', 'case studies', 'jump to', 'header image', 'header image phone'],
   'project': ['folder', 'image', 'video', 'stat', 'view'],
   'case study': ['address', 'folder', 'tags', 'client', 'role', 'year', 'link', 'cover', 'summary', 'locked',
-                 'subtitle', 'card note'],
+                 'subtitle', 'card note', 'card group', 'link label'],
   'case section': ['image', 'triptych', 'video'],
 };
 
@@ -204,7 +204,8 @@ function readMasterText(text) {
         backToList: get(lb, 'back to list'), relatedWork: get(lb, 'related work'),
         tools: get(lb, 'tools'), progression: get(lb, 'progression'),
         casesBand: get(lb, 'case studies band', 'Case Studies:'),
-        lockedHeading: get(lb, 'locked heading', 'This case study is password protected'),
+        /* An empty "locked heading:" line means no heading at all. */
+        lockedHeading: lb['locked heading'] != null ? lb['locked heading'] : 'This case study is password protected',
         lockedNote: get(lb, 'locked note', 'It covers confidential work.'),
         unlock: get(lb, 'unlock', 'Unlock'),
         wrongPassword: get(lb, 'wrong password', 'That password didn\u2019t work.'),
@@ -276,6 +277,8 @@ function readMasterText(text) {
         summary: get(cf, 'summary'),
         subtitle: get(cf, 'subtitle'),
         cardNote: get(cf, 'card note'),
+        cardGroup: get(cf, 'card group'),
+        linkLabel: get(cf, 'link label'),
         cover: cf.cover ? { src: imagePath(cfolder, cf.cover), file: cf.cover } : null,
         folder: cfolder,
         /* locked: yes -> the text and slides are encrypted in locked-study.js in its folder */

@@ -74,7 +74,8 @@
                          address, folder, tags, client, role, year, link,
                          cover (a picture), summary,
                          subtitle (the italic line under the big title),
-                         card note (the small line on its card).
+                         card note (the small line on its card),
+                         link label (the words on the live-site button).
                          The first picture, video or cover is shown big at
                          the top. **bold** makes words bold.
                          == Section heading  starts each section. Inside one:
@@ -180,8 +181,8 @@ related work: Related work
 tools: Tools & methods
 progression: Progression
 case studies band: Case Studies:
-locked heading: This case study is password protected
-locked note: It covers confidential work at WB Games. Ask me for the password.
+locked heading:
+locked note: Confidential work from my work at Warner Brothers Games! Please feel free to email me for the password :)
 unlock: Unlock
 wrong password: That password didn’t work. Try again.
 unlocking: Unlocking…
@@ -652,40 +653,14 @@ Created the safety signage and marketing packets, painted the physical ride, and
 
 Moved the SolidWorks files to USDz so the proposal could be shown to anyone, on anything.
 
-[CASE STUDY: Wuthering Heights EPK]
-subtitle: a travelling tea party to bring a film back into the conversation
-card note: Marketing pitch · Electronic press kit
-address: wuthering-heights-epk
-folder: case-studies/1-wuthering-heights-epk
-tags: Marketing, Campaign, Press kit
-client: Warner Bros. Discovery
-role: Marketing pitch and electronic press kit
-year: 2026
-summary: An electronic press kit and experiential campaign pitch built to bring a film back into the conversation - a travelling tea party across three cities.
+# Case studies appear in this order. Ones with the same "card group:" share
+# one card at the top of the Product page (title | small line under it).
+# NPE Tournament Grounds and Crafting Flashbacks are password protected:
+# only these lines are public; their text and slides are in locked-study.js.
 
-==
-triptych: 01-triptych-1.webp, 01-triptych-2.webp, 01-triptych-3.webp
-
-== The problem
-
-The initial problem/challenge presented by WB was to create a new sense of popularity for the film. In doing so, build hype for people who want to rewatch and people who haven't watched yet.
-
-Assumptions about the audience: - the drama and intrigue, or having read the book, was what motivated people to watch - having an item from the film or photos as if you were part of the film makes people feel involved with the process, causing them to have a strong relationship with the media/medium
-
-== The press kit
-
-The kit runs as a triptych: the film summary, cast and crew and the director's intent on the left; the campaign itself - the "Wuthering Heights" tea party, phased across five stages from fragmented social stills through to the carriage experience popping up in Melborn Gardens, Central Park and Hyde Park - in the middle; and the audience, partnerships and run of show on the right.
-
-The partners were chosen off the audience rather than off the budget: Sephora, Victoria's Secret, Cartier and London Fog, each matched to something the campaign could actually hand someone.
-
-== Audience and insight
-
-Though I had very little time for this quick turn around challenge, the target was built from a sample of seven interviews, split between people who had and had not read the book, and the insight that came back was about the surreal pairing of the setting with modern costume and sound rather than about the story.
-
-Locations were chosen where the audience already is - Melborn Gardens, Hyde Park, Central Park - and the run of show was built to 1.5 weeks.
-
-[CASE STUDY: Packs Studio Tool]
-subtitle: an internal hub for live game monetization data
+[CASE STUDY: Monetization/Live Ops Tool]
+card group: WB Games Boston | Live-ops, monetization and data at Warner Bros. Games
+subtitle: Created for Game of Thrones Conquest, allowing PMs to iterate faster and make informed decisions
 card note: Product tooling · WB Games
 address: packs-studio-tool
 folder: case-studies/2-packs-studio-tool
@@ -696,6 +671,7 @@ year: 2026
 summary: An internal hub that pulls live game data so the monetization team can build bundles from evidence instead of rough maths.
 
 == Purpose
+video: https://youtu.be/FpMxSc4Rrus
 
 Efficiency and supporting strategic thinking with an informational hub tailored to our product.
 
@@ -718,6 +694,32 @@ Onboarding features include a tutorial for new hires or co-ops to use the tool. 
 Packs and bundles were shipped faster and on time, fewer mistakes were made, and a large amount of tickets were created to inflate or regulate our values based on the analytics analysis the tool provided.
 
 This helped us get on a better playing field for future monetization opportunities.
+
+[CASE STUDY: NPE Tournament Grounds]
+card group: WB Games Boston | Live-ops, monetization and data at Warner Bros. Games
+subtitle: testing a competitive event in a new player experience
+card note: Password protected
+address: tournament-grounds
+folder: case-studies/6-tournament-grounds
+locked: yes
+tags: Product, Live ops, Data
+client: WB Games Boston — Warner Bros. Discovery
+role: Product Management Co-op
+year: 2026
+summary: An A/B test of adding a competitive event to a mobile game's new player experience, and what it did to spend, conversion and retention.
+
+[CASE STUDY: Crafting Flashbacks]
+card group: WB Games Boston | Live-ops, monetization and data at Warner Bros. Games
+subtitle: what regrouping crafting packs did to revenue per player
+card note: Password protected
+address: crafting-flashbacks
+folder: case-studies/7-crafting-flashbacks
+locked: yes
+tags: Product, Monetization, Data
+client: WB Games Boston — Warner Bros. Discovery
+role: Product Management Co-op
+year: 2026
+summary: A readout comparing two Flashback months for a game's crafting packs, and what regrouping the packs did to revenue per player.
 
 [CASE STUDY: Way of Boats]
 subtitle: a community oriented productivity site
@@ -762,6 +764,38 @@ Free-to-play aspect: items can be earned, and packs are limited on a cycle to en
 
 Streak resets give players the ability to patch up missed streak days, one day per reset, which can be used ahead of time like sick days. Fish food allows the ability to steal fish from others, bought in groups for retaliation. Data can be transferred to another group or room.
 
+[CASE STUDY: Wuthering Heights EPK]
+subtitle: a travelling tea party to bring a film back into the conversation
+card note: Marketing pitch · Electronic press kit
+address: wuthering-heights-epk
+folder: case-studies/1-wuthering-heights-epk
+tags: Marketing, Campaign, Press kit
+client: Warner Bros. Discovery
+role: Marketing pitch and electronic press kit
+year: 2026
+summary: An electronic press kit and experiential campaign pitch built to bring a film back into the conversation - a travelling tea party across three cities.
+
+==
+triptych: 01-triptych-1.webp, 01-triptych-2.webp, 01-triptych-3.webp
+
+== The problem
+
+The initial problem/challenge presented by WB was to create a new sense of popularity for the film. In doing so, build hype for people who want to rewatch and people who haven't watched yet.
+
+Assumptions about the audience: - the drama and intrigue, or having read the book, was what motivated people to watch - having an item from the film or photos as if you were part of the film makes people feel involved with the process, causing them to have a strong relationship with the media/medium
+
+== The press kit
+
+The kit runs as a triptych: the film summary, cast and crew and the director's intent on the left; the campaign itself - the "Wuthering Heights" tea party, phased across five stages from fragmented social stills through to the carriage experience popping up in Melborn Gardens, Central Park and Hyde Park - in the middle; and the audience, partnerships and run of show on the right.
+
+The partners were chosen off the audience rather than off the budget: Sephora, Victoria's Secret, Cartier and London Fog, each matched to something the campaign could actually hand someone.
+
+== Audience and insight
+
+Though I had very little time for this quick turn around challenge, the target was built from a sample of seven interviews, split between people who had and had not read the book, and the insight that came back was about the surreal pairing of the setting with modern costume and sound rather than about the story.
+
+Locations were chosen where the audience already is - Melborn Gardens, Hyde Park, Central Park - and the run of show was built to 1.5 weeks.
+
 [CASE STUDY: Hop or Croak]
 subtitle: a kids and family board game for Board
 card note: A Generate Product Studio project for the hardware games device Board
@@ -772,6 +806,7 @@ client: Board - board.fun
 role: Lead, Generate Product Development Studio
 year: 2026
 link: https://board.fun/
+link label: Client product available here!
 cover: cover.webp
 summary: A kids and family board game built for Board, a 24-inch face-to-face console where the pieces sit on the screen. Led a team of 11 through three months and a public showcase.
 
@@ -833,36 +868,14 @@ It shipped as Hop or Croak: race to the finish, escape the evil fish, live your 
 == The showcase
 image: 05-project-leads.webp
 image: 05-showcase-table.webp
+image: 06-the-team.webp
+image: 07-three-laptops-deep.webp
 
 We showed Hop or Croak at the Generate end-of-semester showcase, on the real console, with people playing it rather than watching a slide about it.
 
 That is the part a pitch deck cannot do for you. You find out in about ten seconds whether a stranger can sit down at a table they have never seen, pick up a piece, and know what to do with it. Watching a family work the race out without anyone explaining it was the test the whole three months had been building toward.
 
 The three of us in the second photo were the project leads.
-
-== The team
-image: 06-the-team.webp
-
-As a Lead for Generate Product Development Studio and a founding member for our games team under our client Board, my skills as a leader, product developer, and art director have flourished.
-
-The most rewarding part of Generate has been helping lead our team of 11 through the game's lifecycle and even being able to bring my work experience as a Product Manager at WB Games to mentor and facilitate user-oriented decisions towards a better player experience. I want to shout out all my teammates, especially Emily Ott, Ching Lun Chow, and Jiaxu Li, who locked in with me during late nights. And here's to the whole team who worked with me these past 3 months: Alison Han, Sloane Sackett, Sasha Vann, Austin Jackson, Wenli Guan, Lawrence Xie, Santiago Poncio, and Jack Reinhard
-
-Seriously, from being part of the founding team of Generate Games branch, we've come a long way. Knowing that they have a bright future ahead, I look forward to seeing what they do under new leadership!
-
-The Board has always been a product with a bright future in the tabletop and board game industry. Contributing to their business model, my team and I created Hop or Croak: A kids and family-oriented board game where you race to the finish, escape the evil fish, and live your best life eating flies. This experience was a test of my 3D skills, game design, UI/UX experience, and decision-making skills; I'm especially proud of my team and our product. Board applied as a client to help develop and create better experiences, and I have no doubt that we accomplish their need. Classes are one thing, but learning product management by building straight from a client's needs and pain points has been a real-world chance to grow as a product developer.
-
-Anyway, this isn't the full case study, but check out my portfolio in the new year!
-
-I'll definitely have another epic project to add after this wonderful year with the Generate Games Branch :))
-
-And if you want to watch the full showcase presentations, click here! https://lnkd.in/e_q72WwR
-
-Credits to Alison Han for rendering this piece !
-
-== Behind it
-image: 07-three-laptops-deep.webp
-
-Three laptops deep in the lab, fall 2026.
 
 [CASE STUDY: Garden Society]
 subtitle: a VR productivity app that grows a garden with your friends
@@ -885,10 +898,10 @@ We want our users to achieve their goals by building habits and friendships with
 Team MTV Cribs: Milo Lin, Thomas Yi, Valentina Uribe Salcedo and Danny Chavez.
 
 == Why it matters
+image: 02-why-it-matters.webp
 image: 02-accountability-research.webp
 image: 02-loneliness-data.webp
 image: 02-sustainability-education.webp
-image: 02-why-it-matters.webp
 
 Accountability groups are one of the most reliable ways to build a habit. Atomic Habits, Good to Great and The Defining Decade all land in the same place: social promise and pack mentality are what make people follow through.
 
@@ -961,34 +974,6 @@ Remote work itself costs nothing, which is the point of building the team that w
 
 ==
 video: https://youtu.be/jPPpALCOZT4
-
-# ---- Password-protected case studies ------------------------------------------
-# Only the lines below are public. The text and slides are encrypted inside
-# locked-study.js in each folder. To change them, open tools/lock.html.
-
-[CASE STUDY: NPE Tournament Grounds]
-subtitle: testing a competitive event in a new player experience
-card note: Password protected
-address: tournament-grounds
-folder: case-studies/6-tournament-grounds
-locked: yes
-tags: Product, Live ops, Data
-client: WB Games Boston — Warner Bros. Discovery
-role: Product Management Co-op
-year: 2026
-summary: An A/B test of adding a competitive event to a mobile game's new player experience, and what it did to spend, conversion and retention.
-
-[CASE STUDY: Crafting Flashbacks]
-subtitle: what regrouping crafting packs did to revenue per player
-card note: Password protected
-address: crafting-flashbacks
-folder: case-studies/7-crafting-flashbacks
-locked: yes
-tags: Product, Monetization, Data
-client: WB Games Boston — Warner Bros. Discovery
-role: Product Management Co-op
-year: 2026
-summary: A readout comparing two Flashback months for a game's crafting packs, and what regrouping the packs did to revenue per player.
 
 #####################################   END   #####################################
 `;

@@ -570,7 +570,7 @@ const lockPanel = (c) => {
   const busy = LOCKED_STATE[c.id] === 'busy';
   return `<section class="lock-panel" data-reveal>
     <span class="lock-icon">${icon('lock', 26)}</span>
-    <h3 class="lock-heading">${esc(L.lockedHeading)}</h3>
+    ${L.lockedHeading ? `<h3 class="lock-heading">${esc(L.lockedHeading)}</h3>` : ''}
     <p class="lock-note">${esc(L.lockedNote)}</p>
     <form class="lock-form" data-unlock="${esc(c.id)}">
       <label class="sr-only" for="pw-${esc(c.id)}">Password for ${esc(c.title)}</label>
@@ -678,24 +678,46 @@ function splitHero(c, sections) {
 const heroMedia = (c, hero, slides) => {
   if (slides && slides.length) return slideshow(c, slides);
   if (!hero) return '';
-  if (hero.kind === 'video') return `<div class="studio-video">${reelBlock(hero.src, 'Play ' + c.title)}</div>`;
+  if (hero.kind === 'video') return videoOrSpace(hero.src, 'Play ' + c.title);
   if (hero.kind === 'triptych') return artColumn({ images: hero.imgs });
   return `<figure class="studio-hero-img"><img src="${esc(hero.img.src)}" alt="${esc(hero.img.alt || c.title)}" loading="lazy"></figure>`;
 };
+
+/* A video, or - when the line says something like "coming soon" instead of
+   a link - a space held for it. */
+const videoOrSpace = (src, label) => /^(https?:)?\/\//.test(src) || /\.(mp4|webm|mov)$/i.test(src)
+  ? `<div class="studio-video">${reelBlock(src, label)}</div>`
+  : `<div class="studio-video video-space"><span>${icon('play', 22)} ${esc(src)}</span></div>`;
 
 const sectionText = (sec, level) => `
   ${sec.heading ? `<${level} class="studio-heading">${esc(sec.heading)}</${level}>` : ''}
   <div class="studio-text">${sec.body.map((b) => `<p>${boldText(b)}</p>`).join('')}</div>`;
 
 const sectionArt = (sec) => {
-  const vid = sec.video && sec.video.src ? `<div class="studio-video">${reelBlock(sec.video.src, 'Play ' + (sec.heading || 'video'))}</div>` : '';
+  const vid = sec.video && sec.video.src ? videoOrSpace(sec.video.src, 'Play ' + (sec.heading || 'video')) : '';
   const trip = sec.images.filter((im) => im.triptych);
   const rest = sec.images.filter((im) => !im.triptych);
   if (!vid && !trip.length && !rest.length) return '';
   return `<div class="studio-art">${vid}${trip.length ? artColumn({ images: trip }) : ''}
-    ${rest.map((im, i) => `<figure class="studio-shot" style="--tilt:${[-1.6, 1.2, -0.8, 1.8][i % 4]}deg">
+    ${rest.length > 1 ? gallery(rest) : rest.map((im) => `<figure class="studio-shot">
       <img src="${esc(im.src)}" alt="${esc(im.alt)}" loading="lazy"></figure>`).join('')}</div>`;
 };
+
+/* Two or more pictures in a section become a gallery: one in focus, the
+   next peeking in from the side, flipped through in order with the arrows
+   (or a swipe). Click a picture to see it large. */
+const gallery = (images) => `<div class="studio-gallery" data-gallery>
+    <div class="gallery-track" tabindex="0" aria-label="Pictures, ${images.length} in all">
+      ${images.map((im, i) => `<figure class="studio-shot gallery-slide${i === 0 ? ' is-active' : ''}">
+        <img src="${esc(im.src)}" alt="${esc(im.alt)}" loading="lazy"></figure>`).join('')}
+    </div>
+    <div class="gallery-bar">
+      <button type="button" class="gallery-btn" data-gallery-step="-1" aria-label="Previous picture">${icon('arrowLeft', 18)}</button>
+      <span class="gallery-dots" aria-hidden="true">${images.map((im, i) => `<span class="gallery-dot${i === 0 ? ' is-active' : ''}"></span>`).join('')}</span>
+      <span class="gallery-count" aria-live="polite">1 / ${images.length}</span>
+      <button type="button" class="gallery-btn" data-gallery-step="1" aria-label="Next picture">${icon('arrowRight', 18)}</button>
+    </div>
+  </div>`;
 
 /** One case study, in full. `level` is h2 on its own page, h3 when stacked. */
 function studioStudy(c, level, index) {
@@ -708,20 +730,22 @@ function studioStudy(c, level, index) {
   const titleTag = level === 'h2' ? 'h1' : 'h2';
   const subTag = level === 'h2' ? 'h2' : 'h3';
 
-  return `<div class="studio-deco" aria-hidden="true">${DECO_SETS[index % DECO_SETS.length]()}</div>
+  const set = c.id === 'way-of-boats' ? 2 : (index % DECO_SETS.length === 2 ? 3 : index % DECO_SETS.length);
+  return `<div class="studio-deco" aria-hidden="true">${DECO_SETS[set]()}</div>
     <header class="studio-title-block" data-reveal>
-      <${titleTag} class="studio-title fit-title">${breakable(c.title)} ${lockMark(c)}</${titleTag}>
+      <${titleTag} class="studio-title fit-title" data-lines="1">${breakable(c.title)} ${lockMark(c)}</${titleTag}>
       ${c.subtitle ? `<p class="studio-subtitle">${esc(c.subtitle)}</p>` : ''}
       ${shape('fish-trio', 'at-title-end')}
     </header>
     ${locked ? lockPanel(c) : `
     <div class="studio-hero${first ? '' : ' is-solo'}" data-reveal>
       <div class="studio-hero-media">${heroMedia(c, hero, open && open.slides)}</div>
-      ${first ? `<div class="studio-hero-text">${sectionText(first, subTag)}${first.images.length || first.video ? sectionArt(first) : ''}</div>` : ''}
+      ${first ? `<div class="studio-hero-text">${sectionText(first, subTag)}</div>` : ''}
     </div>
     ${c.link ? `<p class="studio-actions"><a class="case-visit" href="${esc(c.link)}" target="_blank" rel="noreferrer noopener"
-        data-tip="Open the live site in a new tab">${esc(SITE.labels.visit)} ${icon('arrowRight', 16)}</a>
+        data-tip="Open it in a new tab">${esc(c.linkLabel || SITE.labels.visit)} ${icon('arrowRight', 16)}</a>
         ${shape('red-fish', 'studio-action-fish')}</p>` : ''}
+    ${first && (first.images.length || first.video) ? `<div class="studio-below">${sectionArt(first)}</div>` : ''}
     ${rest.map((sec, i) => {
       const art = sectionArt(sec);
       return `<section class="studio-section ${i % 2 === 0 ? 'is-right' : 'is-left'}${art ? ' has-art' : ''}" data-reveal>
@@ -751,33 +775,51 @@ const casePage = (c) => `<main id="main" class="page case-page studio-page">
 
 /* A card for each study. Its frame is one of the hand-drawn cards from the
    design (img/shapes/card-frame-*.webp): teal, sky and peach, taken in turn. */
-const studioCard = (c, i) => {
+const studioCard = (c, i, group) => {
   const vid = c.sections.map((s) => s.video && parseVideoLink(s.video.src)).find((v) => v && v.thumb);
   const firstImg = (c.sections.find((s) => s.images.length) || { images: [] }).images[0];
   const art = (c.cover && c.cover.src) || (firstImg && firstImg.src) || (vid && vid.thumb) || '';
+  const g = group ? group.split('|').map((x) => x.trim()) : null;
+  const title = g ? g[0] : c.title;
+  const sub = g ? (g[1] || '') : c.subtitle;
+  const note = g ? `${c.groupSize} case studies` : c.cardNote;
   return `<a class="studio-card tone-${i % 3}" href="#study-${esc(c.id)}" data-anchor="study-${esc(c.id)}"
-    data-tip="Jump to ${esc(c.title)}" data-reveal data-delay="${Math.min(i, 4)}">
+    data-tip="Jump to ${esc(title)}" data-reveal data-delay="${Math.min(i, 4)}">
     <span class="studio-card-art">${art
       ? `<img src="${esc(art)}" alt="" loading="lazy" onerror="this.remove()">`
       : ''}<span class="studio-card-num">${String(i + 1).padStart(2, '0')}</span></span>
-    <span class="studio-card-title">${esc(c.title)} ${lockMark(c)}</span>
-    ${c.subtitle ? `<span class="studio-card-sub">${esc(c.subtitle)}</span>` : ''}
-    ${c.cardNote ? `<span class="studio-card-note">${esc(c.cardNote)}</span>` : ''}
+    <span class="studio-card-title fit-title" data-lines="1">${esc(title)} ${g ? '' : lockMark(c)}</span>
+    ${sub ? `<span class="studio-card-sub">${esc(sub)}</span>` : ''}
+    ${note ? `<span class="studio-card-note">${esc(note)}</span>` : ''}
   </a>`;
+};
+
+/** One card per study, except studies sharing a "card group" share one card,
+    which jumps to the first of them. */
+const studioCards = () => {
+  const seen = new Map();
+  const cards = [];
+  portfolio.caseStudies.forEach((c) => {
+    if (!c.cardGroup) { cards.push([c, null]); return; }
+    if (seen.has(c.cardGroup)) { seen.get(c.cardGroup).groupSize += 1; return; }
+    const lead = Object.assign({}, c, { groupSize: 1 });
+    seen.set(c.cardGroup, lead);
+    cards.push([lead, c.cardGroup]);
+  });
+  return cards.map(([c, g], i) => studioCard(c, i, g)).join('');
 };
 
 /* The page that lists case studies: cards, a red band, then every study in full. */
 function laneStudies(lane) {
   const list = portfolio.caseStudies;
   if (!lane.showsCaseStudies || !list.length) return '';
-  const cards = lane.headerImage ? '' : `<section class="studio-cards" id="study-toc" aria-label="Case studies">${list.map(studioCard).join('')}</section>`;
+  const cards = lane.headerImage ? '' : `<section class="studio-cards" id="study-toc" aria-label="Case studies">${studioCards()}</section>`;
   return `${cards}
   <div class="studio-band" data-reveal><p class="studio-band-text">${esc(SITE.labels.casesBand)}</p></div>
   <div class="studio-stack">${list.map((c, i) => `<article class="study studio-study" id="study-${esc(c.id)}">
     ${studioStudy(c, 'h3', i)}
     <p class="study-foot"><a href="#study-toc" data-anchor="study-toc">${icon('arrowLeft', 14)} ${esc(SITE.labels.backToList)}</a></p>
-  </article>`).join('')}</div>
-  ${pageEnd()}`;
+  </article>`).join('')}</div>`;
 }
 
 
@@ -892,7 +934,7 @@ function lanePage(lane) {
         <h1 class="studio-page-title hdr-title" data-reveal>${esc(lane.label.replace(/\s*\/\s*/g, ' / '))}</h1>
         <p class="studio-tagline hdr-tagline" data-reveal data-delay="1">${esc(lane.tagline)}</p>
       </div>
-      <nav class="hdr-cards" id="study-toc" aria-label="Case studies">${portfolio.caseStudies.map(studioCard).join('')}</nav>
+      <nav class="hdr-cards" id="study-toc" aria-label="Case studies">${studioCards()}</nav>
     </header>` : `
     <header class="studio-lane-head">
       <div class="studio-deco" aria-hidden="true">${shape('ribbon-swirl', 'at-header')}${shape('teal-squiggle', 'at-header-right')}</div>
@@ -903,7 +945,6 @@ function lanePage(lane) {
       </div>
     </header>`}
     ${laneStudies(lane)}
-    <div class="wrap">${related}</div>
   </main>`;
   }
 

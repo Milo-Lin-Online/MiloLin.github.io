@@ -137,9 +137,13 @@ function fitTitles() {
   document.querySelectorAll('.fit-title').forEach((h) => {
     h.style.fontSize = '';
     let size = parseFloat(getComputedStyle(h).fontSize);
+    const start = size;
+    const max = Number(h.dataset.lines) || TITLE_MAX_LINES;
     const lines = () => Math.round(h.getBoundingClientRect().height / parseFloat(getComputedStyle(h).lineHeight || size));
     let guard = 40;
-    while (lines() > TITLE_MAX_LINES && guard-- > 0) {
+    /* One-line titles shrink at most to 60%; past that they wrap instead. */
+    const tooWide = () => h.scrollWidth > h.clientWidth + 1;   /* for titles that never wrap */
+    while ((lines() > max || tooWide()) && guard-- > 0 && (max > 1 || size > start * 0.6)) {
       size *= 0.94;
       h.style.fontSize = size.toFixed(1) + 'px';
     }
@@ -175,6 +179,9 @@ document.addEventListener('click', (ev) => {
       allow="autoplay; fullscreen; encrypted-media" allowfullscreen></iframe>`;
     return;
   }
+
+  const step = ev.target.closest('[data-gallery-step]');
+  if (step) { moveGallery(step.closest('[data-gallery]'), Number(step.dataset.galleryStep)); return; }
 
   const slideBtn = ev.target.closest('[data-slide]');
   if (slideBtn) { moveSlide(slideBtn.closest('.slideshow'), Number(slideBtn.dataset.slide)); return; }
@@ -458,6 +465,50 @@ document.addEventListener('click', (ev) => {
   ev.preventDefault();
   openLightbox(pic);
 }, true);
+
+/* Section galleries: arrows move one picture at a time, the count follows
+   the scroll (so swiping works too), and at the ends it wraps round. */
+function galleryIndex(track) {
+  const slides = [...track.children];
+  const left = track.getBoundingClientRect().left;
+  let best = 0;
+  slides.forEach((sl, i) => {
+    if (Math.abs(sl.getBoundingClientRect().left - left) < Math.abs(slides[best].getBoundingClientRect().left - left)) best = i;
+  });
+  return best;
+}
+
+/* Which picture is in focus: it grows to full size, the rest shrink back
+   and fade, and the dots and count follow. */
+function markGallery(track) {
+  const i = galleryIndex(track);
+  [...track.children].forEach((sl, k) => sl.classList.toggle('is-active', k === i));
+  const g = track.parentElement;
+  g.querySelectorAll('.gallery-dot').forEach((d, k) => d.classList.toggle('is-active', k === i));
+  const count = g.querySelector('.gallery-count');
+  if (count) count.textContent = `${i + 1} / ${track.children.length}`;
+}
+
+function moveGallery(g, step) {
+  if (!g) return;
+  const track = g.querySelector('.gallery-track');
+  const slides = [...track.children];
+  const next = (galleryIndex(track) + step + slides.length) % slides.length;
+  track.scrollTo({ left: slides[next].offsetLeft - slides[0].offsetLeft, behavior: reducedMotion() ? 'auto' : 'smooth' });
+}
+
+document.addEventListener('scroll', (ev) => {
+  const track = ev.target.classList && ev.target.classList.contains('gallery-track') ? ev.target : null;
+  if (!track) return;
+  markGallery(track);
+}, true);
+
+document.addEventListener('keydown', (ev) => {
+  const track = ev.target.classList && ev.target.classList.contains('gallery-track') ? ev.target : null;
+  if (!track) return;
+  if (ev.key === 'ArrowRight') { ev.preventDefault(); moveGallery(track.parentElement, 1); }
+  if (ev.key === 'ArrowLeft') { ev.preventDefault(); moveGallery(track.parentElement, -1); }
+});
 
 let anchorTimer = null;
 function holdAnchor(target) {

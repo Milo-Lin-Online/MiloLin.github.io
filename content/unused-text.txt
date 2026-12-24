@@ -164,3 +164,30 @@ Immersive Media Lab
 - Taught students XR device development and basic project setup from zero
 - Maintained VR, AR, 360 camera, and tracker hardware for the whole lab
 - Built Unreal Engine setups driven by **Vive motion trackers**
+
+== Removed from Hop or Croak (Dec 2026): "The team" (the LinkedIn post) and "Behind it"
+== The team
+image: 06-the-team.webp
+
+As a Lead for Generate Product Development Studio and a founding member for our games team under our client Board, my skills as a leader, product developer, and art director have flourished.
+
+The most rewarding part of Generate has been helping lead our team of 11 through the game's lifecycle and even being able to bring my work experience as a Product Manager at WB Games to mentor and facilitate user-oriented decisions towards a better player experience. I want to shout out all my teammates, especially Emily Ott, Ching Lun Chow, and Jiaxu Li, who locked in with me during late nights. And here's to the whole team who worked with me these past 3 months: Alison Han, Sloane Sackett, Sasha Vann, Austin Jackson, Wenli Guan, Lawrence Xie, Santiago Poncio, and Jack Reinhard
+
+Seriously, from being part of the founding team of Generate Games branch, we've come a long way. Knowing that they have a bright future ahead, I look forward to seeing what they do under new leadership!
+
+The Board has always been a product with a bright future in the tabletop and board game industry. Contributing to their business model, my team and I created Hop or Croak: A kids and family-oriented board game where you race to the finish, escape the evil fish, and live your best life eating flies. This experience was a test of my 3D skills, game design, UI/UX experience, and decision-making skills; I'm especially proud of my team and our product. Board applied as a client to help develop and create better experiences, and I have no doubt that we accomplish their need. Classes are one thing, but learning product management by building straight from a client's needs and pain points has been a real-world chance to grow as a product developer.
+
+Anyway, this isn't the full case study, but check out my portfolio in the new year!
+
+I'll definitely have another epic project to add after this wonderful year with the Generate Games Branch :))
+
+And if you want to watch the full showcase presentations, click here! https://lnkd.in/e_q72WwR
+
+Credits to Alison Han for rendering this piece !
+
+
+== Behind it
+image: 07-three-laptops-deep.webp
+
+Three laptops deep in the lab, fall 2026.
+
