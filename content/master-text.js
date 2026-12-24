@@ -57,6 +57,7 @@
                          tagline:       the line under the big heading
                          case studies:  yes  -> the case studies appear here
                          jump to:       Project, Project -> square jump buttons
+                         header image:  a picture behind the title (in img/)
                          Text under it is the page's introduction.
 
    [PROJECT: Name]       a project on the PAGE above it, in page order.
@@ -507,6 +508,10 @@ tools: Crowd flow, Queue design, Live AV, Booth ops
 address: product
 tagline: Live-service events, analytics and production systems
 case studies: yes
+# The painted background behind the title and cards (pictures in img/site/).
+# The phone one is the top strip only, since the cards sit below it there.
+header image: site/product-header.webp
+header image phone: site/product-header-phone.webp
 
 Work that gets measured. Live-service events and the dashboards behind them, campaign systems that scale past one person, and the documentation that keeps a team from building three versions of the same thing.
 

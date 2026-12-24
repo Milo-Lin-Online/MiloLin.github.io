@@ -375,6 +375,90 @@ document.addEventListener('pointerup', (ev) => {
   if (show && Math.abs(dx) > 40) moveSlide(show, dx < 0 ? 1 : -1);
 });
 
+/* ── Click to enlarge ─────────────────────────────────────────────────────
+   Pictures in case studies and projects open large over a darkened page.
+   Click anywhere off the picture, press Esc or the × to close; the arrow
+   keys (or the side buttons) step through the other pictures nearby. */
+
+var ZOOMABLE = '.studio-shot img, .studio-hero-img img, .case-triptych img, .content-shot img, .case-art figure img';
+
+const lightbox = (() => {
+  const box = document.createElement('div');
+  box.className = 'lightbox';
+  box.setAttribute('role', 'dialog');
+  box.setAttribute('aria-modal', 'true');
+  box.setAttribute('aria-label', 'Enlarged picture');
+  box.hidden = true;
+  box.innerHTML = `<figure class="lightbox-figure"><img class="lightbox-img" alt=""></figure>
+    <button type="button" class="lightbox-btn lightbox-close" aria-label="Close">${icon('x', 22)}</button>
+    <button type="button" class="lightbox-btn lightbox-prev" aria-label="Previous picture">${icon('arrowLeft', 22)}</button>
+    <button type="button" class="lightbox-btn lightbox-next" aria-label="Next picture">${icon('arrowRight', 22)}</button>
+    <p class="lightbox-count" aria-live="polite"></p>`;
+  document.body.appendChild(box);
+  return { box, img: box.querySelector('.lightbox-img'), list: [], i: 0, back: null };
+})();
+
+function showLightbox(i) {
+  const L = lightbox;
+  L.i = (i + L.list.length) % L.list.length;
+  const pic = L.list[L.i];
+  L.img.src = pic.currentSrc || pic.src;
+  L.img.alt = pic.alt || '';
+  const many = L.list.length > 1;
+  L.box.querySelector('.lightbox-prev').hidden = !many;
+  L.box.querySelector('.lightbox-next').hidden = !many;
+  L.box.querySelector('.lightbox-count').textContent = many ? `${L.i + 1} / ${L.list.length}` : '';
+}
+
+function openLightbox(pic) {
+  const L = lightbox;
+  const group = pic.closest('.studio-study, .content-block, .case-section, main') || document;
+  L.list = [...group.querySelectorAll(ZOOMABLE)];
+  L.back = document.activeElement;
+  showLightbox(Math.max(0, L.list.indexOf(pic)));
+  L.box.hidden = false;
+  requestAnimationFrame(() => L.box.classList.add('is-open'));
+  document.documentElement.classList.add('lightbox-on');
+  L.box.querySelector('.lightbox-close').focus();
+}
+
+function closeLightbox() {
+  const L = lightbox;
+  if (L.box.hidden) return;
+  L.box.classList.remove('is-open');
+  document.documentElement.classList.remove('lightbox-on');
+  setTimeout(() => { L.box.hidden = true; L.img.removeAttribute('src'); }, reducedMotion() ? 0 : 250);
+  if (L.back && L.back.focus) L.back.focus();
+}
+
+lightbox.box.addEventListener('click', (ev) => {
+  ev.stopPropagation();
+  if (ev.target.closest('.lightbox-prev')) return showLightbox(lightbox.i - 1);
+  if (ev.target.closest('.lightbox-next')) return showLightbox(lightbox.i + 1);
+  if (ev.target === lightbox.img) return;
+  closeLightbox();
+});
+
+document.addEventListener('keydown', (ev) => {
+  if (lightbox.box.hidden) return;
+  if (ev.key === 'Escape') { ev.preventDefault(); closeLightbox(); }
+  if (ev.key === 'ArrowRight') { ev.preventDefault(); showLightbox(lightbox.i + 1); }
+  if (ev.key === 'ArrowLeft') { ev.preventDefault(); showLightbox(lightbox.i - 1); }
+  if (ev.key === 'Tab') {   /* keep focus inside while it's open */
+    const btns = [...lightbox.box.querySelectorAll('button:not([hidden])')];
+    const at = btns.indexOf(document.activeElement);
+    ev.preventDefault();
+    btns[(at + (ev.shiftKey ? -1 : 1) + btns.length) % btns.length].focus();
+  }
+});
+
+document.addEventListener('click', (ev) => {
+  const pic = ev.target.closest && ev.target.closest(ZOOMABLE);
+  if (!pic || pic.closest('a')) return;
+  ev.preventDefault();
+  openLightbox(pic);
+}, true);
+
 let anchorTimer = null;
 function holdAnchor(target) {
   const reaim = (e) => {

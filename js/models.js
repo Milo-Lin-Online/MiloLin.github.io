@@ -58,7 +58,8 @@ class Lane {
     this.intro = p.intro || [];
     this.showsCaseStudies = p.showsCaseStudies;
     this.jumpTo = p.jumpTo || [];
-    this.headerArt = p.headerArt || '';
+    this.headerImage = p.headerImage || '';
+    this.headerImagePhone = p.headerImagePhone || this.headerImage;
     this.projects = p.projects || [];
   }
 }

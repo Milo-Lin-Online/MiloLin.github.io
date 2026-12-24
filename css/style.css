@@ -7272,3 +7272,114 @@ img.deco-red-squiggle {
   width: calc(190 * var(--u));
   transform: rotate(-8deg);
 }
+
+
+/* ── Click to enlarge ────────────────────────────────────────────────────── */
+
+.studio-shot img,
+.studio-hero-img img,
+.case-triptych img,
+.content-shot img,
+.case-art figure img {
+  cursor: zoom-in;
+}
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: grid;
+  place-items: center;
+  padding: calc(56 * var(--u)) calc(72 * var(--u));
+  background: rgba(10, 22, 26, 0.86);
+  opacity: 0;
+  cursor: zoom-out;
+  transition: opacity 0.25s var(--ease);
+}
+
+.lightbox.is-open {
+  opacity: 1;
+}
+
+/* Closed: gone completely, so it never sits over the page. */
+.lightbox[hidden],
+.lightbox-btn[hidden] {
+  display: none;
+}
+
+.lightbox-figure {
+  margin: 0;
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.lightbox-img {
+  display: block;
+  max-width: min(100%, 96vw);
+  max-height: calc(100vh - 112 * var(--u));
+  width: auto;
+  height: auto;
+  border-radius: calc(8 * var(--u));
+  box-shadow: 0 calc(24 * var(--u)) calc(60 * var(--u)) rgba(0, 0, 0, 0.5);
+  cursor: default;
+  transform: scale(0.96);
+  transition: transform 0.3s var(--ease);
+}
+
+.lightbox.is-open .lightbox-img {
+  transform: none;
+}
+
+.lightbox-btn {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: calc(48 * var(--u));
+  height: calc(48 * var(--u));
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  cursor: pointer;
+  transition: background 0.2s var(--ease);
+}
+
+.lightbox-btn:hover,
+.lightbox-btn:focus-visible {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.lightbox-btn:focus-visible {
+  outline: calc(3 * var(--u)) solid var(--sunshine);
+  outline-offset: calc(2 * var(--u));
+}
+
+.lightbox-close { top: calc(16 * var(--u)); right: calc(16 * var(--u)); }
+.lightbox-prev  { left: calc(14 * var(--u)); top: 50%; transform: translateY(-50%); }
+.lightbox-next  { right: calc(14 * var(--u)); top: 50%; transform: translateY(-50%); }
+
+.lightbox-count {
+  position: absolute;
+  bottom: calc(16 * var(--u));
+  left: 0;
+  right: 0;
+  margin: 0;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.8);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The page behind doesn't scroll while a picture is open. */
+html.lightbox-on {
+  overflow: hidden;
+}
+
+@media (max-width: 720px) {
+  .lightbox { padding: calc(64 * var(--u)) calc(8 * var(--u)); }
+  .lightbox-prev, .lightbox-next { top: auto; bottom: calc(10 * var(--u)); transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lightbox, .lightbox-img { transition: none; }
+}

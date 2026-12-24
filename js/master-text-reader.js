@@ -22,7 +22,7 @@ var MASTER_KEYS = {
                          'case studies band'],
   'roles': ['id', 'role', 'org', 'short', 'when', 'location', 'mode', 'client', 'badge', 'logo',
             'pages', 'summary', 'tools', 'step', 'note'],
-  'page': ['address', 'tagline', 'case studies', 'jump to', 'header art'],
+  'page': ['address', 'tagline', 'case studies', 'jump to', 'header image', 'header image phone'],
   'project': ['folder', 'image', 'video', 'stat', 'view'],
   'case study': ['address', 'folder', 'tags', 'client', 'role', 'year', 'link', 'cover', 'summary', 'locked',
                  'subtitle', 'card note'],
@@ -225,7 +225,8 @@ function readMasterText(text) {
         intro: pg.paragraphs,
         showsCaseStudies: /^y/i.test(get(pg.fields, 'case studies')),
         jumpTo: splitCommas(get(pg.fields, 'jump to')),
-        headerArt: pg.fields['header art'] ? imagePath('', pg.fields['header art']) : '',
+        headerImage: pg.fields['header image'] ? imagePath('', pg.fields['header image']) : '',
+        headerImagePhone: pg.fields['header image phone'] ? imagePath('', pg.fields['header image phone']) : '',
         projects: [],
       };
       data.pages.push(page);
