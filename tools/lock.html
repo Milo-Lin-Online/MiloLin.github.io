@@ -43,12 +43,13 @@
     <li>To edit an existing study, choose its current <code>locked-study.js</code> and press <b>Open</b>.</li>
     <li>Edit the text. To replace the slides, choose new pictures (they go in name order).</li>
     <li>Press <b>Lock and download</b>, then put the file in <code>img/case-studies/&lt;its folder&gt;/</code>, replacing the old one.</li>
+    <li><b>To change the password:</b> open the file with the old password, then type the new password in the same box before pressing <b>Lock and download</b>. Do it for each locked study.</li>
   </ol>
 
   <label for="sid">Address (the <code>address:</code> line in master-text.js)</label>
   <input type="text" id="sid" placeholder="tournament-grounds">
 
-  <label for="pw">Password</label>
+  <label for="pw">Password <span class="muted">(capitals don't matter)</span></label>
   <input type="password" id="pw" autocomplete="new-password">
 
   <h2>Start from an existing file (optional)</h2>
@@ -119,7 +120,7 @@ $('openBtn').onclick = async function () {
     var m = /window\.LOCKED_STUDIES\[("[^"]*")\]\s*=\s*(\{[\s\S]*\});\s*$/.exec(src.trim());
     if (!m) throw new Error('This isn\u2019t a locked-study.js file.');
     var id = JSON.parse(m[1]), data = JSON.parse(m[2]);
-    var key = await makeKey($('pw').value, fromB64(data.salt), data.iter);
+    var key = await makeKey($('pw').value.trim().toLowerCase(), fromB64(data.salt), data.iter);
     var open = function (part) { return crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(part.iv) }, key, fromB64(part.ct)); };
     var text;
     try { text = new TextDecoder().decode(await open(data.text)); }
@@ -138,7 +139,7 @@ $('openBtn').onclick = async function () {
 };
 
 $('lockBtn').onclick = async function () {
-  var id = $('sid').value.trim(), pw = $('pw').value;
+  var id = $('sid').value.trim(), pw = $('pw').value.trim().toLowerCase();   /* the site ignores capitals too */
   if (!id) return status($('lockStatus'), 'Type the study\u2019s address.');
   if (pw.length < 8) return status($('lockStatus'), 'Use a password of at least 8 characters.');
   if (/`/.test($('text').value)) return status($('lockStatus'), 'Remove the backtick ( ` ) from the text.');

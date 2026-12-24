@@ -19,10 +19,10 @@ var MASTER_KEYS = {
   'buttons and labels': ['all work', 'related experience', 'reel', 'all case studies',
                          'visit live site', 'back to list', 'related work', 'tools', 'progression',
                          'locked heading', 'locked note', 'unlock', 'wrong password', 'unlocking',
-                         'case studies band'],
+                         'case studies band', 'locked missing'],
   'roles': ['id', 'role', 'org', 'short', 'when', 'location', 'mode', 'client', 'badge', 'logo',
             'pages', 'summary', 'tools', 'step', 'note'],
-  'page': ['address', 'tagline', 'case studies', 'jump to', 'header image', 'header image phone'],
+  'page': ['address', 'tagline', 'case studies', 'jump to', 'header image', 'header image phone', 'header wave'],
   'project': ['folder', 'image', 'video', 'stat', 'view'],
   'case study': ['address', 'folder', 'tags', 'client', 'role', 'year', 'link', 'cover', 'summary', 'locked',
                  'subtitle', 'card note', 'card group', 'link label'],
@@ -210,6 +210,7 @@ function readMasterText(text) {
         unlock: get(lb, 'unlock', 'Unlock'),
         wrongPassword: get(lb, 'wrong password', 'That password didn\u2019t work.'),
         unlocking: get(lb, 'unlocking', 'Unlocking\u2026'),
+        lockedMissing: get(lb, 'locked missing', 'This case study didn\u2019t load. Check your connection and try again.'),
       };
     }
 
@@ -228,6 +229,7 @@ function readMasterText(text) {
         jumpTo: splitCommas(get(pg.fields, 'jump to')),
         headerImage: pg.fields['header image'] ? imagePath('', pg.fields['header image']) : '',
         headerImagePhone: pg.fields['header image phone'] ? imagePath('', pg.fields['header image phone']) : '',
+        headerWave: pg.fields['header wave'] ? imagePath('', pg.fields['header wave']) : '',
         projects: [],
       };
       data.pages.push(page);

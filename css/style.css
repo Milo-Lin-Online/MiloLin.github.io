@@ -7633,3 +7633,187 @@ html.lightbox-on {
     animation: none !important;
   }
 }
+
+
+/* ── The wave across the Product page header ─────────────────────────────
+   Your own graphic (img/shapes/river-red.webp), laid over the background
+   rather than painted into it, so it always shows exactly as drawn. It runs
+   behind the title, tagline and cards, and off under the red band. */
+
+.hdr-box {
+  overflow: hidden;
+}
+
+.hdr-wave {
+  position: absolute;
+  left: 0;
+  top: 25.1%;
+  width: 65%;
+  height: auto;
+  max-width: none;
+  pointer-events: none;
+}
+
+@media (max-width: 999px) {
+  .hdr-wave {
+    top: 53.7%;
+  }
+}
+
+
+/* ── Wider side margins everywhere ───────────────────────────────────────
+   Every column now stops short of the edges by at least --gutter, and the
+   wide sections cap at --wide-width (css/variables.css). */
+
+.wrap.is-wide {
+  max-width: calc(var(--wide-width) + 2 * var(--gutter));
+}
+
+.board-wide {
+  width: min(var(--wide-width), calc(100% - 2 * var(--gutter)));
+}
+
+/* Case study pages: the back link lines up with the study under it. */
+.studio-width {
+  width: min(var(--study-width), 100vw - 2 * var(--gutter));
+  margin-inline: auto;
+}
+
+/* Product header: its words and cards keep the same side margins as the
+   rest of the page, while the painted picture still runs edge to edge. */
+.hdr-back {
+  left: var(--gutter);
+}
+
+.hdr-title.studio-page-title {
+  left: var(--gutter);
+  font-size: 6.2cqi;
+}
+
+.hdr-cards {
+  left: var(--gutter);
+  right: var(--gutter);
+}
+
+@media (max-width: 999px) {
+  .hdr-cards {
+    padding-inline: var(--gutter);
+  }
+
+  .hdr-tagline.studio-tagline {
+    left: var(--gutter);
+  }
+}
+
+
+/* ── The two locked readouts: short, side by side ────────────────────────── */
+
+.studio-locked-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s4);
+  width: min(var(--study-width), 100vw - 2 * var(--gutter));
+  margin: var(--s6) auto;
+}
+
+.studio-study.is-compact {
+  width: auto;
+  margin: 0;
+  padding: var(--s3);
+  border-radius: calc(20 * var(--u));
+  background: var(--shell);
+}
+
+.studio-study.is-compact .studio-deco,
+.studio-study.is-compact .deco-fish-trio {
+  display: none;
+}
+
+.studio-study.is-compact .studio-title-block {
+  display: block;
+  max-width: none;
+  margin-bottom: var(--s2);
+  padding-left: 0;
+}
+
+.studio-study.is-compact .studio-title {
+  font-size: clamp(calc(24 * var(--u)), 2.6vw, calc(36 * var(--u)));
+}
+
+.studio-study.is-compact .studio-subtitle {
+  font-size: clamp(calc(15 * var(--u)), 1.4vw, calc(19 * var(--u)));
+}
+
+.studio-study.is-compact .lock-panel {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  gap: var(--s1);
+}
+
+.studio-study.is-compact .lock-icon {
+  display: none;
+}
+
+/* The password box itself is shorter everywhere. */
+.lock-panel {
+  padding: var(--s3);
+  gap: var(--s1);
+}
+
+.lock-icon {
+  width: calc(40 * var(--u));
+  height: calc(40 * var(--u));
+}
+
+@media (max-width: 860px) {
+  .studio-locked-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Even rhythm between the studies on the Product page. */
+.studio-stack > .studio-study,
+.studio-locked-pair {
+  margin-block: var(--s5);
+}
+
+.studio-study.study {
+  padding-bottom: 0;
+}
+
+.studio-study .study-foot {
+  margin-top: var(--s4);
+}
+
+.studio-study.is-compact .lock-error:empty {
+  display: none;
+}
+
+/* The card row in the header is placed by left/right, not by the older
+   case-study list width rule that also matches #study-toc. */
+.hdr-cards#study-toc {
+  width: auto;
+  margin: 0;
+}
+
+@media (max-width: 999px) {
+  /* Snap the cards to the page margin, not the screen edge. */
+  .hdr-cards {
+    scroll-padding-inline: var(--gutter);
+  }
+}
+
+/* Motion + Video, CGI and Other Projects line up with the top bar and the
+   rest of the site: the same side margins, with text kept to a readable width. */
+.page:not(.studio-page) > .wrap {
+  max-width: calc(var(--wide-width) + 2 * var(--gutter));
+}
+
+.content-text,
+.lane-head .t-med,
+.lane-blurb {
+  max-width: calc(760 * var(--u));
+}

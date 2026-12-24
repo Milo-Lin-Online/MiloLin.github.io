@@ -60,6 +60,7 @@ class Lane {
     this.jumpTo = p.jumpTo || [];
     this.headerImage = p.headerImage || '';
     this.headerImagePhone = p.headerImagePhone || this.headerImage;
+    this.headerWave = p.headerWave || '';
     this.projects = p.projects || [];
   }
 }

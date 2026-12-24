@@ -574,11 +574,12 @@ const lockPanel = (c) => {
     <p class="lock-note">${esc(L.lockedNote)}</p>
     <form class="lock-form" data-unlock="${esc(c.id)}">
       <label class="sr-only" for="pw-${esc(c.id)}">Password for ${esc(c.title)}</label>
-      <input class="lock-input" id="pw-${esc(c.id)}" type="password" autocomplete="current-password"
+      <input class="lock-input" id="pw-${esc(c.id)}" type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"
         placeholder="Password" ${busy ? 'disabled' : ''}>
       <button type="submit" class="lock-button" ${busy ? 'disabled' : ''}>${esc(busy ? L.unlocking : L.unlock)}</button>
     </form>
-    <p class="lock-error" aria-live="polite">${LOCKED_STATE[c.id] === 'error' ? esc(L.wrongPassword) : ''}</p>
+    <p class="lock-error" aria-live="polite">${LOCKED_STATE[c.id] === 'error' ? esc(L.wrongPassword)
+      : LOCKED_STATE[c.id] === 'missing' ? esc(L.lockedMissing) : ''}</p>
   </section>`;
 };
 
@@ -761,12 +762,12 @@ const casesHome = () => {
 
 const casePage = (c) => `<main id="main" class="page case-page studio-page">
   ${pageRivers('case')}
-  <div class="wrap">
+  <div class="studio-width">
     <a class="lane-back" href="${pageHref(casesHome())}" data-nav="${casesHome()}" data-tip="Back to all case studies">
       ${icon('arrowLeft', 16)} ${esc(SITE.labels.allCases)}</a>
   </div>
   <article class="study studio-study" id="study-${esc(c.id)}">${studioStudy(c, 'h2', portfolio.caseStudies.indexOf(c))}</article>
-  <div class="wrap case-foot">
+  <div class="studio-width case-foot">
     <a class="to-top" href="${pageHref(casesHome())}" data-nav="${casesHome()}" data-tip="Back to all case studies">
       ${icon('arrowLeft', 18)} ${esc(SITE.labels.allCases)}</a>
   </div>
@@ -816,10 +817,27 @@ function laneStudies(lane) {
   const cards = lane.headerImage ? '' : `<section class="studio-cards" id="study-toc" aria-label="Case studies">${studioCards()}</section>`;
   return `${cards}
   <div class="studio-band" data-reveal><p class="studio-band-text">${esc(SITE.labels.casesBand)}</p></div>
-  <div class="studio-stack">${list.map((c, i) => `<article class="study studio-study" id="study-${esc(c.id)}">
+  <div class="studio-stack">${studyRows(list)}</div>`;
+}
+
+/* Studies one after another, except that locked studies next to each other
+   (and not yet unlocked) sit side by side as short cards to save space. */
+function studyRows(list) {
+  const one = (c, i, compact) => `<article class="study studio-study${compact ? ' is-compact' : ''}" id="study-${esc(c.id)}">
     ${studioStudy(c, 'h3', i)}
-    <p class="study-foot"><a href="#study-toc" data-anchor="study-toc">${icon('arrowLeft', 14)} ${esc(SITE.labels.backToList)}</a></p>
-  </article>`).join('')}</div>`;
+    ${compact ? '' : `<p class="study-foot"><a href="#study-toc" data-anchor="study-toc">${icon('arrowLeft', 14)} ${esc(SITE.labels.backToList)}</a></p>`}
+  </article>`;
+  const isShut = (c) => c && c.locked && !LOCKED_OPEN[c.id];
+  let html = '';
+  for (let i = 0; i < list.length; i += 1) {
+    if (isShut(list[i]) && isShut(list[i + 1])) {
+      html += `<div class="studio-locked-pair">${one(list[i], i, true)}${one(list[i + 1], i + 1, true)}</div>`;
+      i += 1;
+    } else {
+      html += one(list[i], i, false);
+    }
+  }
+  return html;
 }
 
 
@@ -930,6 +948,7 @@ function lanePage(lane) {
     ${lane.headerImage ? `
     <header class="studio-hero-head" style="--hdr:url('${esc(lane.headerImage)}');--hdr-phone:url('${esc(lane.headerImagePhone)}')">
       <div class="hdr-box">
+        ${lane.headerWave ? `<img class="hdr-wave" src="${esc(lane.headerWave)}" alt="" aria-hidden="true">` : ''}
         <a class="back-link hdr-back" href="${pageHref('home')}" data-nav="home">${icon('arrowLeft', 16)} ${esc(SITE.labels.allWork)}</a>
         <h1 class="studio-page-title hdr-title" data-reveal>${esc(lane.label.replace(/\s*\/\s*/g, ' / '))}</h1>
         <p class="studio-tagline hdr-tagline" data-reveal data-delay="1">${esc(lane.tagline)}</p>

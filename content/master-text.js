@@ -186,6 +186,7 @@ locked note: Confidential work from my work at Warner Brothers Games! Please fee
 unlock: Unlock
 wrong password: That password didn’t work. Try again.
 unlocking: Unlocking…
+locked missing: This case study didn’t load. Check your connection and try again.
 
 [ROLES]
 == Professional Experience
@@ -511,8 +512,10 @@ tagline: Live-service events, analytics and production systems
 case studies: yes
 # The painted background behind the title and cards (pictures in img/site/).
 # The phone one is the top strip only, since the cards sit below it there.
-header image: site/product-header.webp
-header image phone: site/product-header-phone.webp
+header image: site/product-header-bg.webp
+header image phone: site/product-header-bg-phone.webp
+# The red-and-gold wave across it: your own graphic, laid on top as itself.
+header wave: shapes/river-red.webp
 
 Work that gets measured. Live-service events and the dashboards behind them, campaign systems that scale past one person, and the documentation that keeps a team from building three versions of the same thing.
 

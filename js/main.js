@@ -287,15 +287,23 @@ function loadScript(src) {
   });
 }
 
+/* Passwords ignore capitals and spaces at either end, so a phone keyboard
+   that capitalises the first letter doesn't lock anyone out. */
+const cleanPassword = (pw) => String(pw || '').trim().toLowerCase();
+
 async function unlockStudy(id, password, quiet) {
+  password = cleanPassword(password);
   const c = portfolio.caseStudies.find((x) => x.id === id);
   if (!c || LOCKED_OPEN[id] || LOCKED_STATE[id] === 'busy') return;
   LOCKED_STATE[id] = 'busy';
   if (!quiet) render();
   try {
     window.LOCKED_STUDIES = window.LOCKED_STUDIES || {};
-    if (!window.LOCKED_STUDIES[id]) await loadScript(c.lockedSrc);
+    if (!window.LOCKED_STUDIES[id]) {
+      try { await loadScript(c.lockedSrc); } catch (e) { e.notLoaded = true; throw e; }
+    }
     const data = window.LOCKED_STUDIES[id];
+    if (!data) { const e = new Error('missing'); e.notLoaded = true; throw e; }
     const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
     const key = await crypto.subtle.deriveKey(
       { name: 'PBKDF2', salt: b64ToBytes(data.salt), iterations: data.iter, hash: 'SHA-256' },
@@ -315,7 +323,8 @@ async function unlockStudy(id, password, quiet) {
       delete LOCKED_STATE[id];
       try { sessionStorage.removeItem(UNLOCK_KEY); } catch (e) { /* no storage */ }
     } else {
-      LOCKED_STATE[id] = 'error';
+      /* Tell a wrong password apart from a file that didn't arrive. */
+      LOCKED_STATE[id] = err && err.notLoaded ? 'missing' : 'error';
     }
   }
   const y = window.scrollY;

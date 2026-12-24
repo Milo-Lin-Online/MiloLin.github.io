@@ -72,9 +72,10 @@
 
   /* ---- LAYOUT ------------------------------------------------------------ */
   --measure: calc(1080 * var(--u));                  /* widest the main column gets */
-  --gutter:  clamp(calc(20 * var(--u)), 5vw, calc(56 * var(--u)));  /* space at the left and right edges */
+  --gutter:  clamp(calc(24 * var(--u)), 7vw, calc(112 * var(--u)));  /* space at the left and right edges */
   --nav-height: calc(72 * var(--u));                 /* the bar along the top */
-  --study-width: calc(1440 * var(--u));              /* how wide the case studies get on the Product page */
+  --study-width: calc(1240 * var(--u));              /* how wide the case studies get on the Product page */
+  --wide-width:  calc(1240 * var(--u));              /* how wide the wide sections (home page, whiteboard) get */
 
   /* ---- VIDEOS ------------------------------------------------------------ */
   --short-width:     calc(190 * var(--u));           /* narrowest a Short gets before a column drops */
