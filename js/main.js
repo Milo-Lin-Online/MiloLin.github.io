@@ -136,17 +136,19 @@ function render() {
 /* The angelfish swims in front of your name, the line under it and the
    section below, so it lives outside the banner (which trims the rest of
    the fish). It's placed exactly where it sits in the drawing. */
-var ANGELFISH_SPOT = { left: 0.5842, top: 0.2865, width: 0.4158 };   /* share of the fish drawing's width */
+/* Where the angelfish sits, as shares of your photo's size: it sweeps in
+   under the photo's lower left, then down over the section below. */
+var ANGELFISH_SPOT = { left: -0.42, top: 0.62, width: 1.25 };
 function placeAngelfish() {
-  const ring = document.querySelector('.hero-fish-ring');
+  const photo = document.querySelector('.hero-blob');
   const fish = document.querySelector('.hero-angelfish');
-  if (!ring || !fish) return;
+  if (!photo || !fish) return;
   const main = fish.offsetParent || document.body;
-  const r = ring.getBoundingClientRect();
+  const r = photo.getBoundingClientRect();
   const m = main.getBoundingClientRect();
-  if (!r.width) { ring.addEventListener('load', placeAngelfish, { once: true }); return; }
+  if (!r.width) return;
   fish.style.left = (r.left - m.left + r.width * ANGELFISH_SPOT.left).toFixed(1) + 'px';
-  fish.style.top = (r.top - m.top + r.width * ANGELFISH_SPOT.top).toFixed(1) + 'px';
+  fish.style.top = (r.top - m.top + r.height * ANGELFISH_SPOT.top).toFixed(1) + 'px';
   fish.style.width = (r.width * ANGELFISH_SPOT.width).toFixed(1) + 'px';
 }
 let angelTimer = null;

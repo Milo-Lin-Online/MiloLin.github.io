@@ -7057,7 +7057,7 @@ img.deco.studio-action-fish {
 
 .hero-wordmark {
   display: block;
-  width: clamp(calc(220 * var(--u)), 30vw, calc(470 * var(--u)));
+  width: clamp(calc(220 * var(--u)), 26vw, calc(470 * var(--u)));
   height: auto;
   filter: drop-shadow(0 calc(4 * var(--u)) calc(18 * var(--u)) rgba(0, 0, 0, 0.45));
 }
@@ -8039,26 +8039,7 @@ img.art.art-big.at-right-low {
   isolation: isolate;
 }
 
-img.hero-fish-ring {
-  --ring-w: calc(1180 * var(--u));
-  position: absolute;
-  z-index: -1;
-  width: var(--ring-w);
-  max-width: none;
-  height: auto;
-  /* 40.7% across and 44.3% down is where the open water is in the drawing. */
-  left: calc(50% - var(--ring-w) * 0.407 - 130 * var(--u));   /* nudged left so no fish crosses the line under your name */
-  top: calc(50% - var(--ring-w) * 0.6226 * 0.443 + 34 * var(--u));
-  pointer-events: none;
-  filter: drop-shadow(0 calc(6 * var(--u)) calc(18 * var(--u)) rgba(0, 0, 0, 0.25));
-}
 
-@media (max-width: 720px) {
-  img.hero-fish-ring {
-    --ring-w: calc(720 * var(--u));
-    opacity: 0.85;
-  }
-}
 
 /* Your photo stays in front of the fish. */
 .hero-blob {
@@ -8074,4 +8055,70 @@ img.hero-fish-ring {
   max-width: none;
   pointer-events: none;
   filter: drop-shadow(0 calc(8 * var(--u)) calc(18 * var(--u)) rgba(0, 0, 0, 0.18));
+}
+
+
+/* ── Your fish round your name ──────────────────────────────────────────
+   Each fish from your drawing is placed on its own around the name block,
+   always with open water between them and the words. Positions are from the
+   name's edges: "right: calc(100% + N)" means N to the left of the name. */
+
+.hero-inner .hero-text {
+  justify-self: center;   /* the name sits in the middle of its side, leaving water to its left */
+  margin-bottom: calc(150 * var(--u));
+}
+
+.hero-school {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.hero-fish {
+  position: absolute;
+  height: auto;
+  max-width: none;
+  filter: drop-shadow(0 calc(6 * var(--u)) calc(14 * var(--u)) rgba(0, 0, 0, 0.25));
+}
+
+.hf-goldfish   { right: calc(100% + 20 * var(--u));  top: calc(-70 * var(--u));  width: calc(225 * var(--u)); }
+.hf-tilt       { right: calc(100% + 250 * var(--u)); top: calc(20 * var(--u));   width: calc(44 * var(--u)); }
+.hf-strawberry { right: calc(100% + 190 * var(--u)); top: calc(120 * var(--u));  width: calc(58 * var(--u)); }
+.hf-blue       { right: calc(100% + 24 * var(--u));  top: calc(190 * var(--u));  width: calc(200 * var(--u)); }
+.hf-small-a    { right: calc(100% + 150 * var(--u)); top: calc(360 * var(--u));  width: calc(84 * var(--u)); }
+.hf-small-b    { right: calc(100% + 26 * var(--u));  top: calc(400 * var(--u));  width: calc(90 * var(--u)); }
+.hf-orange     { right: calc(100% + 210 * var(--u)); top: calc(440 * var(--u));  width: calc(76 * var(--u)); }
+.hf-pair       { left: calc(100% - 40 * var(--u));   top: calc(-110 * var(--u)); width: calc(100 * var(--u)); }
+.hf-pink       { left: 4%;                           top: calc(100% + 28 * var(--u)); width: calc(330 * var(--u)); }
+.hf-small-c    { left: calc(100% + 10 * var(--u));   top: calc(100% + 20 * var(--u)); width: calc(70 * var(--u)); }
+
+/* On phones the name sits under the photo with no side room: a few fish
+   frame it from above and below instead. */
+@media (max-width: 720px) {
+  .hero-inner .hero-text { margin-bottom: calc(120 * var(--u)); }
+  .hf-tilt, .hf-strawberry, .hf-small-a, .hf-small-b, .hf-orange, .hf-goldfish, .hf-blue, .hf-pair { display: none; }
+  .hf-pink { width: calc(230 * var(--u)); }
+  .hf-small-c { left: auto; right: 0; }
+}
+
+/* "Product · Marketing · CGI" stays on one line. */
+.hero .hero-role {
+  white-space: nowrap;
+}
+
+/* Product header, a size smaller to match the rest of the site. */
+.hdr-title.studio-page-title { font-size: 5.4cqi; top: 6.2cqi; }
+.hdr-tagline.studio-tagline { font-size: 2.15cqi; }
+.hdr-cards .studio-card { max-width: 14.5cqi; }
+.hdr-cards .studio-card-title { font-size: 1.15cqi; }
+.hdr-cards .studio-card-sub   { font-size: 0.78cqi; }
+.hdr-cards .studio-card-note  { font-size: 0.74cqi; }
+
+@media (max-width: 999px) {
+  .hdr-title.studio-page-title { font-size: 6cqi; }
+  .hdr-cards .studio-card { max-width: none; }
+  .hdr-cards .studio-card-title { font-size: calc(18 * var(--u)); }
+  .hdr-cards .studio-card-sub   { font-size: calc(13 * var(--u)); }
+  .hdr-cards .studio-card-note  { font-size: calc(12 * var(--u)); }
 }

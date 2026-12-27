@@ -15,7 +15,8 @@
   --design-width: 1440;               /* the screen width the site is designed at */
   --zoom-follow: 0.5;                 /* 0 = zooming out makes everything smaller, like a normal page;
                                          1 = the page grows back to look the same at any zoom */
-  --u: clamp(1px, 1px + (100vw / var(--design-width) - 1px) * var(--zoom-follow), 3px);
+  --site-scale: 0.86;                 /* overall size: 1 = as designed, 0.86 = everything a little smaller */
+  --u: calc(var(--site-scale) * clamp(1px, 1px + (100vw / var(--design-width) - 1px) * var(--zoom-follow), 3px));
 
   /* ---- COLOURS: page and text ------------------------------------------- */
   --sand:   #ffffff;          /* the page background */
@@ -74,7 +75,7 @@
 
   /* ---- LAYOUT ------------------------------------------------------------ */
   --measure: calc(1080 * var(--u));                  /* widest the main column gets */
-  --gutter:  clamp(calc(24 * var(--u)), 7vw, calc(112 * var(--u)));  /* space at the left and right edges */
+  --gutter:  clamp(calc(24 * var(--u)), 9vw, calc(170 * var(--u)));  /* space at the left and right edges */
   --nav-height: calc(72 * var(--u));                 /* the bar along the top */
   --study-width: calc(1240 * var(--u));              /* how wide the case studies get on the Product page */
   --wide-width:  calc(1240 * var(--u));              /* how wide the wide sections (home page, whiteboard) get */

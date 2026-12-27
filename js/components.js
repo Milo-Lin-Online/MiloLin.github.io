@@ -874,7 +874,10 @@ function homePage() {
         ? `<video src="${SITE_ROOT + HERO_VIDEO}" autoplay loop muted playsinline></video>` : ''}<span class="hero-screen"></span></div>
       <div class="hero-inner wrap">
         <div class="hero-text">
-          ${art('fish-ring', 'hero-fish-ring')}
+          <div class="hero-school" aria-hidden="true">
+            ${['goldfish', 'tilt', 'strawberry', 'blue', 'small-a', 'small-b', 'orange', 'pair', 'pink', 'small-c']
+              .map((n) => `<img class="hero-fish hf-${n}" src="${SITE_ROOT + ART_FOLDER}hero-${n}.webp" alt="">`).join('')}
+          </div>
           <h1 class="hero-name${WORDMARK ? ' has-wordmark' : ''}">${WORDMARK
             ? `<img class="hero-wordmark" src="${SITE_ROOT + WORDMARK}" alt="${esc(S.name)}">`
             : esc(S.heroName)}</h1>
