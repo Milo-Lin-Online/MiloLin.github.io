@@ -129,8 +129,29 @@ function render() {
   mountParallax();
   mountHeroNav();
   fitTitles();
+  placeAngelfish();
   autoUnlock();
 }
+
+/* The angelfish swims in front of your name, the line under it and the
+   section below, so it lives outside the banner (which trims the rest of
+   the fish). It's placed exactly where it sits in the drawing. */
+var ANGELFISH_SPOT = { left: 0.5842, top: 0.2865, width: 0.4158 };   /* share of the fish drawing's width */
+function placeAngelfish() {
+  const ring = document.querySelector('.hero-fish-ring');
+  const fish = document.querySelector('.hero-angelfish');
+  if (!ring || !fish) return;
+  const main = fish.offsetParent || document.body;
+  const r = ring.getBoundingClientRect();
+  const m = main.getBoundingClientRect();
+  if (!r.width) { ring.addEventListener('load', placeAngelfish, { once: true }); return; }
+  fish.style.left = (r.left - m.left + r.width * ANGELFISH_SPOT.left).toFixed(1) + 'px';
+  fish.style.top = (r.top - m.top + r.width * ANGELFISH_SPOT.top).toFixed(1) + 'px';
+  fish.style.width = (r.width * ANGELFISH_SPOT.width).toFixed(1) + 'px';
+}
+let angelTimer = null;
+window.addEventListener('resize', () => { clearTimeout(angelTimer); angelTimer = setTimeout(placeAngelfish, 80); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(placeAngelfish);
 
 /* Big titles shrink, a step at a time, until they fit in TITLE_MAX_LINES. */
 function fitTitles() {
@@ -496,7 +517,43 @@ function markGallery(track) {
   g.querySelectorAll('.gallery-dot').forEach((d, k) => d.classList.toggle('is-active', k === i));
   const count = g.querySelector('.gallery-count');
   if (count) count.textContent = `${i + 1} / ${track.children.length}`;
+  /* The bar shows how far along the strip you've scrolled. */
+  const bar = g.querySelector('.gallery-progress-bar');
+  if (bar) {
+    const room = track.scrollWidth - track.clientWidth;
+    const seen = room > 0 ? (track.scrollLeft + track.clientWidth) / track.scrollWidth : 1;
+    bar.style.width = (seen * 100).toFixed(1) + '%';
+  }
 }
+
+/* With a mouse, the strip can be dragged sideways too. A drag doesn't count
+   as a click, so it won't open the picture large. */
+let dragStrip = null;
+document.addEventListener('pointerdown', (ev) => {
+  const track = ev.target.closest && ev.target.closest('.gallery-track');
+  if (!track || ev.pointerType !== 'mouse' || ev.button !== 0) return;
+  dragStrip = { track, x: ev.clientX, left: track.scrollLeft, moved: false };
+});
+document.addEventListener('pointermove', (ev) => {
+  if (!dragStrip) return;
+  const dx = ev.clientX - dragStrip.x;
+  if (Math.abs(dx) > 5) {
+    dragStrip.moved = true;
+    dragStrip.track.classList.add('is-dragging');
+    dragStrip.track.scrollLeft = dragStrip.left - dx;
+  }
+});
+document.addEventListener('pointerup', () => {
+  if (!dragStrip) return;
+  const d = dragStrip;
+  dragStrip = null;
+  d.track.classList.remove('is-dragging');
+  if (d.moved) {
+    const stop = (e) => { e.stopPropagation(); e.preventDefault(); };
+    window.addEventListener('click', stop, { capture: true, once: true });
+    setTimeout(() => window.removeEventListener('click', stop, true), 50);
+  }
+});
 
 function moveGallery(g, step) {
   if (!g) return;

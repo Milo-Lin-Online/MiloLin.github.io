@@ -428,7 +428,7 @@ const hanger = () => `<div class="hanger-wrap" aria-hidden="true">
     <path class="hanger-rope" d="M74,60 C206,55 334,45 496,18 C658,45 786,55 926,60"
       stroke="currentColor" fill="none" stroke-linecap="round"/>
   </svg>
-  <span class="hanger-fish">${fishShape('var(--coral)', { still: true, size: 42 })}</span>
+  <span class="hanger-fish"><img class="hanger-fish-art" src="${SITE_ROOT + ART_FOLDER}fish-small-c.webp" alt=""></span>
 </div>`;
 
 const boardButtons = (buttons) => `<div class="chip-row">
@@ -616,15 +616,20 @@ const boldText = (s) => esc(s).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>'
 const SHAPE_FOLDER = 'img/shapes/';
 const shape = (name, cls) => `<img class="deco deco-${name} ${cls || ''}" src="${SITE_ROOT + SHAPE_FOLDER + name}.webp" alt="" aria-hidden="true">`;
 
+/* Your own drawings: the fish, the fruit and you, in img/art/. Small fish come
+   in their original colours and in coral, teal and gold to match the site. */
+const ART_FOLDER = 'img/art/';
+const art = (name, cls) => `<img class="deco art art-${name} ${cls || ''}" src="${SITE_ROOT + ART_FOLDER + name}.webp" alt="" aria-hidden="true" loading="lazy">`;
+
 /* Five arrangements of shapes, taken in turn so no two studies look stamped out.
    The third (Way of Boats, the third study) is the design exactly. The fish
    trio always swims just after the title. */
 const DECO_SETS = [
-  () => shape('yellow-squiggle', 'at-left') + shape('teal-star', 'at-right-low'),
+  () => shape('yellow-squiggle', 'at-left') + art('fish-goldfish-purple', 'at-right-low art-big'),
   () => shape('red-blob', 'at-title-left') + shape('teal-squiggle', 'at-right') + shape('teal-star', 'at-left-low'),
   () => shape('red-blob', 'at-title-left') + shape('teal-squiggle', 'at-right') + shape('yellow-squiggle', 'at-left-low'),
   () => shape('red-squiggle', 'at-title-left') + shape('teal-squiggle', 'at-right') + shape('yellow-squiggle', 'at-left-low'),
-  () => shape('red-blob', 'at-title-left') + shape('teal-star', 'at-right-low') + shape('yellow-squiggle', 'at-left'),
+  () => shape('red-blob', 'at-title-left') + art('fish-blue', 'at-right-low art-big') + shape('yellow-squiggle', 'at-left'),
 ];
 
 /* Flowing rivers behind a whole page. Each is placed down the page by
@@ -634,22 +639,31 @@ const RIVER_LAYOUTS = {
   lane: [
     ['river-blue-long', 'is-right', 3, 34],
     ['river-coral', 'is-left', 24, 40],
-    ['river-blue', 'is-right', 46, 30],
-    ['river-red', 'is-left', 66, 26],
-    ['river-blue-long', 'is-right', 86, 32],
+    ['art:fish-angelfish', 'is-right is-peek', 38, 22],
+    ['river-blue', 'is-right', 52, 30],
+    ['art:fish-blue', 'is-left is-peek', 62, 18],
+    ['river-red', 'is-left', 74, 26],
+    ['art:fish-small-pair-teal', 'is-right is-peek', 82, 9],
+    ['river-blue-long', 'is-right', 90, 32],
   ],
   case: [
     ['river-blue-long', 'is-right', 24, 32],
+    ['art:fish-pink', 'is-left is-peek', 42, 22],
     ['river-coral', 'is-left', 56, 40],
-    ['river-blue', 'is-right', 80, 28],
+    ['art:fish-goldfish-purple', 'is-right is-peek', 70, 16],
+    ['river-blue', 'is-right', 84, 28],
   ],
 };
 
 /* Rivers down the side margins of a page, mostly off the edge so the text
    column stays clear. */
-const pageRivers = (layout) => `<div class="page-rivers" aria-hidden="true">${(RIVER_LAYOUTS[layout] || []).map(([name, cls, top, width]) =>
-  `<img class="river river-${name} ${cls}" src="${SITE_ROOT + SHAPE_FOLDER + name}.webp" alt=""
-    style="top:${top}%;--river-w:${width}vw" loading="lazy">`).join('')}</div>`;
+const pageRivers = (layout) => `<div class="page-rivers" aria-hidden="true">${(RIVER_LAYOUTS[layout] || []).map(([name, cls, top, width]) => {
+  /* "art:" names come from your drawings in img/art/, the rest from img/shapes/. */
+  const own = name.indexOf('art:') === 0;
+  const file = own ? name.slice(4) : name;
+  return `<img class="river river-${file} ${cls}${own ? ' is-art' : ''}" src="${SITE_ROOT + (own ? ART_FOLDER : SHAPE_FOLDER) + file}.webp" alt=""
+    style="top:${top}%;--river-w:${width}vw" loading="lazy">`;
+}).join('')}</div>`;
 
 /* One river tucked into a particular empty spot of the home page. */
 const river = (name, spot) => `<img class="river river-${name} spot-${spot}" src="${SITE_ROOT + SHAPE_FOLDER + name}.webp" alt="" aria-hidden="true" loading="lazy">`;
@@ -708,13 +722,13 @@ const sectionArt = (sec) => {
    next peeking in from the side, flipped through in order with the arrows
    (or a swipe). Click a picture to see it large. */
 const gallery = (images) => `<div class="studio-gallery" data-gallery>
-    <div class="gallery-track" tabindex="0" aria-label="Pictures, ${images.length} in all">
+    <div class="gallery-track" tabindex="0" aria-label="Pictures, ${images.length} in all. Scroll sideways to see them all.">
       ${images.map((im, i) => `<figure class="studio-shot gallery-slide${i === 0 ? ' is-active' : ''}">
         <img src="${esc(im.src)}" alt="${esc(im.alt)}" loading="lazy"></figure>`).join('')}
     </div>
     <div class="gallery-bar">
       <button type="button" class="gallery-btn" data-gallery-step="-1" aria-label="Previous picture">${icon('arrowLeft', 18)}</button>
-      <span class="gallery-dots" aria-hidden="true">${images.map((im, i) => `<span class="gallery-dot${i === 0 ? ' is-active' : ''}"></span>`).join('')}</span>
+      <span class="gallery-progress" aria-hidden="true"><span class="gallery-progress-bar" style="width:${(100 / images.length).toFixed(1)}%"></span></span>
       <span class="gallery-count" aria-live="polite">1 / ${images.length}</span>
       <button type="button" class="gallery-btn" data-gallery-step="1" aria-label="Next picture">${icon('arrowRight', 18)}</button>
     </div>
@@ -736,7 +750,7 @@ function studioStudy(c, level, index) {
     <header class="studio-title-block" data-reveal>
       <${titleTag} class="studio-title fit-title" data-lines="1">${breakable(c.title)} ${lockMark(c)}</${titleTag}>
       ${c.subtitle ? `<p class="studio-subtitle">${esc(c.subtitle)}</p>` : ''}
-      ${shape('fish-trio', 'at-title-end')}
+      ${art(['fish-school-three', 'fish-small-pair', 'fish-small-pair-coral', 'fish-small-a-teal', 'fish-school-three'][index % 5], 'deco-fish-trio at-title-end')}
     </header>
     ${locked ? lockPanel(c) : `
     <div class="studio-hero${first ? '' : ' is-solo'}" data-reveal>
@@ -745,7 +759,7 @@ function studioStudy(c, level, index) {
     </div>
     ${c.link ? `<p class="studio-actions"><a class="case-visit" href="${esc(c.link)}" target="_blank" rel="noreferrer noopener"
         data-tip="Open it in a new tab">${esc(c.linkLabel || SITE.labels.visit)} ${icon('arrowRight', 16)}</a>
-        ${shape('red-fish', 'studio-action-fish')}</p>` : ''}
+        ${art('fish-small-c-coral', 'studio-action-fish')}</p>` : ''}
     ${first && (first.images.length || first.video) ? `<div class="studio-below">${sectionArt(first)}</div>` : ''}
     ${rest.map((sec, i) => {
       const art = sectionArt(sec);
@@ -854,11 +868,13 @@ function homePage() {
   return `
   <main id="main" class="page">
     <div class="backdrop" aria-hidden="true"><div class="backdrop-inner" id="backdropInner"></div></div>
+    ${art('fish-angelfish-front', 'hero-angelfish')}
     <header class="hero is-lit">
       <div class="hero-media" aria-hidden="true">${HERO_VIDEO
         ? `<video src="${SITE_ROOT + HERO_VIDEO}" autoplay loop muted playsinline></video>` : ''}<span class="hero-screen"></span></div>
       <div class="hero-inner wrap">
         <div class="hero-text">
+          ${art('fish-ring', 'hero-fish-ring')}
           <h1 class="hero-name${WORDMARK ? ' has-wordmark' : ''}">${WORDMARK
             ? `<img class="hero-wordmark" src="${SITE_ROOT + WORDMARK}" alt="${esc(S.name)}">`
             : esc(S.heroName)}</h1>

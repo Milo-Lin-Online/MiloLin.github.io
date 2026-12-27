@@ -13,7 +13,9 @@
      looks the same, just larger, and nothing drifts left or right.
      To change a size, change the N. */
   --design-width: 1440;               /* the screen width the site is designed at */
-  --u: clamp(1px, 100vw / var(--design-width), 3px);
+  --zoom-follow: 0.5;                 /* 0 = zooming out makes everything smaller, like a normal page;
+                                         1 = the page grows back to look the same at any zoom */
+  --u: clamp(1px, 1px + (100vw / var(--design-width) - 1px) * var(--zoom-follow), 3px);
 
   /* ---- COLOURS: page and text ------------------------------------------- */
   --sand:   #ffffff;          /* the page background */
@@ -89,6 +91,8 @@
   --studio-rule:  #6fb8b5;            /* the teal lines under section headings */
   --study-band:   var(--coral);       /* the red "Case Studies:" band */
   --frame-edge: calc(22 * var(--u));  /* how thick the hand-drawn card edge is drawn */
+  --strip-height: calc(340 * var(--u));     /* height of the pictures in a scrolling gallery */
+  --strip-height-phone: calc(200 * var(--u));
   --river-opacity: 0.9;                 /* how strong the rivers behind the pages are (0-1) */
   --hdr-ratio: 1366 / 657;            /* width / height of img/site/product-header.webp */
   --hdr-phone-ratio: 1366 / 307;      /* width / height of the phone version */

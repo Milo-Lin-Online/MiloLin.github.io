@@ -7817,3 +7817,261 @@ html.lightbox-on {
 .lane-blurb {
   max-width: calc(760 * var(--u));
 }
+
+
+/* ── Sections without pictures: the words run the full width ──────────── */
+
+.studio-section:not(.has-art) .studio-text p {
+  max-width: none;
+}
+
+/* Tighter rhythm, so three or so section headings fit on one screen. */
+.studio-section {
+  margin-top: var(--s5);
+}
+
+.studio-section .studio-heading {
+  margin-bottom: var(--s2);
+}
+
+.studio-text p {
+  margin-bottom: var(--s1);
+}
+
+
+/* ── Galleries: a strip of pictures you scroll sideways ──────────────────
+   Every picture shows in full at the same height, side by side. Scroll
+   sideways with a trackpad, swipe on a phone, drag with a mouse, or use
+   the arrows. The edges fade so it's clear there's more. */
+
+.studio-art {
+  max-width: none;
+}
+
+.studio-section.is-right .studio-art {
+  margin-left: 0;
+}
+
+.gallery-track {
+  gap: var(--s2);
+  scroll-snap-type: x proximity;
+  padding: calc(6 * var(--u)) 0 calc(14 * var(--u));
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 calc(18 * var(--u)), #000 calc(100% - 64 * var(--u)), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 calc(18 * var(--u)), #000 calc(100% - 64 * var(--u)), transparent 100%);
+  cursor: grab;
+}
+
+.gallery-track.is-dragging {
+  cursor: grabbing;
+  scroll-snap-type: none;
+}
+
+.gallery-track.is-dragging img {
+  pointer-events: none;
+}
+
+.gallery-slide,
+.gallery-slide:nth-child(even),
+.gallery-slide.is-active {
+  flex: 0 0 auto;
+  height: var(--strip-height);
+  opacity: 1;
+  filter: none;
+  transform: none;
+  transition: transform 0.35s var(--ease);
+}
+
+.gallery-slide img {
+  width: auto;
+  height: 100%;
+  aspect-ratio: auto;
+  object-fit: contain;
+  background: none;
+  border-radius: calc(14 * var(--u));
+  box-shadow: 0 calc(10 * var(--u)) calc(24 * var(--u)) rgba(36, 21, 13, 0.14);
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
+.gallery-slide:hover {
+  transform: translateY(calc(-4 * var(--u)));
+}
+
+/* A thin bar for how far along the strip you are. */
+.gallery-progress {
+  position: relative;
+  width: calc(140 * var(--u));
+  height: calc(4 * var(--u));
+  border-radius: calc(4 * var(--u));
+  background: var(--driftwood-15);
+  overflow: hidden;
+}
+
+.gallery-progress-bar {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  background: var(--ocean);
+  transition: width 0.25s var(--ease);
+}
+
+.gallery-bar {
+  justify-content: flex-start;
+}
+
+.gallery-btn {
+  width: calc(36 * var(--u));
+  height: calc(36 * var(--u));
+}
+
+@media (max-width: 720px) {
+  .gallery-slide,
+  .gallery-slide.is-active {
+    height: var(--strip-height-phone);
+  }
+}
+
+/* Projects with no picture, video or chart: their words run the full width too. */
+.content-block:not(:has(img, .reel, .chart, .stat-row)) .content-text {
+  max-width: none;
+}
+
+
+/* ── Your own drawings (img/art/) ────────────────────────────────────────── */
+
+/* The fish the whiteboard hangs from. */
+.hanger-fish-art {
+  display: block;
+  width: calc(58 * var(--u));
+  height: auto;
+  transform: rotate(-8deg);
+}
+
+/* The small school after each case-study title. */
+img.art.deco-fish-trio.at-title-end {
+  width: calc(150 * var(--u));
+  top: calc(-24 * var(--u));
+}
+
+img.art.studio-action-fish {
+  width: calc(84 * var(--u));
+}
+
+/* Big fish swimming in from the side of a case study. */
+img.art.art-big.at-right-low {
+  right: calc((100% - 100vw) / 2 + 20 * var(--u));
+  bottom: 8%;
+  width: calc(260 * var(--u));
+}
+
+/* Down the sides of the other pages: fish peek in further than the rivers,
+   so you see their faces. */
+.river.is-peek.is-left  { transform: translateX(-30%); }
+.river.is-peek.is-right { transform: translateX(30%); }
+
+.river.is-art,
+img.art {
+  --glow: rgba(255, 196, 80, 0.55);
+}
+
+/* The whole school, with you swimming through it, around "Back to top". */
+.river.spot-end-school {
+  left: 50%;
+  top: auto;
+  bottom: 0;   /* the drawing's flat bottom edge sits on the footer line */
+  width: min(86vw, calc(1100 * var(--u)));
+  transform: translateX(-50%);
+}
+
+.to-top-wrap {
+  min-height: calc(320 * var(--u));
+  align-items: center;
+}
+
+@media (max-width: 860px) {
+  .river.is-peek.is-left  { transform: translateX(-55%); }
+  .river.is-peek.is-right { transform: translateX(55%); }
+  .river.spot-end-school { width: 120vw; }
+}
+
+
+/* ── Fish and rivers never sit under text ─────────────────────────────────
+   Down the sides of a page, only the part inside the side margin shows: the
+   rest is off the screen. Your fish on the right are turned to face inward,
+   so it's their faces that show. */
+
+.river.is-left,
+.river.is-peek.is-left {
+  transform: translateX(calc(-100% + var(--gutter) - 8 * var(--u)));
+}
+
+.river.is-right,
+.river.is-peek.is-right {
+  transform: translateX(calc(100% - var(--gutter) + 8 * var(--u)));
+}
+
+.river.is-art.is-right {
+  transform: translateX(calc(100% - var(--gutter) + 8 * var(--u))) scaleX(-1);
+}
+
+/* The big fish swimming into a case study stay in the margin too. */
+img.art.art-big.at-right-low {
+  right: calc((100% - 100vw) / 2);
+  width: calc(230 * var(--u));
+  transform: translateX(calc(100% - var(--gutter) + 8 * var(--u))) scaleX(-1);
+}
+
+@media (max-width: 860px) {
+  .river.is-art,
+  img.art.art-big {
+    opacity: 0.35;
+  }
+}
+
+
+/* ── Your fish around your name ──────────────────────────────────────────
+   Your drawing (img/art/fish-ring.webp), with the open water in its middle
+   centred on your name, so the fish circle it. It sits behind the name and
+   behind your photo, and the banner trims whatever reaches past its edges. */
+
+.hero-text {
+  position: relative;
+  isolation: isolate;
+}
+
+img.hero-fish-ring {
+  --ring-w: calc(1180 * var(--u));
+  position: absolute;
+  z-index: -1;
+  width: var(--ring-w);
+  max-width: none;
+  height: auto;
+  /* 40.7% across and 44.3% down is where the open water is in the drawing. */
+  left: calc(50% - var(--ring-w) * 0.407 - 130 * var(--u));   /* nudged left so no fish crosses the line under your name */
+  top: calc(50% - var(--ring-w) * 0.6226 * 0.443 + 34 * var(--u));
+  pointer-events: none;
+  filter: drop-shadow(0 calc(6 * var(--u)) calc(18 * var(--u)) rgba(0, 0, 0, 0.25));
+}
+
+@media (max-width: 720px) {
+  img.hero-fish-ring {
+    --ring-w: calc(720 * var(--u));
+    opacity: 0.85;
+  }
+}
+
+/* Your photo stays in front of the fish. */
+.hero-blob {
+  position: relative;
+  z-index: 2;
+}
+
+/* The angelfish, in front of your name, the line under it and the section below. */
+.page > img.hero-angelfish {
+  position: absolute;
+  z-index: 3;
+  height: auto;
+  max-width: none;
+  pointer-events: none;
+  filter: drop-shadow(0 calc(8 * var(--u)) calc(18 * var(--u)) rgba(0, 0, 0, 0.18));
+}
