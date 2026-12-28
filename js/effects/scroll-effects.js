@@ -13,7 +13,7 @@ class ScrollReveal {
     return (
       typeof window !== 'undefined' &&
       'IntersectionObserver' in window &&
-      !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      true
     );
   }
 
@@ -92,7 +92,7 @@ class Parallax {
     return (
       typeof window !== 'undefined' &&
       window.matchMedia('(min-width: 721px)').matches &&
-      !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      true
     );
   }
 

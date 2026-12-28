@@ -11,7 +11,7 @@ var SPLASH_GRAVITY = 260;            /* how fast the droplets fall */
 class SplashEffect {
   static isSupported() {
     if (typeof window === 'undefined' || !window.matchMedia) return false;
-    return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    return true;
   }
 
   constructor(canvas) {

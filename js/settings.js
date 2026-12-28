@@ -21,8 +21,8 @@ var AVATAR_2X = 'img/site/avatar@2x.webp';
 var WORDMARK = 'img/site/wordmark-white.webp';
 
 /* Start-up state of the switches in the footer. Visitors can flip them. */
-var FISH_CURSOR_ON = true;   /* also off on touch screens and for reduced motion */
-var STARS_ON       = true;   /* also off for reduced motion */
+var FISH_CURSOR_ON = true;   /* the fish follows the mouse (never on touch screens) */
+var STARS_ON       = false;  /* the floating stars start off; visitors can turn them on in the footer */
 
 /* How far the painted backdrop drifts as you scroll. */
 var PARALLAX_RATE  = 0.09;
@@ -30,7 +30,7 @@ var PARALLAX_RANGE = 900;
 
 /* Browser memory keys. Change one to reset everyone's saved setting. */
 var BOARD_LAYOUT_KEY = 'milo-board-layout-v1';
-var STARS_KEY        = 'milo-stars';
+var STARS_KEY        = 'milo-stars-v2';
 
 /* The floating paper stars. left/top are % of the screen; size in px;
    tone is a colour name from css/variables.css. */

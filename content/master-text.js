@@ -9,7 +9,6 @@
    ONE RULE: never type a backtick ( ` ). It ends the text early and the page
    goes blank. Every other character is fine, including quotes and emoji.
 
-
    HOW THE FILE IS LAID OUT
    ------------------------
 
@@ -23,7 +22,6 @@
 
    Some keys take several parts split with  |  for example
        button: Email | mail | mailto:me@x.com | Start an email to me
-
 
    THE BLOCKS
    ----------
@@ -86,7 +84,6 @@
                          A section with only  ==  has no heading.
                          locked: yes   keeps it behind a password (see tools/lock.html).
 
-
    ADDING THINGS
    -------------
 
@@ -139,6 +136,20 @@ back to top: Back to top
 roles shown: 4
 more roles: Click the jellyfish for {n} more roles
 fewer roles: Show fewer roles
+
+# The gallery under Experience. Each line: name | picture | where it goes.
+# Clicking the picture or its name goes to that project.
+# Pictures are in img/ (or a web address). "page#project-name" goes to that project.
+work: Way of Boats | https://i.ytimg.com/vi/9dj5PFNpn-c/hqdefault.jpg | way-of-boats
+work: Monetization/Live Ops Tool | https://i.ytimg.com/vi/FpMxSc4Rrus/hqdefault.jpg | packs-studio-tool
+work: Bathroom perspective | other-projects/3-2d-animation-and-assets/01-bathroom-perspective.webp | other-projects#project-2d-section
+work: Hop or Croak | case-studies/4-hop-or-croak/cover.webp | hop-or-croak
+work: HuM0n Lab: FreeMoCap | other-projects/2-hum0n-lab-freemocap/01-freemocap-lab-data.webp | other-projects#project-hum0n-lab-freemocap
+work: Golden sun god | other-projects/3-2d-animation-and-assets/04-saturated-flame.webp | other-projects#project-2d-section
+work: REC: Ride Engineering Competition - Volante | cgi/8-ride-engineering-club-work/01-volante-night-render.webp | other-projects#project-rec-ride-engineering-competition-volante
+work: Schell Games: Hot Unity tips | https://i.ytimg.com/vi/sEdBuNVxxNc/hqdefault.jpg | motiongraphics#project-schell-games-work-among-us-3-d-marketing
+work: Wuthering Heights EPK | case-studies/1-wuthering-heights-epk/01-triptych-2.webp | wuthering-heights-epk
+work: DIA club poster | other-projects/3-2d-animation-and-assets/06-postcard-dia-comp.webp | other-projects#project-2d-section
 
 [WHITEBOARD]
 click me: Click me
@@ -522,23 +533,29 @@ Work that gets measured. Live-service events and the dashboards behind them, cam
 [PAGE: Motion + Video]
 address: motiongraphics
 tagline: Motion graphics, video production and campaign work
-# The square buttons at the top. Each name must match a [PROJECT: ...] below.
-jump to: DraftKings, Schell Games, Goodwin Law, Northeastern
+# The square buttons at the top. Each name matches the start of a [PROJECT: ...] name below.
+jump to: DraftKings, Schell Games, Goodwin Law, MIT Reality Hack, SENTRY
 
-Social campaigns, conference films and the motion systems behind them. Most of this ran on someone else's channel, so the measure of it is what the numbers did afterwards.
+# Text on this page is word for word from milolinonline.com/videography.
+# Marketing Reel 2025: paste its link on the next line (remove the #) to bring it back.
+# [PROJECT: Marketing Reel 2025]
+# video: PASTE-LINK-HERE | Marketing Reel 2025
 
-[PROJECT: DraftKings]
-# EDIT ME: add your DraftKings work. Add video: or image: lines to show it here.
+CLICK or SCROLL to see my portfolio of work for each company!
 
-Motion design at real volume — billboards, rinks and airport screens — and the scripting that makes that volume survivable.
+[PROJECT: DraftKings - Motion Graphics Artist Co-op]
+folder: motion-video/1-draftkings
 
-[PROJECT: Schell Games]
-video: https://youtube.com/shorts/z4pwLRrHiBg | This is what IEYTD fans have been TRAINING for
-video: https://youtube.com/shorts/sEdBuNVxxNc | Hot Unity tips
-video: https://youtube.com/shorts/ECPOHssfAhY | Day in the life of an administrative assistant: Harold
-video: https://youtube.com/shorts/2uHr52gaDsM | Pittsburgh loves Among Us 3D
-video: https://youtu.be/1Rxs6MN8tN4 | Helped grab in-game footage for this
-stat: Avg. social interactions | +600 to 1.1K | across 6 campaigns, Jun-Aug 2025
+Job Role - Motion Graphics Co-op - department went from 6 to 2 people
+
+- Worked with Graphic designers to bring pieces to life with motion design
+- Airtable,, After Effects, Photoshop, Illustrator, and Figma use
+
+### Socials Content Creation for Instagram, X, Tik Tok, YouTube
+image: 01-holiday-graphic-snowy-penguin.gif
+
+[PROJECT: Schell Games Work - Among Us 3 D Marketing]
+folder: motion-video/2-schell-games
 # Hidden from the chart. Remove the # below to bring this point back.
 # view: tell us you like our office decor or else | 3.9K | https://www.youtube.com/@SchellGames/search?query=tell%20us%20you%20like%20our%20office%20decor%20or%20else
 view: Your favorite game wouldn't exist without | 3K | https://www.youtube.com/@SchellGames/search?query=Your%20favorite%20game%20wouldn%27t%20exist%20without
@@ -555,41 +572,206 @@ view: Did you know the entire Among Us 3D team | 6K | mine | https://www.youtube
 view: Pittsburgh loves Among Us 3D | 3.7K | https://youtube.com/shorts/2uHr52gaDsM
 view: Go play Party Versus on Quest 3 | 5.4K | https://www.youtube.com/@SchellGames/search?query=Go%20play%20Party%20Versus%20on%20Quest%203
 
-Marketing, media and product intern at Schell Games, June to August 2025, working on Among Us 3D/VR campaigns.
+Job Role - Marketing Intern at Schell Games - Team of 8 people - Please ask about NDA or Unposted Projects
 
-Tracked and collaborated on 6 campaigns and creative projects, raising average social media interactions by 600 to 1.1K. Ran A/B tests on YouTube thumbnails and used that data to decide how later content got promoted. Built a mograph template system in After Effects and JavaScript, with tutorial docs, so the team could keep making 3D content without me.
+- Films and crafts Among Us 3D short-form, game trailers, and corporate branding content for B2B or younger communities
+- Requests assets and teaching my 8-person team how to create 3D animations and video content using Blender and 3D skills
+- Collaborates with game devs + operations across the company to create a campaign explaining client & company projects
+- Contributes in brainstorm & critique, writes design docs for campaigns, and studies Hootsuite data for effective social listening
 
-[PROJECT: Goodwin Law]
-# EDIT ME: add your Goodwin Law work. Add video: or image: lines to show it here.
+### Socials Content Creation for Instagram, X, Tik Tok, YouTube
+video: https://youtube.com/shorts/z4pwLRrHiBg | This is what IEYTD fans have been TRAINING for
+video: https://youtube.com/shorts/sEdBuNVxxNc | Hot Unity tips
+video: https://youtube.com/shorts/ECPOHssfAhY | Day in the life of an administrative assistant: Harold
+video: https://youtube.com/shorts/2uHr52gaDsM | Pittsburgh loves Among Us 3D
+video: https://youtu.be/1Rxs6MN8tN4 | Helped grab in-game footage for this
+image: 01-social-the-mean.webp
+image: 02-social.webp
+image: 03-social-the-vigilante.webp
+image: 04-social-the-infected.webp
 
-Booked it, shot it, cut it, published it, analysed it — then pitched a series of my own and made that too.
+### Template Vigilante Newspaper + Design Doc for Dev at a Desk
+image: 05-vigilante-newspaper.webp
+image: 06-vigilante-newspaper-wide.webp
+image: 07-mean-bean-menace.webp
+image: 08-steam-page-vigilante.webp
+image: 09-ceo-office-above.webp
+image: 10-close-up-of-the-guy.webp
+image: 11-elevator-open-scene.webp
+image: 12-interview-up-close.webp
+image: 13-text-box-film-noir.webp
+image: 14-top-view-text-box.webp
+image: 15-guy.webp
+image: 16-guy-clipboard.webp
+image: 17-objects-guy-folder.webp
+image: 18-lock-screen.webp
+image: 19-menu-up-close.webp
 
-[PROJECT: Northeastern]
-# EDIT ME: add your Northeastern work (SENTRY and others). Add video: or image: lines to show it here.
-
-Turning federally funded security research into something a stakeholder will actually watch.
-
-[PROJECT: RECM Conference]
+[PROJECT: Goodwin Law - LinkedIn Video Campaign]
+folder: motion-video/3-goodwin-law
+image: 01-gtv-cribs.webp
+image: 02-whats-in-the-bag-thumbnail.webp
 video: https://youtu.be/l-aXzLAmcsI | RECM conference video
+# Goodwin videos from the old site (What's in Our Bag?, Farewell Goodwin Co-ops!, GTV Cribs,
+# Goodwin Way Video, Lunch at Goodwin LLP!): add a "video: link | title" line for each.
 
-Helped film this conference video.
+Job Role - Multimedia Marketing co-op
 
-Worked conferences as an ambassador and volunteer across SIGGRAPH, GDC, Lightbox, PAX, BAAFF, APIQTWC and RECM. Helped organise the line and set up panel spaces for 400+ people within fire and safety regulations, answered a wide range of attendee questions, and made quick calls to hold the schedule through technical problems.
+- Manages teleprompter, Sony cameras, live broadcasts, and internal streaming platform for shoots and video pages
+- Applies CG skills & motion graphics to create branded 3D and reusable 2D templates for advertising, corporate video, and shorts
+- Collaborates with global departments, performing requests for shooting, editing, captions, and thumbnails through Workfront
+- Initiating and organizing my own social media campaign, including multiple Goodwin co-ops to attract potential new hires
+
+Videographer for RECM Conference in NYC - went in at 4 am for crew call and did audio visual testing. B Roll filming during the conference itself
+
+Project and Corporate video
+
+I helped create the intro and outro for the full video, as well as all graphics. I edited the video together using premiere and after effects.
+
+[PROJECT: MIT Reality Hack Founders Lab Presentation - 2026]
+folder: motion-video/4-mit-reality-hack
+
+Job Role - Project Lead and Art Director - Team of 5 - Virtual Reality Multiplayer Product using the quest 3
+
+- Worked on creating a pitch deck for a start up with our productivity app/product
+- Created assets for the experience, including a procedural rock structure tool in Blender
+- Worked within 60 hours for the hackathon, cut short by the Blizzard
+
+### Reality Hack Presentation and Marketing analysis
+image: 01-reality-hack.webp
+image: 02-advertisement.webp
+
+[PROJECT: SENTRY - Thumbnails, Motion Graphics, Video Editing, Color Grading]
+folder: motion-video/5-sentry
+image: 01-webinar-v2.webp
+image: 02-webinar-v3.webp
+image: 03-adsa-conference.webp
+image: 04-adsa-conference.webp
+image: 05-adsa-conference.webp
+image: 06-adsa-conference.webp
+
+Job Role - Motion Graphics and Marketing Part Time - 2024
+
+- Researching and analyzing market research on competition and their video demographic and social media reputation
+- a/b testing with supervisors and audience to get critique for improving my contributions and adhering to company standard
+- Assisting with writing video scripts, MoGraph templates, 3D logos/icons, and sourced music for consistent branding
+- Brainstorming and presenting engagement and impression results during weekly meetings with supervisors to improve brand
+
+Videographer and photographer for ADSA Conference
 
 [PAGE: CGI]
 address: cgi
 tagline: Environments, capture pipelines and shipped games
 
-Modelling, texturing, lighting and shader work, mostly in Blender. Each of these started as a constraint - a console that is read upside down, a 24-hour deadline, a string of lights that had to be a slider.
+# Text on this page is word for word from milolinonline.com/3dmode and its project pages.
+Keystone projects and competition work
 
-[PROJECT: Board.fun]
-folder: cgi/1-board-fun
-image: 01-blockout-in-blender.webp
-image: 02-prop-form-study.webp
+# Board.fun is archived: every line of it starts with #, so it doesn't show.
+# To bring it back, delete the "# " from the start of each line below.
+# [PROJECT: Board.fun]
+# folder: cgi/1-board-fun
+# image: 01-blockout-in-blender.webp
+# image: 02-prop-form-study.webp
+#
+# Art direction for Board, a 24-inch face-to-face game console where physical pieces sit directly on an interactive display. I joined as the only 3D artist on a roughly 20-person team and was promoted to Art Director.
+#
+# The format rewrites the art brief completely: everything has to read from every seat around the table, at a glance, upside down included. These are process shots with the Blender viewport left visible, so you can see the toolset and the stage the work was at.
 
-Art direction for Board, a 24-inch face-to-face game console where physical pieces sit directly on an interactive display. I joined as the only 3D artist on a roughly 20-person team and was promoted to Art Director.
+[PROJECT: Blizzard Student Art Challenge]
+folder: cgi/4-blizzard-student-art-challenge
 
-The format rewrites the art brief completely: everything has to read from every seat around the table, at a glance, upside down included. These are process shots with the Blender viewport left visible, so you can see the toolset and the stage the work was at.
+### Blizzard Student Art Challenge - 2025
+image: 01-world-of-warcraft-2025.webp
+
+Team Size: 1
+
+Responsible for:
+
+Procedural Northern Lights
+
+2D paintings of leaves, grass, etc
+
+All 3D modeling
+
+All Texturing (Blender shader nodes or Substance Painter, depending on asset)
+
+Lighting
+
+Composition
+
+Particle Snow
+
+Geonode vine set-ups
+
+Blender - Grass instances - Plants - Foliage - Painted Textures
+
+### Blizzard Student Art Challenge - 2024
+image: 03-blizzard-2024.webp
+image: 02-more-flora.webp
+
+Team Size: 1
+
+Responsible for:
+
+2D paintings of leaves, grass, etc
+
+All 3D modeling
+
+All Texturing (Blender shader nodes or Substance Painter, depending on asset)
+
+Ground distortion
+
+Lighting
+
+Composition
+
+Leaves falling simulation
+
+Geonode vine set-ups
+
+Blender - Grass instances - Plants - Foliage - Painted Textures
+
+[PROJECT: RenderMan "Not That Mouse!!!"]
+folder: cgi/5-renderman-not-that-mouse
+image: 01-final-submission.webp
+
+Blender - RenderMan - Particles - PBR Texturing
+
+Team Size: 1
+
+My contribution:
+
+All parts EXCEPT for the Computer Modeling which was provided for the RenderMan challenge as part of the prompt
+
+A couple silly mice start a robotics lab under the bed of an unknowing electrical engineering college student... Except! A couple of them seem prone to accidents and disasters...
+
+A couple of inspirations for this piece were drawn from Toy Story 4 and the concept of Ratatouille
+
+Walking Teapot by Dylan Sisson. Computer model by Joshua Mills and Eugene Riecansky © Disney/Pixar - RenderMan "SciTech" Art Challenge
+
+[PROJECT: Time Lapse in Judgement]
+folder: cgi/3-time-lapse-in-judgement
+image: 02-character-at-desk.webp
+image: 01-lighting-breakdown.webp
+image: 03-clock-and-dust.webp
+image: 04-faraway-view.webp
+image: 05-chess.webp
+image: 06-chess-close.webp
+video: https://youtu.be/Ar5LG685BAo | Final film, June 2024
+
+Time Lapse (in judgement) - A Short Film Blender - Toon Shaders - Wind - Alpha texturing - GeoNode Vines - Modeling - Procedural Texturing
+
+Geonode set up for the string lights, upper portion being the main string, and the bottom portion controls the size and intensity of the star-shaped lights.
+
+This node system can be controlled in the Modifiers section of Blender easily through a slider! To apply string lights to a scene, just use the Draw Curve tool when editing a Curve.
+
+This asset is published and downloadable on my YouTube.
+
+INTERACTIVE TEXTURING
+
+All the lighting is done in Blender using Shader Nodes to create these patterned and interactive lights and shadows. Shadows are created based on light.
+
+Final Film June 2024:
 
 [PROJECT: 24 Hour Animation Challenge]
 folder: cgi/2-24-hour-animation-challenge
@@ -599,6 +781,7 @@ image: 03-eye-shader-breakdown.webp
 image: 04-model-turnaround.webp
 image: 05-concept-painting.webp
 image: 06-production-schedule.webp
+image: 07-eye-close-up.webp
 video: https://www.youtube.com/watch?v=3tf2dacOhos | The film
 video: https://www.youtube.com/watch?v=_ExsVAmEnUQ | Behind the scenes
 
@@ -618,24 +801,72 @@ We journeyed far, sailors! Cheers to team 301 Boats!
 
 My Contributions: Texturing (Girl + Girl Props + Space Environment) Environment Design/Layout Lighting for ALL, Composition All "Earth shots" Modeling (Girl's telescope + props) UV layout and unwrapping Background Painting All visual post-production, compositing effects, and audio editing All editing for the behind-the-scenes reel
 
-[PROJECT: Time Lapse in Judgement]
-folder: cgi/3-time-lapse-in-judgement
-image: 01-lighting-breakdown.webp
-video: https://youtu.be/Ar5LG685BAo | Final film, June 2024
+[PROJECT: Kinetic Rush Challenge: The Touch of Adam and Athena]
+folder: cgi/6-kinetic-rush-challenge
+image: 01-kinetic-rush.webp
+# The Touch of Adam and Athena video: add "video: link | The Touch of Adam and Athena" here.
 
-Time Lapse (in judgement) - A Short Film Blender - Toon Shaders - Wind - Alpha texturing - GeoNode Vines - Modeling - Procedural Texturing
+Blender - Substance Painter and Sampler - After Effects
 
-Geonode set up for the string lights, upper portion being the main string, and the bottom portion controls the size and intensity of the star-shaped lights.
+Applied Blenders Cell Fractures simulation to create debris and rocks quickly in natural areas
 
-This node system can be controlled in the Modifiers section of Blender easily through a slider! To apply string lights to a scene, just use the Draw Curve tool when editing a Curve.
+Applied particles to create render efficient debris
 
-This asset is published and downloadable on my YouTube.
+Retargetted the Mo Cap into cleaner animation
 
-INTERACTIVE TEXTURING
+Worked independently to create this piece, getting feedback from peers
 
-All the lighting is done in Blender using Shader Nodes to create these patterned and interactive lights and shadows. Shadows are created based on light.
+August 2024 - all work Milo Lin
 
-Final Film June 2024:
+[PROJECT: Unstable - Animation Jam Theme]
+folder: cgi/7-unstable-animation-jam
+image: 01-dining-table.webp
+image: 02-family-and-friends.webp
+image: 03-shrimp-up-close.webp
+image: 04-frame-0057.webp
+image: 05-frame-0031.webp
+image: 06-boxes-in-scene.webp
+
+Blender - Cloth Sim - Wind - Alpha texturing
+
+While in Taiwan I went to this fish mart restaurant and I really liked the chaos and familiarity of everyone talking over each other in Mandarin, the rattle of chopsticks. After prototyping and working up an environment based on the nostalgia of the restaurant, I participated in the 2025 spring animation jam and together with the help of Thomas Yi who did the main cat animation, we created this short film about a cat and his first taste of alcohol
+
+[PROJECT: Ride Engineering Club Work]
+folder: cgi/8-ride-engineering-club-work
+image: 01-volante-night-render.webp
+image: 02-volante.webp
+image: 03-volante-spec-sheet.webp
+
+For the 2026 Spring REC working with Theme Park Engineering Club
+
+Worked on the theming aspects, creating concept designs, 3D modeling sets for the theming booklet, worked in Onshape to transfer CAD files to Blender
+
+[PROJECT: CFX and VFX Projects]
+folder: cgi/9-cfx-and-vfx-projects
+video: 01-glass-blast.mp4
+video: 02-skelly-on-a-boat.mp4
+
+Maya Xgen Legacy
+
+Team Size: 1
+
+My Contributions:
+
+All hair sim + groom
+
+Composition
+
+Lighting
+
+Character animation
+
+[PROJECT: LOH Studio and Other Assets]
+folder: cgi/10-loh-studio-and-other-assets
+image: 01-asset-sheet.webp
+image: 02-blender-scene.webp
+image: 03-lineup-of-props.webp
+
+Substance Painter - Maya - Blender
 
 [PAGE: Other Projects]
 address: other-projects
@@ -643,7 +874,7 @@ tagline: Rides, jams, competitions and everything else
 
 A physical theme park ride, built with mechanical engineers and a safety team. The work that does not sit under product, motion or CGI, but taught me the most about building something people walk into.
 
-[PROJECT: Candy Rider]
+[PROJECT: REC: Ride Engineering Competition - Volante]
 video: https://youtu.be/orhGZZ3Sc60 | Theme park engineering competition video
 
 Candy Rider - Ride Engineering Competition Northeastern Theme Park Engineering Club - theming and safety
@@ -656,10 +887,90 @@ Created the safety signage and marketing packets, painted the physical ride, and
 
 Moved the SolidWorks files to USDz so the proposal could be shown to anyone, on anything.
 
+# Text below is word for word from milolinonline.com/projects-n-pieces and /2dmode.
+[PROJECT: HuM0n Lab:  FreeMoCap]
+folder: other-projects/2-hum0n-lab-freemocap
+link: https://freemocap.org/ | Visit FreeMoCap
+image: 01-freemocap-lab-data.webp
+image: 02-capture-session.webp
+
+I also work with markerless motion capture and infrared mocap, collecting data for the FreeMoCap nonprofit research group. I help with set up and take down, as well as retargeting Qualysis data  Blender, Python, and human movement.
+
+SIDE PROJECT:  Won the 2025 Fall PEAK Summit Grant to pursue a project in motion capture and Unreal Engine to create a theme park experience
+
+https://freemocap.org/
+
+[PROJECT: 2D Section]
+folder: other-projects/3-2d-animation-and-assets
+layout: wall
+image: 01-bathroom-perspective.webp
+image: 02-2d-dress-sim.webp
+image: 03-character-concept-art.webp
+image: 04-saturated-flame.webp
+image: 05-free-sketch.webp
+image: 06-postcard-dia-comp.webp
+
+I have loved 2D digital art since I was a freshman in high school! And although I love creating in 3D more, my preference for my 2D passion projects is not lost.
+
+[PROJECT: Dimension Travel Assets!]
+folder: other-projects/4-dimension-travel-assets
+image: 01-signs-and-buttons.webp
+image: 02-start-exit-buttons.webp
+itch: 2406579 | https://neroberovero.itch.io/game2500-dimension-travel
+link: https://neroberovero.itch.io/game2500-dimension-travel | Play Dimension Travel
+
+For the game Dimension Travel, I acted as game designer and lead artist. I created background environments, signs, props, and UI aspects. I created the starting screen for the game, as well as planned levels for the underwater and tutorial.
+
+Playable Link: https://neroberovero.itch.io/game2500-dimension-travel
+
+[PROJECT: Claustrophobia - First Game Jam]
+folder: other-projects/5-claustrophobia-game-jam
+image: 01-claustrophobia-box.webp
+image: 02-pizza.webp
+image: 03-text-box.webp
+
+For the claustrophobia game jam, I drew 2D assets for the game, as well as designed the system for UX/UI. I made home screens, buttons, thought of game mechanics for win and lose conditions, and came up with a list of items for the game. Each artist would check in with me to keep palette and style consistent.
+
 # Case studies appear in this order. Ones with the same "card group:" share
 # one card at the top of the Product page (title | small line under it).
 # NPE Tournament Grounds and Crafting Flashbacks are password protected:
 # only these lines are public; their text and slides are in locked-study.js.
+
+[PROJECT: Snail Game]
+folder: other-projects/6-snail-game
+image: 01-research-lab.webp
+itch: 2343498 | https://daezel.itch.io/snail-game
+link: https://daezel.itch.io/snail-game | Download Snail Game (Windows)
+
+You and a super-intelligent snail both get 1 million dollars, and you both become immortal, however, you die if the snail touches you. It always knows where you are and slowly crawls toward you.
+
+Enter the research lab that's offering you one million dollars... Can you find the exit and avoid the snail?
+
+Programmer:
+
+Alex Malakov
+
+Ray Kong
+
+Sutton Spindler
+
+Artist:
+
+Milo Lin
+
+Colin Mitchell
+
+Sound:
+
+Kennedy and Paul
+
+GAME MECHANISMS:
+
+Quantum objects - after looking at it and looking away, the object will disappear
+
+WASD/arrow keys
+
+E to interact
 
 [CASE STUDY: Monetization/Live Ops Tool]
 card group: WB Games Boston | Live-ops, monetization and data at Warner Bros. Games

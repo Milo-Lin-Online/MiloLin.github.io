@@ -17,7 +17,7 @@ class FishCursor {
     if (typeof window === 'undefined' || !window.matchMedia) return false;
     return (
       window.matchMedia('(pointer: fine)').matches &&
-      !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      true
     );
   }
 

@@ -95,7 +95,10 @@ class Portfolio {
   }
   get allImages() {
     var out = [];
-    this.lanes.forEach(function (l) { l.projects.forEach(function (p) { out = out.concat(p.images); }); });
+    this.lanes.forEach(function (l) { l.projects.forEach(function (p) {
+      out = out.concat(p.images);
+      (p.parts || []).forEach(function (pt) { out = out.concat(pt.images); });
+    }); });
     return out;
   }
 }

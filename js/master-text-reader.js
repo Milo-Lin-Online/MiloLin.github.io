@@ -13,7 +13,8 @@ var MASTER_KEYS = {
   'home page': ['experience label', 'experience heading', 'skills label', 'skills heading',
                 'case studies label', 'case studies heading', 'reels label', 'reel', 'empty reel',
                 'connect label', 'connect heading', 'connect line', 'back to top',
-                'roles shown', 'more roles', 'fewer roles'],
+                'roles shown', 'more roles', 'fewer roles',
+                'work label', 'work heading', 'work'],
   'whiteboard': ['click me', 'note', 'photo caption', 'photo tip', 'currently', 'current role',
                  'credits', 'current tip', 'button', 'fish tip'],
   'buttons and labels': ['all work', 'related experience', 'reel', 'all case studies',
@@ -23,14 +24,14 @@ var MASTER_KEYS = {
   'roles': ['id', 'role', 'org', 'short', 'when', 'location', 'mode', 'client', 'badge', 'logo',
             'pages', 'summary', 'tools', 'step', 'note'],
   'page': ['address', 'tagline', 'case studies', 'jump to', 'header image', 'header image phone', 'header wave'],
-  'project': ['folder', 'image', 'video', 'stat', 'view'],
+  'project': ['folder', 'image', 'video', 'stat', 'view', 'link', 'itch', 'layout'],
   'case study': ['address', 'folder', 'tags', 'client', 'role', 'year', 'link', 'cover', 'summary', 'locked',
                  'subtitle', 'card note', 'card group', 'link label'],
   'case section': ['image', 'triptych', 'video'],
 };
 
 /* Keys that may appear more than once; each one adds to a list. */
-var MASTER_LIST_KEYS = ['reel', 'note', 'current role', 'button', 'step', 'image', 'video', 'stat', 'view', 'triptych'];
+var MASTER_LIST_KEYS = ['reel', 'note', 'current role', 'button', 'step', 'image', 'video', 'stat', 'view', 'triptych', 'work', 'link', 'itch'];
 
 /* --------------------------------------------------------------------------- */
 
@@ -76,7 +77,10 @@ function readLines(lines, keys, groupKeys) {
   lines.forEach(function (line) {
     var t = line.trim();
     if (!t) { endPara(); return; }
+    /* "### Heading" is a small heading inside a project; "- point" is a bullet. */
+    if (/^###\s/.test(t)) { endPara(); target.paragraphs.push(t); return; }
     if (t.charAt(0) === '#') return;
+    if (/^-\s/.test(t) && target === top) { endPara(); target.paragraphs.push(t); return; }
 
     if (t.indexOf('==') === 0) {
       endPara();
@@ -164,6 +168,14 @@ function readMasterText(text) {
         rolesShown: parseInt(get(h, 'roles shown', '4'), 10),
         moreRoles: get(h, 'more roles', 'Click the jellyfish for {n} more roles'),
         fewerRoles: get(h, 'fewer roles', 'Show fewer roles'),
+        workLabel: get(h, 'work label'), workHeading: get(h, 'work heading'),
+        /* work: Title | picture (in img/, or a web address) | where it links */
+        work: (h.work || []).map(function (w) {
+          var p = splitParts(w);
+          var pic = p[1] || '';
+          if (pic && !/^(https?:)?\/\//.test(pic)) pic = SITE_ROOT + 'img/' + pic;
+          return { title: p[0], src: pic, link: p[2] || '' };
+        }),
         reels: (h.reel || []).map(function (r) {
           var p = splitParts(r);
           return { label: p[0], id: p[1] || slugify(p[0]), url: p[2] || null };
@@ -236,17 +248,41 @@ function readMasterText(text) {
     }
 
     else if (kind === 'project') {
-      var pj = readLines(block.lines, MASTER_KEYS.project).top;
+      /* A "### Heading" line starts a part of the project: its own words and
+         its own pictures (image: lines written under that heading). */
+      var partLines = [[]];
+      block.lines.forEach(function (ln) {
+        if (/^\s*###\s/.test(ln)) partLines.push([ln]);
+        else partLines[partLines.length - 1].push(ln);
+      });
+      var pj = readLines(partLines[0], MASTER_KEYS.project).top;
       var f = pj.fields;
       var folder = get(f, 'folder');
+      var toImage = function (file) { return { src: imagePath(folder, file), alt: altFromFile(file), file: file }; };
+      var toVideo = function (v) {
+        var vid = readVideo(v);
+        if (!/^(https?:)?\/\//.test(vid.url) && /\.(mp4|webm|mov)$/i.test(vid.url)) vid.url = imagePath(folder, vid.url);
+        return vid;
+      };
+      var parts = partLines.slice(1).map(function (lines) {
+        var heading = lines[0].trim().replace(/^###\s+/, '');
+        var r = readLines(lines.slice(1), ['image', 'video']).top;
+        return { heading: heading, description: r.paragraphs,
+                 images: (r.fields.image || []).map(toImage), videos: (r.fields.video || []).map(toVideo) };
+      });
       var project = {
         name: block.title,
         slug: slugify(block.title),
         description: pj.paragraphs,
-        images: (f.image || []).map(function (file) {
-          return { src: imagePath(folder, file), alt: altFromFile(file), file: file };
-        }),
-        videos: (f.video || []).map(readVideo),
+        images: (f.image || []).map(toImage),
+        videos: (f.video || []).map(toVideo),
+        parts: parts,
+        /* link: web address | button words  (as many as you like) */
+        links: (f.link || []).map(function (l) { var p = splitParts(l); return { url: p[0], label: p[1] || p[0] }; }),
+        /* itch: game number | game page  (the number is in the game page's "Embed" box) */
+        itch: (f.itch || []).map(function (l) { var p = splitParts(l); return { id: p[0], url: p[1] || '' }; }),
+        /* layout: wall  -> pictures in a click-to-enlarge wall instead of a scrolling strip */
+        layout: get(f, 'layout'),
         stats: (f.stat || []).map(function (st) {
           var p = splitParts(st); return { label: p[0], value: p[1] || '', note: p[2] || '' };
         }),

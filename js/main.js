@@ -130,6 +130,11 @@ function render() {
   mountHeroNav();
   fitTitles();
   placeAngelfish();
+  /* Arriving with #part in the address (e.g. from the home page wall): go to it. */
+  if (location.hash.length > 1) {
+    const t = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (t) setTimeout(() => t.scrollIntoView({ block: 'start' }), 120);
+  }
   autoUnlock();
 }
 
@@ -228,7 +233,6 @@ document.addEventListener('click', (ev) => {
     return;
   }
 
-  if (ev.target.closest('#fishToggle')) { fishOn = !fishOn; mountFish(); return; }
 
   if (ev.target.closest('#toTop')) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
 
@@ -419,7 +423,7 @@ document.addEventListener('pointerup', (ev) => {
    Click anywhere off the picture, press Esc or the × to close; the arrow
    keys (or the side buttons) step through the other pictures nearby. */
 
-var ZOOMABLE = '.studio-shot img, .studio-hero-img img, .case-triptych img, .content-shot img, .case-art figure img';
+var ZOOMABLE = '.studio-shot img, .studio-hero-img img, .case-triptych img, .content-shot img, .case-art figure img, .art-wall-piece img, .content-key img';
 
 const lightbox = (() => {
   const box = document.createElement('div');
@@ -638,7 +642,8 @@ document.addEventListener('pointerout', (ev) => {
 
 /* ── Effects ──────────────────────────────────────────────────────────────── */
 
-const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* The site always animates, whatever the computer's reduced-motion setting is. */
+const reducedMotion = () => false;
 
 let starsOn = (() => {
   try {
@@ -646,7 +651,7 @@ let starsOn = (() => {
     if (f === 'on' || f === 'off') return f === 'on';
   } catch (e) { /* no URL */ }
   try { const v = localStorage.getItem(STARS_KEY); if (v !== null) return v === 'on'; } catch (e) { /* no storage */ }
-  return STARS_ON && !reducedMotion();
+  return STARS_ON;
 })();
 
 function renderStars() {
@@ -733,7 +738,7 @@ function mountSplash() {
 }
 
 let fishInstance = null;
-let fishOn = FISH_CURSOR_ON && FishCursor.isSupported();
+let fishOn = FISH_CURSOR_ON && FishCursor.isSupported();   /* always on where there's a mouse */
 function mountFish() {
   if (fishInstance) fishInstance.detach();
   fishInstance = null;

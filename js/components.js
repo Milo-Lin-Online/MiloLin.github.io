@@ -183,9 +183,22 @@ const avatar = (e) => e.logo
        onerror="this.parentNode.textContent='${esc(e.initials)}'"></div>`
   : `<div class="avatar">${esc(e.initials)}</div>`;
 
+/* Project text: "### " lines become small headings, "- " lines become
+   bullet lists, everything else a paragraph. */
 const textBlock = (t, cls) => {
   const paras = toParagraphs(t);
-  return paras.length ? `<div class="content-text ${cls || ''}">${paras.map((x) => `<p>${esc(x)}</p>`).join('')}</div>` : '';
+  if (!paras.length) return '';
+  let html = '';
+  let list = [];
+  const flush = () => { if (list.length) { html += `<ul class="content-bullets">${list.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`; list = []; } };
+  paras.forEach((x) => {
+    if (/^-\s/.test(x)) { list.push(x.replace(/^-\s+/, '')); return; }
+    flush();
+    if (/^###\s/.test(x)) html += `<h4 class="content-subhead">${esc(x.replace(/^###\s+/, ''))}</h4>`;
+    else html += `<p>${esc(x)}</p>`;
+  });
+  flush();
+  return `<div class="content-text ${cls || ''}">${html}</div>`;
 };
 
 const videoReel = (src) => `<div class="video-reel"><video controls preload="metadata" playsinline>
@@ -348,10 +361,114 @@ function rolesWithJelly(groups) {
 
 /* ── Projects on a page ───────────────────────────────────────────────────── */
 
-const contentBlock = (b) => `
+/* Pictures and videos for a project or one part of it. */
+const blockMedia = (videos, images, name) => `
+    ${videos.length ? `<div class="content-videos">
+      ${videos.map((v) => {
+        const player = reelBlock(v.url, v.title || name);
+        const short = /shorts\//.test(v.url);
+        return player ? `<figure class="content-video${short ? ' is-short' : ''}">${player}
+          ${v.title ? `<figcaption>${esc(v.title)}</figcaption>` : ''}</figure>` : '';
+      }).join('')}
+    </div>` : ''}
+    ${images.length > 1 ? `<div class="content-gallery-strip">${gallery(images)}</div>`
+      : images.length ? `<div class="content-gallery" data-count="1">
+      ${images.map((im) => `<figure class="content-shot"><img src="${esc(im.src)}" alt="${esc(im.alt)}" loading="lazy"></figure>`).join('')}
+    </div>` : ''}`;
+
+/* Home page, under Experience: a wall of work from across the site. Click
+   a piece to see it large; its name underneath goes to the project. */
+/* "page#part" in the master text -> a working link to that page and part. */
+const workHref = (link) => {
+  if (/^https?:/.test(link)) return link;
+  const [page, part] = link.split('#');
+  return pageHref(page || 'home') + (part ? '#' + part : '');
+};
+
+const workWall = () => {
+  const H = SITE.home;
+  if (!H.work || !H.work.length) return '';
+  const head = H.workLabel || H.workHeading ? `<div class="section-head">
+      ${H.workLabel ? `<p class="label">${esc(H.workLabel)}</p>` : ''}
+      ${H.workHeading ? `<h2 class="t-med">${esc(H.workHeading)}</h2>` : ''}
+    </div>` : '';
+  return `<section class="section wrap is-wide work-wall" id="work">
+    <div class="work-wall-fish" aria-hidden="true">
+      ${art('fish-small-pair', 'ww-fish ww-top-left')}
+      ${art('fish-small-c-coral', 'ww-fish ww-top-right')}
+      ${art('fish-small-a-teal', 'ww-fish ww-bottom-left')}
+      ${art('fish-small-b', 'ww-fish ww-bottom-right')}
+    </div>
+    ${head}
+    <div class="art-wall">${H.work.map((w) => {
+      const href = w.link ? workHref(w.link) : '';
+      const away = /^https?:/.test(w.link || '') ? ' target="_blank" rel="noreferrer noopener"' : '';
+      const pic = `<img src="${esc(w.src)}" alt="${esc(w.title)}" loading="lazy">`;
+      return `<figure class="art-wall-piece">
+      ${href ? `<a class="art-wall-link" href="${esc(href)}"${away} data-tip="Go to ${esc(w.title)}">${pic}</a>` : pic}
+      <figcaption>${href ? `<a href="${esc(href)}"${away}>${esc(w.title)} ${icon('arrowRight', 14)}</a>` : esc(w.title)}</figcaption>
+    </figure>`;
+    }).join('')}</div>
+  </section>`;
+};
+
+/* The one piece that leads a project: its first video, otherwise its first
+   picture (from the project or, failing that, its first part). */
+function keyPiece(b) {
+  if (b.videos.length) return { kind: 'video', item: b.videos[0], from: 'main' };
+  if (b.images.length) return { kind: 'image', item: b.images[0], from: 'main' };
+  for (const pt of (b.parts || [])) {
+    if (pt.videos.length) return { kind: 'video', item: pt.videos[0], from: pt };
+    if (pt.images.length) return { kind: 'image', item: pt.images[0], from: pt };
+  }
+  return null;
+}
+
+/* A picture to stand for a project on its button at the top of the page. */
+function keyPicture(b) {
+  const imgs = b.images.concat(...(b.parts || []).map((pt) => pt.images));
+  if (imgs.length) return imgs[0].src;
+  const vids = b.videos.concat(...(b.parts || []).map((pt) => pt.videos));
+  const v = vids.map((x) => parseVideoLink(x.url)).find((x) => x && x.thumb);
+  return v ? v.thumb : '';
+}
+
+const keyBlock = (k, name) => {
+  if (!k) return '';
+  if (k.kind === 'video') {
+    const player = reelBlock(k.item.url, k.item.title || name);
+    const short = /shorts\//.test(k.item.url);
+    return player ? `<figure class="content-key is-video${short ? ' is-short' : ''}">${player}
+      ${k.item.title ? `<figcaption>${esc(k.item.title)}</figcaption>` : ''}</figure>` : '';
+  }
+  return `<figure class="content-key"><img src="${esc(k.item.src)}" alt="${esc(k.item.alt)}"></figure>`;
+};
+
+/* Pictures in a wall: every piece whole, in columns, click one to see it large. */
+const wall = (images) => `<div class="art-wall">${images.map((im) =>
+  `<figure class="art-wall-piece"><img src="${esc(im.src)}" alt="${esc(im.alt)}" loading="lazy"></figure>`).join('')}</div>`;
+
+const projectButtons = (b) => b.links.length ? `<p class="content-links">${b.links.map((l) =>
+  `<a class="case-visit" href="${esc(l.url)}" target="_blank" rel="noreferrer noopener" data-tip="Opens in a new tab">${esc(l.label)} ${icon('arrowRight', 16)}</a>`).join('')}</p>` : '';
+
+/* itch.io games: the game's own itch panel, with its Play or Download button. */
+const itchPanels = (b) => b.itch.length ? `<div class="itch-games">${b.itch.map((g) =>
+  `<iframe class="itch-embed" src="https://itch.io/embed/${esc(g.id)}?linkback=true&amp;bg_color=ffffff&amp;fg_color=0f3e46&amp;link_color=0a8aa8&amp;border_color=d7e4e6"
+     width="552" height="167" frameborder="0" loading="lazy" title="Game on itch.io"></iframe>`).join('')}</div>` : '';
+
+const contentBlock = (b) => {
+  const k = b.layout === 'wall' ? null : keyPiece(b);   /* a wall shows every piece alike */
+  const without = (list, item) => list.filter((x) => x !== item);
+  const mainVideos = k && k.from === 'main' && k.kind === 'video' ? without(b.videos, k.item) : b.videos;
+  const mainImages = k && k.from === 'main' && k.kind === 'image' ? without(b.images, k.item) : b.images;
+  const asWall = b.layout === 'wall';
+  return `
   <section class="content-block" id="project-${esc(b.slug)}" data-reveal>
     <h3 class="content-block-title">${esc(b.name)}</h3>
+    ${keyBlock(k, b.name)}
     ${textBlock(b.description)}
+    ${projectButtons(b)}
+    ${itchPanels(b)}
     ${b.views.length ? viewsChart(b.views, b.slug) : ''}
     ${b.stats.length ? `<div class="stat-row">
       ${b.stats.map((st) => `<div class="stat-tile">
@@ -360,34 +477,40 @@ const contentBlock = (b) => `
         ${st.note ? `<p class="stat-note">${esc(st.note)}</p>` : ''}
       </div>`).join('')}
     </div>` : ''}
-    ${b.videos.length ? `<div class="content-videos">
-      ${b.videos.map((v) => {
-        const player = reelBlock(v.url, v.title || b.name);
-        const short = /shorts\//.test(v.url);
-        return player ? `<figure class="content-video${short ? ' is-short' : ''}">${player}
-          ${v.title ? `<figcaption>${esc(v.title)}</figcaption>` : ''}</figure>` : '';
-      }).join('')}
-    </div>` : ''}
-    ${b.images.length ? `<div class="content-gallery" data-count="${Math.min(b.images.length, 4)}">
-      ${b.images.map((im) => `<figure class="content-shot"><img src="${esc(im.src)}" alt="${esc(im.alt)}" loading="lazy"></figure>`).join('')}
-    </div>` : ''}
+    ${asWall ? wall(mainImages) + blockMedia(mainVideos, [], b.name) : blockMedia(mainVideos, mainImages, b.name)}
+    ${(b.parts || []).map((pt) => {
+      const vids = k && k.from === pt && k.kind === 'video' ? without(pt.videos, k.item) : pt.videos;
+      const imgs = k && k.from === pt && k.kind === 'image' ? without(pt.images, k.item) : pt.images;
+      return `<div class="content-part">
+      <h4 class="content-subhead">${esc(pt.heading)}</h4>
+      ${textBlock(pt.description)}
+      ${asWall ? wall(imgs) + blockMedia(vids, [], pt.heading) : blockMedia(vids, imgs, pt.heading)}
+    </div>`;
+    }).join('')}
   </section>`;
-
+};
 
 /* Square jump buttons at the top of a page. Each shows the project's first
    picture or video cover, with its name in bold capitals on top. */
 const jumpTiles = (lane) => {
-  const tiles = lane.jumpTo.map((name) => {
-    const p = lane.projects.find((x) => x.name.toLowerCase() === name.toLowerCase());
-    if (!p) return '';
-    const vid = p.videos.map((v) => parseVideoLink(v.url)).find((v) => v && v.thumb);
-    const art = (p.images[0] && p.images[0].src) || (vid && vid.thumb) || '';
+  if (!lane.projects.length) return '';
+  /* Short names for the buttons: the "jump to:" list where given, otherwise
+     each project's name up to its first " - " or ":". */
+  const label = (p) => {
+    const named = (lane.jumpTo || []).find((n) => p.name.toLowerCase().indexOf(n.toLowerCase()) === 0);
+    if (named) return named;
+    const first = p.name.split(/\s+-\s+/)[0];
+    const head = first.split(/:\s/)[0];
+    return head.length > 4 ? head : first;   /* "REC: Ride Engineering Competition" keeps its words */
+  };
+  const tiles = lane.projects.map((p) => {
+    const art = keyPicture(p);
     return `<a class="jump-tile" href="#project-${esc(p.slug)}" data-anchor="project-${esc(p.slug)}"
       data-tip="Jump to ${esc(p.name)}">
       ${art ? `<img class="jump-art" src="${esc(art)}" alt="" loading="lazy" onerror="this.remove()">` : ''}
-      <span class="jump-label">${esc(p.name)}</span></a>`;
+      <span class="jump-label">${esc(label(p))}</span></a>`;
   }).join('');
-  return tiles ? `<nav class="jump-tiles" aria-label="Jump to a section">${tiles}</nav>` : '';
+  return `<nav class="jump-tiles" aria-label="Pick a project">${tiles}</nav>`;
 };
 
 
@@ -875,7 +998,7 @@ function homePage() {
       <div class="hero-inner wrap">
         <div class="hero-text">
           <div class="hero-school" aria-hidden="true">
-            ${['goldfish', 'tilt', 'strawberry', 'blue', 'small-a', 'small-b', 'orange', 'pair', 'pink', 'small-c']
+            ${['goldfish', 'tilt', 'strawberry', 'blue', 'small-a', 'small-b', 'orange', 'pair', 'pink']
               .map((n) => `<img class="hero-fish hf-${n}" src="${SITE_ROOT + ART_FOLDER}hero-${n}.webp" alt="">`).join('')}
           </div>
           <h1 class="hero-name${WORDMARK ? ' has-wordmark' : ''}">${WORDMARK
@@ -923,7 +1046,9 @@ function homePage() {
       </div>
     </section>
 
-    ${caseIndex()}
+    ${workWall()}
+
+    ${/* The "Case studies" list used to follow here. To bring it back: ${caseIndex()} */ ''}
 
     ${H.reels.length ? `<section class="section wrap is-wide">
       <div class="section-head" data-reveal><p class="label">${esc(H.reelsLabel)}</p></div>
@@ -1033,7 +1158,6 @@ function navBar() {
 const footerBar = () => `<footer class="footer"><div class="wrap footer-inner">
     <span>${esc(SITE.site.footer)}</span>
     <div class="footer-links">
-      <button type="button" class="fish-toggle" id="fishToggle">Fish cursor: on</button>
       <button type="button" class="fish-toggle" id="starToggle" data-tip="Turn the floating stars on or off">Stars: on</button>
     </div>
   </div></footer>`;
