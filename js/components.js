@@ -190,12 +190,12 @@ const textBlock = (t, cls) => {
   if (!paras.length) return '';
   let html = '';
   let list = [];
-  const flush = () => { if (list.length) { html += `<ul class="content-bullets">${list.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`; list = []; } };
+  const flush = () => { if (list.length) { html += `<ul class="content-bullets">${list.map((x) => `<li>${boldText(x)}</li>`).join('')}</ul>`; list = []; } };
   paras.forEach((x) => {
     if (/^-\s/.test(x)) { list.push(x.replace(/^-\s+/, '')); return; }
     flush();
-    if (/^###\s/.test(x)) html += `<h4 class="content-subhead">${esc(x.replace(/^###\s+/, ''))}</h4>`;
-    else html += `<p>${esc(x)}</p>`;
+    if (/^###\s/.test(x)) html += `<h4 class="content-subhead">${boldText(x.replace(/^###\s+/, ''))}</h4>`;
+    else html += `<p>${boldText(x)}</p>`;   /* **words** come out bold */
   });
   flush();
   return `<div class="content-text ${cls || ''}">${html}</div>`;

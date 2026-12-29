@@ -6,6 +6,9 @@
    The site reads this file every time a page opens, so there is nothing to
    build and nothing to run. Live on GitHub about a minute after you push.
 
+   BOLD: put two stars on each side of the words: **like this**. Works in
+   project text, bullets, small headings, case studies and role bullets.
+
    ONE RULE: never type a backtick ( ` ). It ends the text early and the page
    goes blank. Every other character is fine, including quotes and emoji.
 
