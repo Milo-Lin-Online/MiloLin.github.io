@@ -136,7 +136,7 @@ connect heading: Say hello
 connect line: Lets connect and chat! Or, Tell me about a project I can help you with!
 back to top: Back to top
 # How many roles show before the jellyfish. {n} is replaced with how many are hidden.
-roles shown: 4
+roles shown: 5
 more roles: Click the jellyfish for {n} more roles
 fewer roles: Show fewer roles
 
@@ -218,9 +218,10 @@ logo: wbgames-logo.webp
 pages: Product/System Design
 summary: Live-service product work on Game of Thrones: Conquest — the events players see, and the data that says how they landed.
 tools: Looker, Airtable, Confluence, A/B testing, Live ops
-- Designing in-game events for 30k DAC and 90k+ DAU and bundle offers, making ~300k in one day from my offer bundles
-- Building dashboards and running A/B tests with retention, conversion, LTV, % contribution and more for changes to our early user experience in Looker, creating readouts to present KPI results to dev + PM teams and tagging new changes in our data classifiers
-- Designing events, writing quick feature proposals & detailed specs, and restructuring roadmap for 30k customers & 170k users
+- **Owning feature development** based on my research into negative survey feedback + quantitative dips in **Looker**, Spec write-up, building bundles, working with des & eng teams to implement, submitting to QA, and A/B testing for new feature success
+- Building **multifaceted tools** with Cursor AI and validation API keys to accurately automate slow workflows and **search through data efficiently without extra credit use**, increasing efficiency and lowering complete AI dependency cost
+- Designing in-game events for **30k DAC and 90k+ DAU** and bundle offers, making ~300k in one day from my offer bundles
+- Building **dashboards** and running **A/B tests** with retention, conversion, LTV, % contribution and more for changes to our early user experience in Looker, creating readouts to present KPI results to dev + PM teams and tagging new changes in our data classifiers
 - Creating a 3-tier priority system for offers and rescheduling 35 monthly events towards better synergy and player enjoyment
 
 id: reinvent-news
