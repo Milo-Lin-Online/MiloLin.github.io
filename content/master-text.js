@@ -155,17 +155,17 @@ work: Wuthering Heights EPK | case-studies/1-wuthering-heights-epk/01-triptych-2
 work: DIA club poster | other-projects/3-2d-animation-and-assets/06-postcard-dia-comp.webp | other-projects#project-2d-section
 
 [WHITEBOARD]
-click me: Click me
-note: Product Case Studies | How I scope, ship and measure product work. | product
-note: Marketing Media | Shoots, edits, motion graphics and campaign work. | motiongraphics
+click me: Click me if you're curious!
+note: Product Case Studies | View Product Case Studies | product
+note: Marketing Media | Filming -> Edits -> Social Campaign Strategy | motiongraphics
 note: CGI and Game Art | Environments, foliage systems, look dev, animation. | cgi
-photo caption: Done by Milo Lin
-photo tip: A piece of my work, picked at random each time the page loads. Drag it anywhere on the board.
+photo caption: By Milo Lin
+photo tip: I made this!!! 
 currently: currently
 current role: Product Management Co-op | WB Games Boston — Warner Bros. Discovery | Jun 2026 — Present
 current role: Motion Graphics Co-op | DraftKings | Jan 2026 — May 2026
-credits: Credited on: Among Us 3D, Game of Thrones Conquest, and more
-current tip: Where I'm working right now. Drag it anywhere on the board.
+credits: Credited on: Among Us 3D, Game of Thrones Conquest, and more!
+current tip: My experience! Scroll for more :)
 button: LinkedIn | linkedin | https://www.linkedin.com/in/milo-lin-99b5b526a/ | Open my LinkedIn profile in a new tab
 button: Resume | file | #experience | Jump down to my work experience
 button: Email | mail | mailto:m.jiexi.lin@gmail.com | Start an email to me
@@ -196,7 +196,7 @@ tools: Tools & methods
 progression: Progression
 case studies band: Case Studies:
 locked heading:
-locked note: Confidential work from my work at Warner Brothers Games! Please feel free to email me for the password :)
+locked note: Confidential work from my work at Warner Brothers Games! Please feel free to email me at m.jiexi.lin@gmail.com for the password :)
 unlock: Unlock
 wrong password: That password didn’t work. Try again.
 unlocking: Unlocking…
@@ -250,7 +250,7 @@ logo: draftkings-logo.webp
 pages: Product/System Design
 summary: Motion design at real volume — billboards, rinks and airport screens — and the scripting that makes that volume survivable.
 tools: After Effects, JavaScript, Figma, Premiere Pro
-- Wrote in JavaScript to batch-render 380 animations for social media graphics, making our delivery time 64% more efficient
+- Wrote in JavaScript to batch-render 380 animations for social media graphics, making our **delivery time 64% more efficient**
 - Works with clients and takes designs from copywriters to create moving graphics in Figma and After Effects for billboards, socials, and communicating with Legal to ensure all graphics follow responsible gaming policies
 - Tagging video, managing old mograph templates, organizing plugins for faster onboarding for new teammates
 - Picked up tickets and projects from recent layoffs immediately to support remaining team members, communicating with PA's
@@ -283,8 +283,8 @@ logo: schellgames-logo.webp
 pages: Product/System Design
 summary: Campaign work on Among Us 3D/VR, plus the template system that let the team keep making 3D content without me.
 tools: After Effects, JavaScript, Hootsuite, Jira, Blender
-- Tracked and collaborated on 6 campaigns/creative projects, increasing average social media interactions by 600 - 1.1K
-- Designs and codes with JavaScript to create mograph templates with full customizability and documented tutorial docs for my team
+- Tracked and collaborated on **6 campaigns/creative projects**, increasing average social media interactions by **3k**
+- Designs and codes with JavaScript to create **mograph templates** with full customizability and documented tutorial docs for my team
 - Performed A/B testing with different YouTube thumbnails, using that data to make decisions to promote future content
 - Aided in QA testing: Asset/UI and MTX review + ticketing for interactive and game experiences to be shipped worldwide
 
@@ -300,7 +300,7 @@ logo: goodwin-logo.webp
 pages: Product/System Design
 summary: Booked it, shot it, cut it, published it, analysed it — then pitched a series of my own and made that too.
 tools: Premiere Pro, After Effects, Sony FX6, NewTek, Blender
-- Won the Goodwin innovation challenge with strategies for better new-hire retention workflows: merch packages, loyalty programs
+- **Won the Goodwin innovation challenge** with strategies for better **new-hire retention** workflows: merch packages, loyalty programs
 - Self-led a video campaign and scheduled up to 58 interviews and film sessions while keeping track of other stakeholder deadlines
 - Researched and analyzed competitors' high-performing video marketing and presented data to 30 stakeholders
 - Managed our internal streaming platform with video posting, tagging, company announcements page, and new content banners
