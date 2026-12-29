@@ -131,9 +131,9 @@ reels label: Demo Reels
 # reel: CGI + Games reel | reel-cgi | 
 # reel: Motion graphics reel | reel-motion | 
 empty reel: Reel coming soon.
-connect label: Connect
+connect label: M.jiexi.lin@gmail.com
 connect heading: Say hello
-connect line: Tell me what you’re building and I’ll tell you how I’d help.
+connect line: Lets connect and reach out.
 back to top: Back to top
 # How many roles show before the jellyfish. {n} is replaced with how many are hidden.
 roles shown: 4
