@@ -133,7 +133,7 @@ reels label: Demo Reels
 empty reel: Reel coming soon.
 connect label: M.jiexi.lin@gmail.com
 connect heading: Say hello
-connect line: Lets connect and reach out.
+connect line: Lets connect and chat! Or, Tell me about a project I can help you with!
 back to top: Back to top
 # How many roles show before the jellyfish. {n} is replaced with how many are hidden.
 roles shown: 4
